@@ -46,4 +46,9 @@ class Property extends Model
     {
         return $this->hasMany(Conversation::class);
     }
+
+    public function promotions(): HasMany
+    {
+        return $this->hasMany(Promotion::class);
+    }
 }

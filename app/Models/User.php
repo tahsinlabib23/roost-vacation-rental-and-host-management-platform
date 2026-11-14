@@ -55,4 +55,14 @@ class User extends Authenticatable
     {
         return $this->hasMany(Message::class, 'sender_id');
     }
+
+    public function hostPromotions(): HasMany
+    {
+        return $this->hasMany(Promotion::class, 'host_id');
+    }
+
+    public function promotionRedemptions(): HasMany
+    {
+        return $this->hasMany(PromotionRedemption::class, 'guest_id');
+    }
 }
