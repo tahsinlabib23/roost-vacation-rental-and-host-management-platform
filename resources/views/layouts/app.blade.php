@@ -39,6 +39,12 @@
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v11H9l-5 3v-14Z"/><path d="M8 10h8M8 13h5"/></svg>
                     <span>Messages</span>
                 </a>
+                @if ($isHost)
+                    <a class="nav-link{{ request()->routeIs('promotions.*') ? ' is-active' : '' }}" href="{{ route('promotions.index') }}" @if (request()->routeIs('promotions.*')) aria-current="page" @endif>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 13.5 13.5 20.5 3.5 10.5V3.5h7l10 10Z"/><circle cx="8" cy="8" r="1.5"/></svg>
+                        <span>Discounts</span>
+                    </a>
+                @endif
                 <a class="nav-link" href="{{ route('dashboard') }}#reservation-list">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="2"/><path d="M7.5 3.5v4M16.5 3.5v4M3.5 10h17"/></svg>
                     <span>{{ $isHost ? 'Reservations' : 'My stays' }}</span>

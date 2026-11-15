@@ -109,4 +109,40 @@ class Promotion extends Model
     {
         return $query->where('property_id', $propertyId);
     }
+
+    public function scopeCurrentlyActive(Builder $query): Builder
+    {
+        return $query
+            ->where('status', self::STATUS_ACTIVE)
+            ->where(function (Builder $query): void {
+                $query->whereNull('starts_at')->orWhere('starts_at', '<=', now());
+            })
+            ->where(function (Builder $query): void {
+                $query->whereNull('ends_at')->orWhere('ends_at', '>=', now());
+            });
+    }
+
+    public function scopeScheduled(Builder $query): Builder
+    {
+        return $query
+            ->where('status', self::STATUS_ACTIVE)
+            ->where('starts_at', '>', now());
+    }
+
+    public function getDerivedStatusAttribute(): string
+    {
+        if ($this->status !== self::STATUS_ACTIVE) {
+            return $this->status;
+        }
+
+        if ($this->ends_at?->isPast()) {
+            return 'expired';
+        }
+
+        if ($this->starts_at?->isFuture()) {
+            return 'scheduled';
+        }
+
+        return self::STATUS_ACTIVE;
+    }
 }

@@ -8,6 +8,8 @@ use App\Http\Controllers\Messaging\HostSearchController;
 use App\Http\Controllers\Messaging\InboxController;
 use App\Http\Controllers\Messaging\MessageController;
 use App\Http\Controllers\Messaging\ReadReceiptController;
+use App\Http\Controllers\Promotions\HostPromotionController;
+use App\Http\Controllers\Promotions\PromotionPreviewController;
 use App\Http\Middleware\PrivateMessagingResponse;
 use App\Http\Middleware\RequireCsrfToken;
 use Illuminate\Support\Facades\Route;
@@ -32,6 +34,20 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
+
+    Route::controller(HostPromotionController::class)->prefix('promotions')->name('promotions.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/create', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::post('/{promotion}/preview', PromotionPreviewController::class)
+            ->whereNumber('promotion')
+            ->name('preview');
+        Route::get('/{promotion}', 'show')->whereNumber('promotion')->name('show');
+        Route::get('/{promotion}/edit', 'edit')->whereNumber('promotion')->name('edit');
+        Route::match(['put', 'patch'], '/{promotion}', 'update')->whereNumber('promotion')->name('update');
+        Route::patch('/{promotion}/activate', 'activate')->whereNumber('promotion')->name('activate');
+        Route::patch('/{promotion}/pause', 'pause')->whereNumber('promotion')->name('pause');
+    });
 
     Route::middleware(PrivateMessagingResponse::class)->group(function () {
         Route::get('/messages', [InboxController::class, 'index'])->name('messages.index');

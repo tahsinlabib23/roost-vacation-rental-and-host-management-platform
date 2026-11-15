@@ -2,15 +2,20 @@
 
 namespace App\Http\Requests\Promotions;
 
+use App\Models\Promotion;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class PreviewPromotionRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->role === 'host';
+        $promotion = $this->route('promotion');
+
+        return $promotion instanceof Promotion
+            && ($this->user()?->can('view', $promotion) ?? false);
     }
 
     protected function prepareForValidation(): void
@@ -37,5 +42,22 @@ class PreviewPromotionRequest extends FormRequest
             'base_subtotal' => ['required', 'numeric', 'min:0', 'max:99999999.99'],
             'coupon_code' => ['nullable', 'string', 'max:64', 'regex:/\A[A-Z0-9_-]+\z/'],
         ];
+    }
+
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator): void {
+            $promotion = $this->route('promotion');
+
+            if (
+                $promotion instanceof Promotion
+                && (int) $this->input('property_id') !== $promotion->property_id
+            ) {
+                $validator->errors()->add(
+                    'property_id',
+                    'The tester must use the property assigned to this promotion.'
+                );
+            }
+        });
     }
 }
