@@ -78,6 +78,7 @@ class HostPromotionControllerTest extends TestCase
         $this->assertStringEndsWith('/promotions/create', route('promotions.create'));
         $this->assertStringEndsWith('/promotions/7', route('promotions.show', 7));
         $this->assertStringEndsWith('/promotions/7/edit', route('promotions.edit', 7));
+        $this->assertStringEndsWith('/promotions/7/preview', route('promotions.preview', 7));
         $this->assertStringEndsWith('/promotions/7/activate', route('promotions.activate', 7));
         $this->assertStringEndsWith('/promotions/7/pause', route('promotions.pause', 7));
     }
@@ -161,6 +162,120 @@ class HostPromotionControllerTest extends TestCase
             ->assertOk()
             ->assertDontSee(route('promotions.index'), false)
             ->assertDontSee('Discounts');
+    }
+
+    public function test_create_and_edit_pages_share_the_complete_promotion_form(): void
+    {
+        $host = $this->user('Form Host', 'host');
+        $property = $this->property($host, 'Form Cottage');
+        $promotion = $this->promotion($host, $property);
+
+        $this->actingAs($host)
+            ->get(route('promotions.create'))
+            ->assertOk()
+            ->assertSee('Create a promotion')
+            ->assertSee('Coupon code')
+            ->assertSee('Seasonal discount')
+            ->assertSee('Form Cottage')
+            ->assertSee('Save as draft')
+            ->assertSee('Activate promotion');
+
+        $this->actingAs($host)
+            ->get(route('promotions.edit', $promotion))
+            ->assertOk()
+            ->assertSee('Edit promotion')
+            ->assertSee($promotion->name)
+            ->assertSee($promotion->code)
+            ->assertSee('Save promotion');
+    }
+
+    public function test_details_page_displays_rules_performance_and_redemption_history(): void
+    {
+        $host = $this->user('Details Host', 'host');
+        $guest = $this->user('History Guest', 'guest');
+        $property = $this->property($host, 'History House');
+        $promotion = $this->promotion($host, $property, [
+            'name' => 'History offer',
+            'code' => 'HISTORY10',
+            'status' => Promotion::STATUS_ACTIVE,
+        ]);
+
+        PromotionRedemption::create([
+            'promotion_id' => $promotion->id,
+            'guest_id' => $guest->id,
+            'original_amount' => 12000,
+            'discount_amount' => 1200,
+            'final_amount' => 10800,
+            'redeemed_at' => now(),
+        ]);
+
+        $this->actingAs($host)
+            ->get(route('promotions.show', $promotion))
+            ->assertOk()
+            ->assertSee('History offer')
+            ->assertSee('History House')
+            ->assertSee('Promotion rules')
+            ->assertSee('Test this promotion')
+            ->assertSee('Recent redemptions')
+            ->assertSee('History Guest')
+            ->assertSee('1,200.00')
+            ->assertSee('10,800.00');
+    }
+
+    public function test_host_preview_uses_the_calculator_without_consuming_a_redemption(): void
+    {
+        $host = $this->user('Preview Host', 'host');
+        $property = $this->property($host, 'Preview House');
+        $promotion = $this->promotion($host, $property, [
+            'name' => 'Preview ten percent',
+            'code' => 'PREVIEW10',
+            'status' => Promotion::STATUS_ACTIVE,
+            'starts_at' => now()->subDay(),
+            'ends_at' => now()->addMonth(),
+        ]);
+
+        $response = $this->actingAs($host)->post(route('promotions.preview', $promotion), [
+            'property_id' => $property->id,
+            'check_in' => now()->addDays(5)->format('Y-m-d'),
+            'check_out' => now()->addDays(8)->format('Y-m-d'),
+            'base_subtotal' => 15000,
+            'coupon_code' => 'IGNORED-BY-CONTROLLER',
+        ]);
+
+        $response->assertRedirect(route('promotions.show', $promotion))
+            ->assertSessionHas('promotion_preview', function (array $result): bool {
+                return $result['eligible'] === true
+                    && $result['promotion_name'] === 'Preview ten percent'
+                    && $result['discount_amount'] === 1500.0
+                    && $result['final_amount'] === 13500.0;
+            });
+
+        $this->assertDatabaseCount('promotion_redemptions', 0);
+    }
+
+    public function test_preview_rejects_another_hosts_promotion_and_wrong_property(): void
+    {
+        $owner = $this->user('Preview Owner', 'host');
+        $otherHost = $this->user('Preview Intruder', 'host');
+        $property = $this->property($owner, 'Owned Preview House');
+        $otherProperty = $this->property($owner, 'Different Owned House');
+        $promotion = $this->promotion($owner, $property);
+        $payload = [
+            'property_id' => $property->id,
+            'check_in' => now()->addDays(5)->format('Y-m-d'),
+            'check_out' => now()->addDays(8)->format('Y-m-d'),
+            'base_subtotal' => 15000,
+        ];
+
+        $this->actingAs($otherHost)
+            ->post(route('promotions.preview', $promotion), $payload)
+            ->assertForbidden();
+
+        $this->actingAs($owner)
+            ->post(route('promotions.preview', $promotion), array_merge($payload, [
+                'property_id' => $otherProperty->id,
+            ]))
+            ->assertSessionHasErrors('property_id');
     }
 
     private function user(string $name, string $role): User

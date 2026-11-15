@@ -14,8 +14,11 @@ class PreviewPromotionRequest extends FormRequest
     {
         $promotion = $this->route('promotion');
 
-        return $promotion instanceof Promotion
-            && ($this->user()?->can('view', $promotion) ?? false);
+        if ($promotion instanceof Promotion) {
+            return $this->user()?->can('view', $promotion) ?? false;
+        }
+
+        return $this->user()?->role === 'host';
     }
 
     protected function prepareForValidation(): void
