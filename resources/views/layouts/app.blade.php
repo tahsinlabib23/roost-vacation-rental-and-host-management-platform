@@ -44,6 +44,11 @@
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 13.5 13.5 20.5 3.5 10.5V3.5h7l10 10Z"/><circle cx="8" cy="8" r="1.5"/></svg>
                         <span>Discounts</span>
                     </a>
+                @else
+                    <a class="nav-link{{ request()->routeIs('discount-preview.*') ? ' is-active' : '' }}" href="{{ route('discount-preview.index') }}" @if (request()->routeIs('discount-preview.*')) aria-current="page" @endif>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 13.5 13.5 20.5 3.5 10.5V3.5h7l10 10Z"/><circle cx="8" cy="8" r="1.5"/></svg>
+                        <span>Price preview</span>
+                    </a>
                 @endif
                 <a class="nav-link" href="{{ route('dashboard') }}#reservation-list">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="2"/><path d="M7.5 3.5v4M16.5 3.5v4M3.5 10h17"/></svg>

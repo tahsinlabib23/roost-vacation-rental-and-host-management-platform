@@ -10,6 +10,8 @@ use App\Http\Controllers\Messaging\MessageController;
 use App\Http\Controllers\Messaging\ReadReceiptController;
 use App\Http\Controllers\Promotions\HostPromotionController;
 use App\Http\Controllers\Promotions\PromotionPreviewController;
+use App\Http\Controllers\Promotions\ApplyPromotionController;
+use App\Http\Controllers\Promotions\GuestPromotionPreviewController;
 use App\Http\Middleware\PrivateMessagingResponse;
 use App\Http\Middleware\RequireCsrfToken;
 use Illuminate\Support\Facades\Route;
@@ -34,6 +36,11 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
+
+    Route::get('/discount-preview', GuestPromotionPreviewController::class)
+        ->name('discount-preview.index');
+    Route::post('/discount-preview', ApplyPromotionController::class)
+        ->name('discount-preview.apply');
 
     Route::controller(HostPromotionController::class)->prefix('promotions')->name('promotions.')->group(function () {
         Route::get('/', 'index')->name('index');
