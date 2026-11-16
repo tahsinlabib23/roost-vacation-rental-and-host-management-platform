@@ -278,6 +278,24 @@ class HostPromotionControllerTest extends TestCase
             ->assertSessionHasErrors('property_id');
     }
 
+    public function test_create_form_displays_validation_feedback_for_invalid_rules(): void
+    {
+        $host = $this->user('Validation Display Host', 'host');
+        $property = $this->property($host, 'Validation Cottage');
+
+        $this->actingAs($host)
+            ->followingRedirects()
+            ->from(route('promotions.create'))
+            ->post(route('promotions.store'), $this->payload($property, [
+                'discount_value' => 101,
+            ]))
+            ->assertOk()
+            ->assertSee('Please review the highlighted fields.')
+            ->assertSee('A percentage discount cannot be greater than 100.');
+
+        $this->assertDatabaseCount('promotions', 0);
+    }
+
     private function user(string $name, string $role): User
     {
         return User::create([

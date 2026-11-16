@@ -195,6 +195,42 @@ class DiscountCalculatorTest extends TestCase
         $calculator->calculate($guest, $property, '2026-11-22', '2026-11-20', 1000);
     }
 
+    public function test_coupon_codes_are_normalized_and_monthly_rules_require_twenty_eight_nights(): void
+    {
+        [$host, $guest, $property] = $this->fixture();
+        $promotion = $this->promotion($host, $property, [
+            'name' => 'Monthly saving',
+            'code' => 'MONTHLY10',
+            'promotion_type' => Promotion::TYPE_MONTHLY,
+            'minimum_nights' => 28,
+        ]);
+        $calculator = app(DiscountCalculator::class);
+
+        $rejected = $calculator->calculate(
+            $guest,
+            $property,
+            '2026-12-01',
+            '2026-12-28',
+            27000,
+            ' monthly10 ',
+        );
+        $this->assertFalse($rejected['eligible']);
+        $this->assertStringContainsString('28 nights', $rejected['explanation']);
+
+        $accepted = $calculator->calculate(
+            $guest,
+            $property,
+            '2026-12-01',
+            '2026-12-29',
+            28000,
+            ' monthly10 ',
+        );
+        $this->assertTrue($accepted['eligible']);
+        $this->assertTrue($accepted['promotion']->is($promotion));
+        $this->assertSame(2800.0, $accepted['discount_amount']);
+        $this->assertSame(25200.0, $accepted['final_amount']);
+    }
+
     private function fixture(): array
     {
         $host = $this->user('Promotion Host', 'host');
