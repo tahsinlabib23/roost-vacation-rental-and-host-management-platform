@@ -14,6 +14,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const seasonSelect = form.querySelector('[data-season-select]');
     const advanceField = form.querySelector('[data-advance-field]');
     const advanceInput = advanceField?.querySelector('input');
+    const minimumNightsInput = form.querySelector('[data-minimum-nights]');
+    const minimumStayNote = form.querySelector('[data-minimum-stay-note]');
     const periodFields = [...form.querySelectorAll('[data-period-field]')];
     const periodMarkers = [...form.querySelectorAll('[data-season-required-marker]')];
     const periodNote = form.querySelector('[data-season-period-note]');
@@ -83,6 +85,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const syncFields = () => {
         const automatic = checkedMethod() === 'automatic';
         const earlyBird = !automatic && type.value === 'early_bird';
+        const fixedMinimum = !automatic && type.value === 'weekly'
+            ? Number(minimumNightsInput.dataset.weeklyMinimum)
+            : (!automatic && type.value === 'monthly'
+                ? Number(minimumNightsInput.dataset.monthlyMinimum)
+                : null);
 
         detailsHeading.textContent = automatic ? 'Seasonal discount details' : 'Coupon details';
         nameLabel.textContent = automatic ? 'Discount name' : 'Promotion name';
@@ -102,6 +109,15 @@ document.addEventListener('DOMContentLoaded', () => {
         advanceField.hidden = !earlyBird;
         advanceInput.disabled = !earlyBird;
         advanceInput.required = earlyBird;
+
+        minimumNightsInput.readOnly = fixedMinimum !== null;
+        minimumNightsInput.setAttribute('aria-readonly', fixedMinimum !== null ? 'true' : 'false');
+        minimumStayNote.hidden = fixedMinimum === null;
+
+        if (fixedMinimum !== null) {
+            minimumNightsInput.value = fixedMinimum;
+            minimumStayNote.textContent = `Fixed at ${fixedMinimum} nights for this coupon type.`;
+        }
 
         periodFields.forEach((field) => {
             field.required = automatic;

@@ -48,6 +48,33 @@ class HostPromotionControllerTest extends TestCase
         $this->assertDatabaseCount('promotions', 1);
     }
 
+    public function test_weekly_and_monthly_promotions_ignore_changed_minimum_stays(): void
+    {
+        $host = $this->user('Fixed Minimum Host', 'host');
+        $property = $this->property($host, 'Fixed Minimum Home');
+
+        $this->actingAs($host)->post(route('promotions.store'), $this->payload($property, [
+            'code' => 'WEEKLYFIXED',
+            'promotion_type' => Promotion::TYPE_WEEKLY,
+            'minimum_nights' => 200,
+        ]))->assertRedirect();
+
+        $this->actingAs($host)->post(route('promotions.store'), $this->payload($property, [
+            'code' => 'MONTHLYFIXED',
+            'promotion_type' => Promotion::TYPE_MONTHLY,
+            'minimum_nights' => 1,
+        ]))->assertRedirect();
+
+        $this->assertSame(
+            Promotion::WEEKLY_MINIMUM_NIGHTS,
+            Promotion::query()->where('code', 'WEEKLYFIXED')->value('minimum_nights'),
+        );
+        $this->assertSame(
+            Promotion::MONTHLY_MINIMUM_NIGHTS,
+            Promotion::query()->where('code', 'MONTHLYFIXED')->value('minimum_nights'),
+        );
+    }
+
     public function test_owner_can_update_activate_and_pause_but_another_host_cannot(): void
     {
         $owner = $this->user('Owner Host', 'host');

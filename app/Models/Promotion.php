@@ -18,6 +18,10 @@ class Promotion extends Model
     public const TYPE_EARLY_BIRD = 'early_bird';
     public const TYPE_SEASONAL = 'seasonal';
 
+    public const WEEKLY_MINIMUM_NIGHTS = 7;
+
+    public const MONTHLY_MINIMUM_NIGHTS = 28;
+
     public const TYPES = [
         self::TYPE_GENERAL,
         self::TYPE_WEEKLY,

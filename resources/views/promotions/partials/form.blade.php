@@ -104,7 +104,8 @@
 
             <div class="promotion-field">
                 <label for="minimum-nights">Minimum stay <span class="required-marker" aria-hidden="true">*</span></label>
-                <input id="minimum-nights" name="minimum_nights" type="number" value="{{ old('minimum_nights', $promotion->minimum_nights ?? 1) }}" min="1" max="365" required @error('minimum_nights') aria-invalid="true" @enderror>
+                <input id="minimum-nights" name="minimum_nights" type="number" value="{{ old('minimum_nights', $promotion->minimum_nights ?? 1) }}" min="1" max="365" required data-minimum-nights data-weekly-minimum="{{ \App\Models\Promotion::WEEKLY_MINIMUM_NIGHTS }}" data-monthly-minimum="{{ \App\Models\Promotion::MONTHLY_MINIMUM_NIGHTS }}" @error('minimum_nights') aria-invalid="true" @enderror>
+                <small data-minimum-stay-note hidden></small>
                 @error('minimum_nights')<p class="field-error">{{ $message }}</p>@enderror
             </div>
 

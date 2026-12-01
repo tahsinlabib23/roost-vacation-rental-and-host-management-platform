@@ -226,8 +226,8 @@ class DiscountCalculator
         $requiredNights = max(
             $promotion->minimum_nights,
             match ($promotion->promotion_type) {
-                Promotion::TYPE_WEEKLY => 7,
-                Promotion::TYPE_MONTHLY => 28,
+                Promotion::TYPE_WEEKLY => Promotion::WEEKLY_MINIMUM_NIGHTS,
+                Promotion::TYPE_MONTHLY => Promotion::MONTHLY_MINIMUM_NIGHTS,
                 default => 1,
             },
         );

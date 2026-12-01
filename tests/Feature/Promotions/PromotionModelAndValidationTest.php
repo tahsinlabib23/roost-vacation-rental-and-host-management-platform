@@ -92,7 +92,9 @@ class PromotionModelAndValidationTest extends TestCase
             'promotion_type' => Promotion::TYPE_WEEKLY,
             'minimum_nights' => 6,
             'discount_value' => 101,
-        ]))->assertUnprocessable()->assertJsonValidationErrors(['minimum_nights', 'discount_value']);
+        ]))->assertUnprocessable()
+            ->assertJsonValidationErrors('discount_value')
+            ->assertJsonMissingValidationErrors('minimum_nights');
 
         $this->actingAs($host)->postJson('/_f15-validation/promotions', $this->validPromotionPayload($property, [
             'promotion_type' => Promotion::TYPE_SEASONAL,
@@ -106,6 +108,24 @@ class PromotionModelAndValidationTest extends TestCase
             'promotion_type' => Promotion::TYPE_EARLY_BIRD,
             'minimum_advance_days' => null,
         ]))->assertUnprocessable()->assertJsonValidationErrors('minimum_advance_days');
+    }
+
+    public function test_weekly_and_monthly_requests_use_fixed_minimum_stays(): void
+    {
+        $host = $this->createUser('Fixed Stay Host', 'host');
+        $property = $this->createProperty($host);
+
+        $this->actingAs($host)->postJson('/_f15-validation/promotions', $this->validPromotionPayload($property, [
+            'promotion_type' => Promotion::TYPE_WEEKLY,
+            'minimum_nights' => 365,
+        ]))->assertOk()
+            ->assertJsonPath('minimum_nights', Promotion::WEEKLY_MINIMUM_NIGHTS);
+
+        $this->actingAs($host)->postJson('/_f15-validation/promotions', $this->validPromotionPayload($property, [
+            'promotion_type' => Promotion::TYPE_MONTHLY,
+            'minimum_nights' => 1,
+        ]))->assertOk()
+            ->assertJsonPath('minimum_nights', Promotion::MONTHLY_MINIMUM_NIGHTS);
     }
 
     public function test_seasonal_request_sets_its_type_and_dates_from_the_selected_season(): void

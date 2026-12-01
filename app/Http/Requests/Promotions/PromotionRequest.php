@@ -32,6 +32,11 @@ abstract class PromotionRequest extends FormRequest
             'minimum_advance_days' => $promotionType === Promotion::TYPE_EARLY_BIRD
                 ? $this->input('minimum_advance_days')
                 : null,
+            'minimum_nights' => match ($promotionType) {
+                Promotion::TYPE_WEEKLY => Promotion::WEEKLY_MINIMUM_NIGHTS,
+                Promotion::TYPE_MONTHLY => Promotion::MONTHLY_MINIMUM_NIGHTS,
+                default => $this->input('minimum_nights'),
+            },
         ];
 
         if ($automatic && array_key_exists($season, config('promotion_seasons', []))) {
@@ -123,16 +128,6 @@ abstract class PromotionRequest extends FormRequest
                 && (float) $this->input('discount_value') > 100
             ) {
                 $validator->errors()->add('discount_value', 'A percentage discount cannot be greater than 100.');
-            }
-
-            $minimumNights = (int) $this->input('minimum_nights');
-
-            if ($this->input('promotion_type') === Promotion::TYPE_WEEKLY && $minimumNights < 7) {
-                $validator->errors()->add('minimum_nights', 'A weekly discount requires at least 7 nights.');
-            }
-
-            if ($this->input('promotion_type') === Promotion::TYPE_MONTHLY && $minimumNights < 28) {
-                $validator->errors()->add('minimum_nights', 'A monthly discount requires at least 28 nights.');
             }
 
             if ($this->filled('starts_at') xor $this->filled('ends_at')) {

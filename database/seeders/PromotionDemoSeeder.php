@@ -85,7 +85,7 @@ class PromotionDemoSeeder extends Seeder
             'promotion_type' => Promotion::TYPE_WEEKLY,
             'discount_type' => Promotion::DISCOUNT_PERCENTAGE,
             'discount_value' => 10,
-            'minimum_nights' => 7,
+            'minimum_nights' => Promotion::WEEKLY_MINIMUM_NIGHTS,
             'minimum_subtotal' => 25000,
             'minimum_advance_days' => null,
             'starts_at' => now()->startOfDay(),
