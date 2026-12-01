@@ -38,11 +38,20 @@
                         <button class="button button-primary" type="submit">Activate promotion</button>
                     </form>
                 @endif
+                <form method="POST" action="{{ route('promotions.destroy', $promotion) }}" onsubmit="return confirm('Delete this promotion? This action cannot be undone.');">
+                    @csrf
+                    @method('DELETE')
+                    <button class="promotion-danger-button" type="submit">Delete promotion</button>
+                </form>
             </div>
         </header>
 
         @if (session('status'))
             <div class="notice notice-success" role="status">{{ session('status') }}</div>
+        @endif
+
+        @if (session('error'))
+            <div class="notice promotion-error-summary" role="alert">{{ session('error') }}</div>
         @endif
 
         <section class="promotion-performance-stats" aria-label="Promotion performance summary">

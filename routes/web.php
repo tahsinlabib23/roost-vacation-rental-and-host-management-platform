@@ -50,6 +50,7 @@ Route::middleware('auth')->group(function () {
         Route::match(['put', 'patch'], '/{promotion}', 'update')->whereNumber('promotion')->name('update');
         Route::patch('/{promotion}/activate', 'activate')->whereNumber('promotion')->name('activate');
         Route::patch('/{promotion}/pause', 'pause')->whereNumber('promotion')->name('pause');
+        Route::delete('/{promotion}', 'destroy')->whereNumber('promotion')->name('destroy');
     });
 
     Route::middleware(PrivateMessagingResponse::class)->group(function () {

@@ -123,4 +123,22 @@ class HostPromotionController extends Controller
             ->route('promotions.show', $promotion)
             ->with('status', 'Promotion paused.');
     }
+
+    public function destroy(Promotion $promotion): RedirectResponse
+    {
+        Gate::authorize('delete', $promotion);
+
+        if ($promotion->redemptions()->exists()) {
+            return redirect()
+                ->route('promotions.show', $promotion)
+                ->with('error', 'This promotion has redemption history and cannot be deleted. Pause it instead.');
+        }
+
+        $name = $promotion->name;
+        $promotion->delete();
+
+        return redirect()
+            ->route('promotions.index')
+            ->with('status', "{$name} was deleted.");
+    }
 }

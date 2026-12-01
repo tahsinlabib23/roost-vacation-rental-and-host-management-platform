@@ -21,6 +21,11 @@ class PromotionDemoSeeder extends Seeder
 
         $hostMaya = $this->demoUser('f6.host1@example.test', 'Maya Rahman', 'host');
         $hostNadia = $this->demoUser('f6.host2@example.test', 'Nadia Karim', 'host');
+        $hostArif = $this->demoUser('f15.host3@example.test', 'Arif Hossain', 'host');
+        $hostSamira = $this->demoUser('f15.host4@example.test', 'Samira Ahmed', 'host');
+        $hostImran = $this->demoUser('f15.host5@example.test', 'Imran Chowdhury', 'host');
+        $hostNusrat = $this->demoUser('f15.host6@example.test', 'Nusrat Jahan', 'host');
+        $hostFarhan = $this->demoUser('f15.host7@example.test', 'Farhan Kabir', 'host');
         $guestOne = $this->demoUser('f6.guest1@example.test', 'F6 Guest One', 'guest');
         $guestTwo = $this->demoUser('f6.guest2@example.test', 'F6 Guest Two', 'guest');
         $guestThree = $this->demoUser('f15.guest3@example.test', 'Risto Roy', 'guest');
@@ -43,6 +48,11 @@ class PromotionDemoSeeder extends Seeder
             'Uttara, Dhaka',
             8000,
         );
+        $this->demoProperty($hostArif, 'Arif Coastal Villa', 'Cox\'s Bazar', 9500);
+        $this->demoProperty($hostSamira, 'Samira Tea Garden Retreat', 'Sreemangal, Sylhet', 7800);
+        $this->demoProperty($hostImran, 'Imran Lakeview Apartment', 'Gulshan, Dhaka', 11000);
+        $this->demoProperty($hostNusrat, 'Nusrat Hill Cottage', 'Bandarban', 6800);
+        $this->demoProperty($hostFarhan, 'Farhan Heritage Home', 'Old Dhaka', 5900);
 
         $earlyBird = $this->codePromotion('EARLYBIRD15', [
             'host_id' => $hostMaya->id,

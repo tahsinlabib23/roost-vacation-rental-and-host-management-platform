@@ -1764,6 +1764,16 @@ main:focus-visible,
     font-family: inherit;
 }
 
+.promotion-delete-button {
+    border-color: #bd8569;
+    color: #88471f;
+}
+
+.promotion-delete-button:hover {
+    color: #6f351b;
+    background: #efe0d8;
+}
+
 .promotion-empty {
     border: 1px solid var(--line);
     border-radius: 17px 7px 16px 8px;
@@ -1999,6 +2009,11 @@ main:focus-visible,
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
+}
+
+.promotion-field-pair > .promotion-field {
+    align-self: start;
+    align-content: start;
 }
 
 .promotion-current-status {

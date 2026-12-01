@@ -108,6 +108,53 @@ class HostPromotionControllerTest extends TestCase
         $this->assertStringEndsWith('/promotions/7/edit', route('promotions.edit', 7));
         $this->assertStringEndsWith('/promotions/7/activate', route('promotions.activate', 7));
         $this->assertStringEndsWith('/promotions/7/pause', route('promotions.pause', 7));
+        $this->assertStringEndsWith('/promotions/7', route('promotions.destroy', 7));
+    }
+
+    public function test_owner_can_delete_an_unused_promotion_but_another_host_cannot(): void
+    {
+        $owner = $this->user('Delete Owner', 'host');
+        $otherHost = $this->user('Delete Intruder', 'host');
+        $property = $this->property($owner, 'Delete House');
+        $promotion = $this->promotion($owner, $property, ['code' => 'DELETE10']);
+
+        $this->actingAs($otherHost)
+            ->delete(route('promotions.destroy', $promotion))
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('promotions', ['id' => $promotion->id]);
+
+        $this->actingAs($owner)
+            ->delete(route('promotions.destroy', $promotion))
+            ->assertRedirect(route('promotions.index'))
+            ->assertSessionHas('status', 'Host promotion was deleted.');
+
+        $this->assertDatabaseMissing('promotions', ['id' => $promotion->id]);
+    }
+
+    public function test_promotion_with_redemption_history_cannot_be_deleted(): void
+    {
+        $host = $this->user('History Owner', 'host');
+        $guest = $this->user('History Redeemer', 'guest');
+        $property = $this->property($host, 'History Protected House');
+        $promotion = $this->promotion($host, $property, ['code' => 'PROTECTED10']);
+
+        PromotionRedemption::create([
+            'promotion_id' => $promotion->id,
+            'guest_id' => $guest->id,
+            'original_amount' => 10000,
+            'discount_amount' => 1000,
+            'final_amount' => 9000,
+            'redeemed_at' => now(),
+        ]);
+
+        $this->actingAs($host)
+            ->delete(route('promotions.destroy', $promotion))
+            ->assertRedirect(route('promotions.show', $promotion))
+            ->assertSessionHas('error');
+
+        $this->assertDatabaseHas('promotions', ['id' => $promotion->id]);
+        $this->assertDatabaseHas('promotion_redemptions', ['promotion_id' => $promotion->id]);
     }
 
     public function test_host_overview_displays_metrics_derived_statuses_and_management_actions(): void
@@ -164,7 +211,9 @@ class HostPromotionControllerTest extends TestCase
             ->assertSee('Expired')
             ->assertSee(route('promotions.create'), false)
             ->assertSee(route('promotions.edit', $active), false)
-            ->assertSee(route('promotions.pause', $active), false);
+            ->assertSee(route('promotions.pause', $active), false)
+            ->assertSee(route('promotions.destroy', $active), false)
+            ->assertSee('Delete');
 
         $response->assertViewHas('overview', [
             'active' => 1,
@@ -279,7 +328,9 @@ class HostPromotionControllerTest extends TestCase
             ->assertSee('Recent redemptions')
             ->assertSee('History Guest')
             ->assertSee('1,200.00')
-            ->assertSee('10,800.00');
+            ->assertSee('10,800.00')
+            ->assertSee(route('promotions.destroy', $promotion), false)
+            ->assertSee('Delete promotion');
     }
 
     public function test_create_form_displays_validation_feedback_for_invalid_rules(): void

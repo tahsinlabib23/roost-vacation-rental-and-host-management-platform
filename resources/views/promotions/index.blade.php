@@ -20,6 +20,10 @@
             <div class="notice notice-success" role="status">{{ session('status') }}</div>
         @endif
 
+        @if (session('error'))
+            <div class="notice promotion-error-summary" role="alert">{{ session('error') }}</div>
+        @endif
+
         <section class="promotion-stats" aria-label="Promotion overview">
             <article class="promotion-stat">
                 <span class="promotion-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.5 13.5 13.5 20.5 3.5 10.5V3.5h7l10 10Z"/><circle cx="8" cy="8" r="1.5"/></svg></span>
@@ -96,6 +100,11 @@
                                         <button class="promotion-action-link promotion-action-button" type="submit">Activate</button>
                                     </form>
                                 @endif
+                                <form method="POST" action="{{ route('promotions.destroy', $promotion) }}" onsubmit="return confirm('Delete this promotion? This action cannot be undone.');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button class="promotion-action-link promotion-action-button promotion-delete-button" type="submit">Delete</button>
+                                </form>
                             </div>
                         </article>
                     @endforeach

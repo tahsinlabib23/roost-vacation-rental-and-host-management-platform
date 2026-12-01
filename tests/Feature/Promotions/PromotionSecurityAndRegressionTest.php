@@ -21,7 +21,7 @@ class PromotionSecurityAndRegressionTest extends TestCase
         $guest = $this->user('Security Guest', 'guest');
         $this->property($host);
 
-        foreach (['promotions.store', 'promotions.update', 'promotions.activate', 'promotions.pause', 'discount-preview.apply'] as $routeName) {
+        foreach (['promotions.store', 'promotions.update', 'promotions.activate', 'promotions.pause', 'promotions.destroy', 'discount-preview.apply'] as $routeName) {
             $middleware = Route::getRoutes()->getByName($routeName)->gatherMiddleware();
 
             $this->assertContains('web', $middleware, "{$routeName} must use web middleware for CSRF protection.");

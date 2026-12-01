@@ -37,6 +37,11 @@ class PromotionPolicy
         return $this->owns($user, $promotion);
     }
 
+    public function delete(User $user, Promotion $promotion): bool
+    {
+        return $this->owns($user, $promotion);
+    }
+
     private function owns(User $user, Promotion $promotion): bool
     {
         return $user->role === 'host' && $promotion->host_id === $user->id;
