@@ -3,7 +3,6 @@
 namespace Tests\Feature\Promotions;
 
 use App\Http\Requests\Promotions\ApplyPromotionRequest;
-use App\Http\Requests\Promotions\PreviewPromotionRequest;
 use App\Http\Requests\Promotions\StorePromotionRequest;
 use App\Http\Requests\Promotions\UpdatePromotionRequest;
 use App\Models\Promotion;
@@ -31,7 +30,6 @@ class PromotionModelAndValidationTest extends TestCase
                 '/promotions/{promotion}',
                 fn (UpdatePromotionRequest $request, Promotion $promotion) => response()->json($request->validated())
             );
-            Route::post('/preview', fn (PreviewPromotionRequest $request) => response()->json($request->validated()));
             Route::post('/apply', fn (ApplyPromotionRequest $request) => response()->json($request->validated()));
         });
     }
@@ -153,7 +151,7 @@ class PromotionModelAndValidationTest extends TestCase
         $this->assertFalse(Gate::forUser($guest)->allows('create', Promotion::class));
     }
 
-    public function test_update_preview_and_apply_requests_enforce_their_actor_boundaries(): void
+    public function test_update_and_apply_requests_enforce_their_actor_boundaries(): void
     {
         $owner = $this->createUser('Request Owner', 'host');
         $otherHost = $this->createUser('Request Outsider', 'host');
@@ -170,18 +168,6 @@ class PromotionModelAndValidationTest extends TestCase
             "/_f15-validation/promotions/{$promotion->id}",
             $this->validPromotionPayload($property, ['code' => $promotion->code])
         )->assertForbidden();
-
-        $preview = [
-            'property_id' => $property->id,
-            'check_in' => now()->addWeek()->toDateString(),
-            'check_out' => now()->addDays(10)->toDateString(),
-            'base_subtotal' => 15000,
-            'coupon_code' => ' save10 ',
-        ];
-
-        $this->actingAs($owner)->postJson('/_f15-validation/preview', $preview)
-            ->assertOk()->assertJsonPath('coupon_code', 'SAVE10');
-        $this->actingAs($guest)->postJson('/_f15-validation/preview', $preview)->assertForbidden();
 
         $apply = [
             'property_id' => $property->id,

@@ -4,13 +4,9 @@
 
 @section('content')
     @php
-        $preview = session('promotion_preview');
         $discountLabel = $promotion->discount_type === 'percentage'
             ? rtrim(rtrim(number_format((float) $promotion->discount_value, 2), '0'), '.').' %'
             : '৳'.number_format((float) $promotion->discount_value, 2);
-        $defaultCheckIn = now()->addDays(7)->format('Y-m-d');
-        $defaultCheckOut = now()->addDays(10)->format('Y-m-d');
-        $defaultSubtotal = (float) ($promotion->property?->nightly_rate ?? 0) * 3;
     @endphp
 
     <div class="dashboard-content promotion-details-page">
@@ -84,48 +80,6 @@
                 </dl>
             </section>
 
-            <section class="promotion-detail-panel" aria-labelledby="promotion-tester-heading">
-                <h2 id="promotion-tester-heading">Test this promotion</h2>
-                <p class="promotion-panel-intro">Preview eligibility with a new sample guest. This does not create a booking or use a redemption.</p>
-
-                @if ($errors->any())
-                    <div class="promotion-inline-error" role="alert">{{ $errors->first() }}</div>
-                @endif
-
-                <form class="promotion-test-form" method="POST" action="{{ route('promotions.preview', $promotion) }}">
-                    @csrf
-                    <input type="hidden" name="property_id" value="{{ $promotion->property_id }}">
-                    @if ($promotion->code)<input type="hidden" name="coupon_code" value="{{ $promotion->code }}">@endif
-                    <div class="promotion-field-pair">
-                        <div class="promotion-field">
-                            <label for="preview-check-in">Check-in</label>
-                            <input id="preview-check-in" name="check_in" type="date" value="{{ old('check_in', $defaultCheckIn) }}" required>
-                        </div>
-                        <div class="promotion-field">
-                            <label for="preview-check-out">Check-out</label>
-                            <input id="preview-check-out" name="check_out" type="date" value="{{ old('check_out', $defaultCheckOut) }}" required>
-                        </div>
-                    </div>
-                    <div class="promotion-field">
-                        <label for="preview-subtotal">Stay subtotal (৳)</label>
-                        <input id="preview-subtotal" name="base_subtotal" type="number" value="{{ old('base_subtotal', $defaultSubtotal) }}" min="0" step="0.01" required>
-                    </div>
-                    <button class="button button-primary promotion-test-button" type="submit">Check eligibility</button>
-                </form>
-
-                @if ($preview)
-                    <div class="promotion-preview-result {{ $preview['eligible'] ? 'is-eligible' : 'is-ineligible' }}" role="status">
-                        <strong>{{ $preview['eligible'] ? 'Eligible' : 'Not eligible' }}</strong>
-                        <span>{{ $preview['explanation'] }}</span>
-                        <dl>
-                            <div><dt>Nights</dt><dd>{{ $preview['nights'] }}</dd></div>
-                            <div><dt>Original</dt><dd>৳{{ number_format($preview['original_amount'], 2) }}</dd></div>
-                            <div><dt>Discount</dt><dd>−৳{{ number_format($preview['discount_amount'], 2) }}</dd></div>
-                            <div><dt>Final total</dt><dd>৳{{ number_format($preview['final_amount'], 2) }}</dd></div>
-                        </dl>
-                    </div>
-                @endif
-            </section>
         </div>
 
         <section class="promotion-history" aria-labelledby="redemption-history-heading">
