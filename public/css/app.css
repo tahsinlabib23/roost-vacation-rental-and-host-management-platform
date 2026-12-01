@@ -1924,6 +1924,10 @@ main:focus-visible,
     margin-top: 17px;
 }
 
+.promotion-field[hidden] {
+    display: none !important;
+}
+
 .promotion-form-card h2 + .promotion-field,
 .promotion-test-form > .promotion-field:first-child {
     margin-top: 0;
