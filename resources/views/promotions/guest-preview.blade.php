@@ -75,12 +75,6 @@
                             </div>
                         </div>
 
-                        <div class="promotion-field">
-                            <label for="guest-count">Guests</label>
-                            <input id="guest-count" name="guest_count" type="number" value="{{ old('guest_count', 1) }}" min="1" max="{{ $property?->guest_capacity ?? 50 }}">
-                            @error('guest_count')<p class="field-error">{{ $message }}</p>@enderror
-                        </div>
-
                         <div class="guest-subtotal-line">
                             <span>Base subtotal</span>
                             <strong>{{ $stay['base_subtotal'] !== null ? '৳'.number_format($stay['base_subtotal'], 2) : 'Calculated after valid dates' }}</strong>

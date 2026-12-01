@@ -193,7 +193,6 @@ class PromotionModelAndValidationTest extends TestCase
             'property_id' => $property->id,
             'check_in' => now()->addWeek()->toDateString(),
             'check_out' => now()->addDays(10)->toDateString(),
-            'guest_count' => 2,
             'coupon_code' => ' save10 ',
         ];
 

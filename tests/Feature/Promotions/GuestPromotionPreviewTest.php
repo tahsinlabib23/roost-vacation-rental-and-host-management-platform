@@ -50,7 +50,6 @@ class GuestPromotionPreviewTest extends TestCase
             'property_id' => $property->id,
             'check_in' => now()->addDays(7)->format('Y-m-d'),
             'check_out' => now()->addDays(10)->format('Y-m-d'),
-            'guest_count' => 2,
             'coupon_code' => ' guest10 ',
             'base_subtotal' => 1,
         ]);
@@ -88,7 +87,6 @@ class GuestPromotionPreviewTest extends TestCase
             'property_id' => $property->id,
             'check_in' => now()->addDays(7)->format('Y-m-d'),
             'check_out' => now()->addDays(10)->format('Y-m-d'),
-            'guest_count' => 1,
             'coupon_code' => '',
         ])->assertSessionHas('guest_promotion_preview', function (array $result): bool {
             return $result['eligible'] === true
@@ -109,7 +107,6 @@ class GuestPromotionPreviewTest extends TestCase
         $payload = [
             'check_in' => now()->addDays(7)->format('Y-m-d'),
             'check_out' => now()->addDays(10)->format('Y-m-d'),
-            'guest_count' => 1,
             'coupon_code' => 'NOTFOUND',
         ];
 

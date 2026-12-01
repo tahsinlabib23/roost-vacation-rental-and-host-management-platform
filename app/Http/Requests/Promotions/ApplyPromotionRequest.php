@@ -32,7 +32,6 @@ class ApplyPromotionRequest extends FormRequest
             ],
             'check_in' => ['required', 'date', 'after_or_equal:today'],
             'check_out' => ['required', 'date', 'after:check_in'],
-            'guest_count' => ['nullable', 'integer', 'min:1', 'max:50'],
             'coupon_code' => ['nullable', 'string', 'max:64', 'regex:/\A[A-Z0-9_-]+\z/'],
         ];
     }
