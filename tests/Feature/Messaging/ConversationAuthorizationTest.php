@@ -27,9 +27,24 @@ class ConversationAuthorizationTest extends TestCase
             $this->actingAs($outsider)->postJson(route('messages.read', $conversation), [
                 'through_message_id' => $message->id,
             ])->assertForbidden();
+            $this->actingAs($outsider)->delete(route('messages.destroy', $conversation))->assertForbidden();
         }
 
         $this->actingAs($guest)->getJson(route('messages.items', $conversation))->assertOk();
+    }
+
+    public function test_participant_can_delete_a_conversation_and_all_of_its_messages(): void
+    {
+        [$guest, , , $conversation] = $this->fixture('Delete');
+        $message = $this->message($conversation, $guest, 'Delete this dialogue');
+
+        $this->actingAs($guest)
+            ->delete(route('messages.destroy', $conversation))
+            ->assertRedirect(route('messages.index'))
+            ->assertSessionHas('status', 'The conversation and its messages were deleted.');
+
+        $this->assertDatabaseMissing('conversations', ['id' => $conversation->id]);
+        $this->assertDatabaseMissing('messages', ['id' => $message->id]);
     }
 
     public function test_guest_cannot_inject_sender_host_or_recipient_ids(): void

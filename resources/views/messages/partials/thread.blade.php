@@ -8,11 +8,15 @@
     <a class="messages-back-link" href="{{ route('messages.index') }}">← Back to conversations</a>
 
     <header class="thread-header">
-        <span class="avatar" aria-hidden="true">{{ mb_substr($conversation['counterpart']['name'], 0, 1) }}</span>
-        <span>
+        <div class="thread-partner">
+            <span class="avatar" aria-hidden="true">{{ mb_substr($conversation['counterpart']['name'], 0, 1) }}</span>
             <h2>{{ $conversation['counterpart']['name'] }}</h2>
-            <p>Started from: {{ $conversation['property']['title'] }}</p>
-        </span>
+        </div>
+        <form method="POST" action="{{ route('messages.destroy', $conversation['id']) }}" class="delete-conversation-form" onsubmit="return confirm('Delete this conversation and every message in it for both participants? This cannot be undone.');">
+            @csrf
+            @method('DELETE')
+            <button type="submit" class="delete-conversation-button">Delete conversation</button>
+        </form>
     </header>
 
     <div class="message-history" aria-live="polite" data-message-history>

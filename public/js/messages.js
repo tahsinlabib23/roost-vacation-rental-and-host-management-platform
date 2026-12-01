@@ -185,13 +185,11 @@ if (messagesApp) {
         topline.className = 'conversation-preview-topline';
         const name = document.createElement('strong');
         name.dataset.conversationName = '';
-        const property = document.createElement('small');
-        property.dataset.conversationProperty = '';
         const latest = document.createElement('span');
         latest.dataset.conversationPreview = '';
 
         topline.append(name);
-        preview.append(topline, property, latest);
+        preview.append(topline, latest);
         link.append(avatar, preview);
 
         return link;
@@ -208,14 +206,12 @@ if (messagesApp) {
 
         const avatar = node.querySelector('.avatar');
         const name = node.querySelector('[data-conversation-name]');
-        const property = node.querySelector('[data-conversation-property]');
         const preview = node.querySelector('[data-conversation-preview]');
         const topline = node.querySelector('.conversation-preview-topline');
         let unread = node.querySelector('[data-conversation-unread]');
 
         if (avatar) avatar.textContent = conversation.counterpart.name.slice(0, 1);
         if (name) name.textContent = conversation.counterpart.name;
-        if (property) property.textContent = `Started from: ${conversation.property.title}`;
         if (preview) preview.textContent = conversation.latest_message?.body || 'Conversation started';
 
         if (conversation.unread_count > 0) {

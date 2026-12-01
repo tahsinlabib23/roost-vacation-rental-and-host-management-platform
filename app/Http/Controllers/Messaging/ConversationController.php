@@ -69,6 +69,16 @@ class ConversationController extends Controller
         ]);
     }
 
+    public function destroy(Conversation $conversation): RedirectResponse
+    {
+        Gate::authorize('delete', $conversation);
+        $conversation->delete();
+
+        return redirect()
+            ->route('messages.index')
+            ->with('status', 'The conversation and its messages were deleted.');
+    }
+
     private function messagePayload(Message $message, int $userId): array
     {
         return [

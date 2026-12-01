@@ -20,6 +20,9 @@ class MessagingNavigationTest extends TestCase
             ->assertSee('&lt;script&gt;window.attack=true&lt;/script&gt;', false)
             ->assertDontSee('<script>window.attack=true</script>', false)
             ->assertDontSee('Find a host')
+            ->assertDontSee('Started from:')
+            ->assertSee('Delete conversation')
+            ->assertSee('action="'.route('messages.destroy', $conversation).'"', false)
             ->assertSee(asset('css/messages.css'))
             ->assertSee(asset('js/messages.js'));
 

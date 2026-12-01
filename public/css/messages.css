@@ -268,15 +268,16 @@
 
 .messages-page .messages-workspace {
     display: grid;
+    height: clamp(540px, calc(100dvh - 220px), 720px);
     min-width: 0;
-    min-height: min(690px, calc(100dvh - 220px));
+    min-height: 0;
     grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
     align-items: stretch;
 }
 
 @supports not (height: 100dvh) {
     .messages-page .messages-workspace {
-        min-height: min(690px, calc(100vh - 220px));
+        height: clamp(540px, calc(100vh - 220px), 720px);
     }
 }
 
@@ -431,18 +432,21 @@
     display: flex;
     min-width: 0;
     align-items: center;
+    justify-content: space-between;
     gap: 12px;
     padding: 17px 20px;
     border-bottom: 1px solid var(--line);
     background: rgba(245, 237, 223, .76);
 }
 
-.messages-page .thread-header > span:last-child {
+.messages-page .thread-partner {
+    display: flex;
     min-width: 0;
+    align-items: center;
+    gap: 12px;
 }
 
-.messages-page .thread-header h2,
-.messages-page .thread-header p {
+.messages-page .thread-header h2 {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -452,10 +456,26 @@
     font-size: 24px;
 }
 
-.messages-page .thread-header p {
-    margin: 1px 0 0;
-    color: var(--muted);
+.messages-page .delete-conversation-form {
+    flex: 0 0 auto;
+    margin: 0;
+}
+
+.messages-page .delete-conversation-button {
+    min-height: 40px;
+    padding: 7px 12px;
+    border: 1px solid #bd8569;
+    border-radius: 11px 6px 10px 6px;
+    color: #88471f;
+    background: transparent;
+    cursor: pointer;
     font-size: var(--dp-typography-metadata);
+    font-weight: 800;
+}
+
+.messages-page .delete-conversation-button:hover {
+    color: #6f351b;
+    background: #efe0d8;
 }
 
 .messages-page .message-history {
@@ -466,6 +486,22 @@
     overscroll-behavior: contain;
     padding: 20px clamp(14px, 3vw, 28px);
     scrollbar-color: #b9b28b transparent;
+    scrollbar-width: thin;
+}
+
+.messages-page .message-history::-webkit-scrollbar {
+    width: 10px;
+}
+
+.messages-page .message-history::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background: #aaa27f;
+    background-clip: padding-box;
+}
+
+.messages-page .message-history::-webkit-scrollbar-track {
+    background: transparent;
 }
 
 .messages-page .message-row {
@@ -644,7 +680,8 @@
     }
 
     .messages-page .messages-workspace {
-        min-height: min(680px, calc(100dvh - 270px));
+        height: clamp(520px, calc(100dvh - 270px), 680px);
+        min-height: 0;
         grid-template-columns: minmax(250px, 310px) minmax(0, 1fr);
     }
 
@@ -690,6 +727,7 @@
 
     .messages-page .messages-workspace {
         display: block;
+        height: auto;
         min-height: 0;
     }
 
@@ -722,7 +760,7 @@
     .messages-page .messages-thread {
         display: flex;
         flex-direction: column;
-        overflow: visible;
+        overflow: hidden;
     }
 
     .messages-page .messages-back-link {
@@ -740,10 +778,25 @@
         padding: 13px 15px;
     }
 
+    .messages-page .delete-conversation-button {
+        width: 44px;
+        overflow: hidden;
+        padding: 7px;
+        white-space: nowrap;
+        text-indent: -9999px;
+    }
+
+    .messages-page .delete-conversation-button::after {
+        display: block;
+        content: 'Delete';
+        text-indent: 0;
+    }
+
     .messages-page .message-history {
-        min-height: min(42dvh, 340px);
-        max-height: none;
-        overflow: visible;
+        height: min(52dvh, 430px);
+        min-height: 290px;
+        max-height: 430px;
+        overflow-y: auto;
         padding: 16px 12px;
     }
 

@@ -27,6 +27,11 @@ class ConversationPolicy
         return $this->view($user, $conversation);
     }
 
+    public function delete(User $user, Conversation $conversation): bool
+    {
+        return $this->view($user, $conversation);
+    }
+
     private function isStoredParticipantWithCurrentRole(User $user, Conversation $conversation): bool
     {
         return match ($user->role) {

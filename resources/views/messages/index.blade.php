@@ -26,7 +26,7 @@
             <div>
                 <p class="eyebrow">Guest-host conversations</p>
                 <h1>Messages</h1>
-                <p class="page-intro">{{ $isHost ? 'Keep guest questions and property details together.' : 'Find a host and keep every stay conversation in one place.' }}</p>
+                <p class="page-intro">{{ $isHost ? 'Keep every guest conversation in one place.' : 'Find a host and continue every conversation in one place.' }}</p>
             </div>
             <div class="header-user">
                 <span class="header-greeting">{{ $isHost ? 'Host inbox' : 'Guest inbox' }}</span>

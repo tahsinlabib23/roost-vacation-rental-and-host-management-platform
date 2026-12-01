@@ -65,6 +65,10 @@ Route::middleware('auth')->group(function () {
         Route::get('/messages/conversations/{conversation}', [ConversationController::class, 'show'])
             ->whereNumber('conversation')
             ->name('messages.show');
+        Route::delete('/messages/conversations/{conversation}', [ConversationController::class, 'destroy'])
+            ->whereNumber('conversation')
+            ->middleware(RequireCsrfToken::class)
+            ->name('messages.destroy');
         Route::get('/messages/conversations/{conversation}/items', [MessageController::class, 'index'])
             ->whereNumber('conversation')
             ->name('messages.items');
