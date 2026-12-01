@@ -66,6 +66,63 @@ class DiscountCalculatorTest extends TestCase
         $this->assertDatabaseCount('promotion_redemptions', 0);
     }
 
+    public function test_automatic_seasonal_discount_applies_only_when_the_stay_is_inside_its_period(): void
+    {
+        [$host, $guest, $property] = $this->fixture();
+        $seasonal = $this->promotion($host, $property, [
+            'name' => 'November seasonal saving',
+            'code' => null,
+            'promotion_type' => Promotion::TYPE_SEASONAL,
+            'application_method' => Promotion::METHOD_AUTOMATIC,
+            'discount_value' => 20,
+            'starts_at' => '2026-11-01 00:00:00',
+            'ends_at' => '2026-11-30 23:59:59',
+        ]);
+        $calculator = app(DiscountCalculator::class);
+
+        $insideSeason = $calculator->calculate(
+            $guest,
+            $property,
+            '2026-11-20',
+            '2026-11-23',
+            15000,
+        );
+
+        $this->assertTrue($insideSeason['eligible']);
+        $this->assertTrue($insideSeason['promotion']->is($seasonal));
+        $this->assertSame(3000.0, $insideSeason['discount_amount']);
+        $this->assertSame(12000.0, $insideSeason['final_amount']);
+
+        $beforeSeason = $calculator->calculate(
+            $guest,
+            $property,
+            '2026-10-28',
+            '2026-10-31',
+            15000,
+        );
+
+        $this->assertFalse($beforeSeason['eligible']);
+        $this->assertNull($beforeSeason['promotion']);
+        $this->assertSame(0.0, $beforeSeason['discount_amount']);
+        $this->assertSame(15000.0, $beforeSeason['final_amount']);
+        $this->assertStringContainsString('begins before', $beforeSeason['explanation']);
+
+        $afterSeason = $calculator->calculate(
+            $guest,
+            $property,
+            '2026-12-01',
+            '2026-12-04',
+            15000,
+        );
+
+        $this->assertFalse($afterSeason['eligible']);
+        $this->assertNull($afterSeason['promotion']);
+        $this->assertSame(0.0, $afterSeason['discount_amount']);
+        $this->assertSame(15000.0, $afterSeason['final_amount']);
+        $this->assertStringContainsString('ends after', $afterSeason['explanation']);
+        $this->assertDatabaseCount('promotion_redemptions', 0);
+    }
+
     public function test_fixed_discounts_are_capped_so_the_total_never_becomes_negative(): void
     {
         [$host, $guest, $property] = $this->fixture();
