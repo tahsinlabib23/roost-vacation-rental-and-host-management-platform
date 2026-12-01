@@ -54,15 +54,22 @@
 
                     <form class="guest-preview-form" method="POST" action="{{ route('discount-preview.apply') }}">
                         @csrf
-                        <div class="promotion-field" data-property-search>
+                        <div class="promotion-field property-search-field" data-property-search>
                             <label for="guest-preview-property-search">Search property</label>
-                            <input id="guest-preview-property-search" name="property_search" type="search" list="guest-property-options" value="{{ $property ? $property->title.' — '.$property->location : old('property_search', '') }}" placeholder="Type a property name or location" autocomplete="off" required data-property-search-input>
+                            <div class="property-search-combobox">
+                                <input id="guest-preview-property-search" name="property_search" type="search" value="{{ $property ? $property->title.' — '.$property->location : old('property_search', '') }}" placeholder="Type a property name, location, or host" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="guest-property-options" aria-expanded="false" required data-property-search-input>
+                                <div class="property-search-results" id="guest-property-options" role="listbox" aria-label="Published properties" hidden data-property-results>
+                                    @foreach ($properties as $availableProperty)
+                                        @php($propertyLabel = $availableProperty->title.' — '.$availableProperty->location)
+                                        <button class="property-search-option" type="button" role="option" aria-selected="false" data-property-option data-property-id="{{ $availableProperty->id }}" data-property-label="{{ $propertyLabel }}" data-property-search-text="{{ $propertyLabel.' '.$availableProperty->host?->name }}">
+                                            <strong>{{ $availableProperty->title }}</strong>
+                                            <span>{{ $availableProperty->location }} · Host: {{ $availableProperty->host?->name }}</span>
+                                        </button>
+                                    @endforeach
+                                    <p class="property-search-empty" hidden data-property-empty>No matching published property found.</p>
+                                </div>
+                            </div>
                             <input name="property_id" type="hidden" value="{{ old('property_id', $property?->id) }}" data-property-id>
-                            <datalist id="guest-property-options">
-                                @foreach ($properties as $availableProperty)
-                                    <option value="{{ $availableProperty->title }} — {{ $availableProperty->location }}" data-property-id="{{ $availableProperty->id }}">Host: {{ $availableProperty->host?->name }}</option>
-                                @endforeach
-                            </datalist>
                             <small>Start typing, then choose a published property from the suggestions.</small>
                             @error('property_id')<p class="field-error">{{ $message }}</p>@enderror
                         </div>
