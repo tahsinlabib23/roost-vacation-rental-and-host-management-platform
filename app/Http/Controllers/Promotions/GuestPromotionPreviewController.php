@@ -21,9 +21,11 @@ class GuestPromotionPreviewController extends Controller
             ->orderBy('title')
             ->get();
         $requestedPropertyId = old('property_id', $request->integer('property_id'));
-        $property = $properties->firstWhere('id', (int) $requestedPropertyId) ?? $properties->first();
-        $checkIn = old('check_in', now()->addDays(7)->format('Y-m-d'));
-        $checkOut = old('check_out', now()->addDays(10)->format('Y-m-d'));
+        $property = $requestedPropertyId
+            ? $properties->firstWhere('id', (int) $requestedPropertyId)
+            : null;
+        $checkIn = old('check_in', '');
+        $checkOut = old('check_out', '');
 
         return view('promotions.guest-preview', [
             'properties' => $properties,
@@ -40,6 +42,15 @@ class GuestPromotionPreviewController extends Controller
     {
         $nights = null;
         $baseSubtotal = null;
+
+        if ($property === null || $checkIn === '' || $checkOut === '') {
+            return [
+                'check_in' => $checkIn,
+                'check_out' => $checkOut,
+                'nights' => null,
+                'base_subtotal' => null,
+            ];
+        }
 
         try {
             $arrival = CarbonImmutable::parse($checkIn)->startOfDay();

@@ -35,4 +35,12 @@ class ApplyPromotionRequest extends FormRequest
             'coupon_code' => ['nullable', 'string', 'max:64', 'regex:/\A[A-Z0-9_-]+\z/'],
         ];
     }
+
+    public function messages(): array
+    {
+        return [
+            'property_id.required' => 'Choose a published property from the search suggestions.',
+            'property_id.exists' => 'The selected property is not available for price preview.',
+        ];
+    }
 }

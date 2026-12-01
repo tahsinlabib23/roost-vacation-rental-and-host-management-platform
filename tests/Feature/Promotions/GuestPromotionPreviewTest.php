@@ -21,14 +21,20 @@ class GuestPromotionPreviewTest extends TestCase
         $this->property($host, 'Hidden Cottage', 'draft');
 
         $this->actingAs($guest)
-            ->get(route('discount-preview.index', ['property_id' => $published->id]))
+            ->get(route('discount-preview.index'))
             ->assertOk()
             ->assertSee('Check your discount')
             ->assertSee('Preview price and savings')
             ->assertSee('Published Cottage')
             ->assertDontSee('Hidden Cottage')
             ->assertSee('Discount preview')
-            ->assertSee('This is a price preview only');
+            ->assertSee('This is a price preview only')
+            ->assertSee('type="search"', false)
+            ->assertSee('name="property_id" type="hidden" value=""', false)
+            ->assertSee('name="check_in" type="date" value=""', false)
+            ->assertSee('name="check_out" type="date" value=""', false)
+            ->assertDontSee('Selected place')
+            ->assertViewHas('property', null);
 
         $this->actingAs($host)
             ->get(route('discount-preview.index'))
@@ -63,6 +69,14 @@ class GuestPromotionPreviewTest extends TestCase
                     && $result['discount_amount'] === 1500.0
                     && $result['final_amount'] === 13500.0;
             });
+
+        $this->actingAs($guest)
+            ->get(route('discount-preview.index', ['property_id' => $property->id]))
+            ->assertOk()
+            ->assertSee('Selected place')
+            ->assertSee('Coupon Cottage')
+            ->assertSee('3 nights')
+            ->assertSee('Your discount is ready');
 
         $this->assertDatabaseCount('promotion_redemptions', 0);
         $this->assertDatabaseCount('bookings', 0);

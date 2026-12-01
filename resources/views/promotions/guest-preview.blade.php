@@ -26,25 +26,27 @@
             </div>
         @else
             <div class="guest-preview-layout">
-                <section class="guest-stay-card" aria-labelledby="stay-property-heading">
-                    <div class="guest-property-art">
-                        @if ($property?->cover_image_url)
-                            <img src="{{ $property->cover_image_url }}" alt="" loading="lazy">
-                        @else
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 10 8.5-6 8.5 6v9.5a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1V10Z"/><path d="M9 20.5v-7h6v7"/></svg>
-                        @endif
-                    </div>
-                    <div class="guest-property-copy">
-                        <p class="eyebrow">Selected place</p>
-                        <h2 id="stay-property-heading">{{ $property?->title }}</h2>
-                        <dl class="guest-property-facts">
-                            <div><dt>Location</dt><dd>{{ $property?->location }}</dd></div>
-                            <div><dt>Host</dt><dd>{{ $property?->host?->name }}</dd></div>
-                            <div><dt>Nightly rate</dt><dd>৳{{ number_format((float) $property?->nightly_rate, 2) }}</dd></div>
-                            <div><dt>Stay</dt><dd>{{ $stay['nights'] ? $stay['nights'].' '.str('night')->plural($stay['nights']) : 'Choose valid dates' }}</dd></div>
-                        </dl>
-                    </div>
-                </section>
+                @if ($preview && $property)
+                    <section class="guest-stay-card" aria-labelledby="stay-property-heading">
+                        <div class="guest-property-art">
+                            @if ($property->cover_image_url)
+                                <img src="{{ $property->cover_image_url }}" alt="" loading="lazy">
+                            @else
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 10 8.5-6 8.5 6v9.5a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1V10Z"/><path d="M9 20.5v-7h6v7"/></svg>
+                            @endif
+                        </div>
+                        <div class="guest-property-copy">
+                            <p class="eyebrow">Selected place</p>
+                            <h2 id="stay-property-heading">{{ $property->title }}</h2>
+                            <dl class="guest-property-facts">
+                                <div><dt>Location</dt><dd>{{ $property->location }}</dd></div>
+                                <div><dt>Host</dt><dd>{{ $property->host?->name }}</dd></div>
+                                <div><dt>Nightly rate</dt><dd>৳{{ number_format((float) $property->nightly_rate, 2) }}</dd></div>
+                                <div><dt>Stay</dt><dd>{{ $stay['nights'].' '.str('night')->plural($stay['nights']) }}</dd></div>
+                            </dl>
+                        </div>
+                    </section>
+                @endif
 
                 <section class="guest-price-card" aria-labelledby="price-preview-heading">
                     <h2 id="price-preview-heading">Preview price and savings</h2>
@@ -52,13 +54,16 @@
 
                     <form class="guest-preview-form" method="POST" action="{{ route('discount-preview.apply') }}">
                         @csrf
-                        <div class="promotion-field">
-                            <label for="guest-preview-property">Property</label>
-                            <select id="guest-preview-property" name="property_id" required>
+                        <div class="promotion-field" data-property-search>
+                            <label for="guest-preview-property-search">Search property</label>
+                            <input id="guest-preview-property-search" name="property_search" type="search" list="guest-property-options" value="{{ $property ? $property->title.' — '.$property->location : old('property_search', '') }}" placeholder="Type a property name or location" autocomplete="off" required data-property-search-input>
+                            <input name="property_id" type="hidden" value="{{ old('property_id', $property?->id) }}" data-property-id>
+                            <datalist id="guest-property-options">
                                 @foreach ($properties as $availableProperty)
-                                    <option value="{{ $availableProperty->id }}" @selected((string) old('property_id', $property?->id) === (string) $availableProperty->id)>{{ $availableProperty->title }} — {{ $availableProperty->location }}</option>
+                                    <option value="{{ $availableProperty->title }} — {{ $availableProperty->location }}" data-property-id="{{ $availableProperty->id }}">Host: {{ $availableProperty->host?->name }}</option>
                                 @endforeach
-                            </select>
+                            </datalist>
+                            <small>Start typing, then choose a published property from the suggestions.</small>
                             @error('property_id')<p class="field-error">{{ $message }}</p>@enderror
                         </div>
 
@@ -112,3 +117,7 @@
         @endif
     </div>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('js/guest-discount-preview.js') }}" defer></script>
+@endpush
