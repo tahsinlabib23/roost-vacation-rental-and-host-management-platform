@@ -1935,6 +1935,10 @@ main:focus-visible,
     font-weight: 800;
 }
 
+.required-marker {
+    color: var(--danger);
+}
+
 .promotion-field input,
 .promotion-field select {
     width: 100%;
@@ -1961,10 +1965,23 @@ main:focus-visible,
     border-color: var(--danger);
 }
 
+.promotion-field input[readonly] {
+    color: var(--sea-deep);
+    background: #eee8dc;
+    cursor: not-allowed;
+}
+
 .promotion-field small {
     color: var(--muted);
     font-size: var(--dp-typography-metadata);
     line-height: 1.5;
+}
+
+.promotion-season-period-note {
+    margin: 10px 0 0;
+    color: var(--sea-deep);
+    font-size: var(--dp-typography-metadata);
+    font-weight: 700;
 }
 
 .field-error {

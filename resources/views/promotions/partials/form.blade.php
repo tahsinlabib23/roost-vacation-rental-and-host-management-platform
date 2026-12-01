@@ -1,7 +1,9 @@
 @php
     $editing = isset($promotion) && $promotion->exists;
     $selectedMethod = old('application_method', $promotion->application_method ?? 'code');
-    $selectedType = old('promotion_type', $promotion->promotion_type ?? 'general');
+    $storedType = $promotion->promotion_type ?? 'general';
+    $selectedType = old('promotion_type', in_array($storedType, \App\Models\Promotion::COUPON_TYPES, true) ? $storedType : 'general');
+    $selectedSeason = old('season', $promotion->season ?? 'winter');
     $selectedStatus = old('status', $promotion->status ?? 'draft');
 @endphp
 
@@ -12,7 +14,7 @@
     </div>
 @endif
 
-<form class="promotion-form" method="POST" action="{{ $editing ? route('promotions.update', $promotion) : route('promotions.store') }}" data-promotion-form novalidate>
+<form class="promotion-form" method="POST" action="{{ $editing ? route('promotions.update', $promotion) : route('promotions.store') }}" data-promotion-form data-editing="{{ $editing ? 'true' : 'false' }}" data-season-definitions='@json($seasonDefinitions)' novalidate>
     @csrf
     @if ($editing)
         @method('PUT')
@@ -33,23 +35,34 @@
 
     <div class="promotion-form-grid">
         <section class="promotion-form-card" aria-labelledby="promotion-details-heading">
-            <h2 id="promotion-details-heading">Promotion details</h2>
+            <h2 id="promotion-details-heading" data-details-heading>{{ $selectedMethod === 'automatic' ? 'Seasonal discount details' : 'Coupon details' }}</h2>
 
             <div class="promotion-field">
-                <label for="promotion-name">Promotion name</label>
+                <label for="promotion-name"><span data-name-label>{{ $selectedMethod === 'automatic' ? 'Discount name' : 'Promotion name' }}</span> <span class="required-marker" aria-hidden="true">*</span></label>
                 <input id="promotion-name" name="name" type="text" value="{{ old('name', $promotion->name ?? '') }}" maxlength="160" required @error('name') aria-invalid="true" @enderror>
                 @error('name')<p class="field-error">{{ $message }}</p>@enderror
             </div>
 
             <div class="promotion-field" data-code-field>
-                <label for="promotion-code">Coupon code</label>
+                <label for="promotion-code">Coupon code <span class="required-marker" aria-hidden="true">*</span></label>
                 <input id="promotion-code" name="code" type="text" value="{{ old('code', $promotion->code ?? '') }}" maxlength="64" placeholder="EARLYBIRD15" autocapitalize="characters" @error('code') aria-invalid="true" @enderror>
                 <small>Guests enter this code during price review.</small>
                 @error('code')<p class="field-error">{{ $message }}</p>@enderror
             </div>
 
+            <div class="promotion-field" data-season-field hidden>
+                <label for="promotion-season">Season <span class="required-marker" aria-hidden="true">*</span></label>
+                <select id="promotion-season" name="season" data-season-select @error('season') aria-invalid="true" @enderror>
+                    @foreach ($seasonOptions as $seasonKey => $seasonLabel)
+                        <option value="{{ $seasonKey }}" @selected($selectedSeason === $seasonKey)>{{ $seasonLabel }}</option>
+                    @endforeach
+                </select>
+                <small>The availability dates are filled automatically from the selected season.</small>
+                @error('season')<p class="field-error">{{ $message }}</p>@enderror
+            </div>
+
             <div class="promotion-field">
-                <label for="promotion-property">Property</label>
+                <label for="promotion-property">Property <span class="required-marker" aria-hidden="true">*</span></label>
                 <select id="promotion-property" name="property_id" required @error('property_id') aria-invalid="true" @enderror>
                     <option value="">Choose one of your properties</option>
                     @foreach ($properties as $property)
@@ -59,14 +72,13 @@
                 @error('property_id')<p class="field-error">{{ $message }}</p>@enderror
             </div>
 
-            <div class="promotion-field">
-                <label for="promotion-type">Promotion rule</label>
+            <div class="promotion-field" data-coupon-rule-field>
+                <label for="promotion-type">Promotion rule <span class="required-marker" aria-hidden="true">*</span></label>
                 <select id="promotion-type" name="promotion_type" required data-promotion-type @error('promotion_type') aria-invalid="true" @enderror>
                     <option value="general" @selected($selectedType === 'general')>General coupon</option>
                     <option value="weekly" @selected($selectedType === 'weekly')>Weekly stay</option>
                     <option value="monthly" @selected($selectedType === 'monthly')>Monthly stay</option>
                     <option value="early_bird" @selected($selectedType === 'early_bird')>Early booking</option>
-                    <option value="seasonal" @selected($selectedType === 'seasonal')>Seasonal period</option>
                 </select>
                 @error('promotion_type')<p class="field-error">{{ $message }}</p>@enderror
             </div>
@@ -76,7 +88,7 @@
             <h2 id="discount-rules-heading">Discount rules</h2>
 
             <div class="promotion-field">
-                <label for="discount-type">Discount type</label>
+                <label for="discount-type">Discount type <span class="required-marker" aria-hidden="true">*</span></label>
                 <select id="discount-type" name="discount_type" required @error('discount_type') aria-invalid="true" @enderror>
                     <option value="percentage" @selected(old('discount_type', $promotion->discount_type ?? 'percentage') === 'percentage')>Percentage</option>
                     <option value="fixed" @selected(old('discount_type', $promotion->discount_type ?? '') === 'fixed')>Fixed amount</option>
@@ -85,25 +97,25 @@
             </div>
 
             <div class="promotion-field">
-                <label for="discount-value">Discount value</label>
+                <label for="discount-value">Discount value <span class="required-marker" aria-hidden="true">*</span></label>
                 <input id="discount-value" name="discount_value" type="number" value="{{ old('discount_value', $promotion->discount_value ?? '') }}" min="0.01" step="0.01" required @error('discount_value') aria-invalid="true" @enderror>
                 @error('discount_value')<p class="field-error">{{ $message }}</p>@enderror
             </div>
 
             <div class="promotion-field">
-                <label for="minimum-nights">Minimum stay</label>
+                <label for="minimum-nights">Minimum stay <span class="required-marker" aria-hidden="true">*</span></label>
                 <input id="minimum-nights" name="minimum_nights" type="number" value="{{ old('minimum_nights', $promotion->minimum_nights ?? 1) }}" min="1" max="365" required @error('minimum_nights') aria-invalid="true" @enderror>
                 @error('minimum_nights')<p class="field-error">{{ $message }}</p>@enderror
             </div>
 
             <div class="promotion-field">
-                <label for="minimum-subtotal">Minimum subtotal (৳)</label>
+                <label for="minimum-subtotal">Minimum subtotal (৳) <span class="required-marker" aria-hidden="true">*</span></label>
                 <input id="minimum-subtotal" name="minimum_subtotal" type="number" value="{{ old('minimum_subtotal', $promotion->minimum_subtotal ?? 0) }}" min="0" step="0.01" required @error('minimum_subtotal') aria-invalid="true" @enderror>
                 @error('minimum_subtotal')<p class="field-error">{{ $message }}</p>@enderror
             </div>
 
             <div class="promotion-field" data-advance-field>
-                <label for="minimum-advance-days">Minimum advance notice</label>
+                <label for="minimum-advance-days">Minimum advance notice <span class="required-marker" aria-hidden="true">*</span></label>
                 <input id="minimum-advance-days" name="minimum_advance_days" type="number" value="{{ old('minimum_advance_days', $promotion->minimum_advance_days ?? '') }}" min="1" max="730" placeholder="Days before check-in" @error('minimum_advance_days') aria-invalid="true" @enderror>
                 @error('minimum_advance_days')<p class="field-error">{{ $message }}</p>@enderror
             </div>
@@ -113,16 +125,18 @@
             <h2 id="availability-heading">Availability and limits</h2>
 
             <div class="promotion-field">
-                <label for="promotion-start">Starts</label>
+                <label for="promotion-start">Starts <span class="required-marker" data-season-required-marker aria-hidden="true" hidden>*</span></label>
                 <input id="promotion-start" name="starts_at" type="datetime-local" value="{{ old('starts_at', isset($promotion?->starts_at) ? $promotion->starts_at->format('Y-m-d\TH:i') : '') }}" data-period-field @error('starts_at') aria-invalid="true" @enderror>
                 @error('starts_at')<p class="field-error">{{ $message }}</p>@enderror
             </div>
 
             <div class="promotion-field">
-                <label for="promotion-end">Ends</label>
+                <label for="promotion-end">Ends <span class="required-marker" data-season-required-marker aria-hidden="true" hidden>*</span></label>
                 <input id="promotion-end" name="ends_at" type="datetime-local" value="{{ old('ends_at', isset($promotion?->ends_at) ? $promotion->ends_at->format('Y-m-d\TH:i') : '') }}" data-period-field @error('ends_at') aria-invalid="true" @enderror>
                 @error('ends_at')<p class="field-error">{{ $message }}</p>@enderror
             </div>
+
+            <p class="promotion-season-period-note" data-season-period-note hidden></p>
 
             <div class="promotion-field-pair">
                 <div class="promotion-field">
@@ -149,7 +163,7 @@
     <div class="promotion-form-actions">
         <a class="promotion-secondary-button" href="{{ $editing ? route('promotions.show', $promotion) : route('promotions.index') }}">Cancel</a>
         <button class="promotion-secondary-button" type="submit" name="status" value="draft">Save as draft</button>
-        <button class="button button-primary" type="submit" name="status" value="{{ $editing && $selectedStatus === 'paused' ? 'paused' : 'active' }}">{{ $editing ? 'Save promotion' : 'Activate promotion' }}</button>
+        <button class="button button-primary" type="submit" name="status" value="{{ $editing && $selectedStatus === 'paused' ? 'paused' : 'active' }}" data-primary-submit>{{ $editing ? 'Save promotion' : 'Activate promotion' }}</button>
     </div>
 </form>
 

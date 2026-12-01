@@ -10,6 +10,7 @@ use App\Models\Promotion;
 use App\Models\PromotionRedemption;
 use App\Models\Property;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
@@ -101,12 +102,40 @@ class PromotionModelAndValidationTest extends TestCase
             'code' => 'SUMMER',
             'starts_at' => now()->addDay()->toDateTimeString(),
             'ends_at' => now()->addWeek()->toDateTimeString(),
-        ]))->assertUnprocessable()->assertJsonValidationErrors('application_method');
+        ]))->assertUnprocessable()->assertJsonValidationErrors('promotion_type');
 
         $this->actingAs($host)->postJson('/_f15-validation/promotions', $this->validPromotionPayload($property, [
             'promotion_type' => Promotion::TYPE_EARLY_BIRD,
             'minimum_advance_days' => null,
         ]))->assertUnprocessable()->assertJsonValidationErrors('minimum_advance_days');
+    }
+
+    public function test_seasonal_request_sets_its_type_and_dates_from_the_selected_season(): void
+    {
+        CarbonImmutable::setTestNow('2026-12-01 12:00:00');
+
+        try {
+            $host = $this->createUser('Season Rules Host', 'host');
+            $property = $this->createProperty($host);
+
+            $this->actingAs($host)->postJson('/_f15-validation/promotions', $this->validPromotionPayload($property, [
+                'application_method' => Promotion::METHOD_AUTOMATIC,
+                'promotion_type' => Promotion::TYPE_GENERAL,
+                'season' => 'winter',
+                'code' => 'SHOULD-BE-REMOVED',
+                'minimum_advance_days' => 30,
+                'starts_at' => '2035-01-01 00:00:00',
+                'ends_at' => '2035-12-31 23:59:59',
+            ]))->assertOk()
+                ->assertJsonPath('promotion_type', Promotion::TYPE_SEASONAL)
+                ->assertJsonPath('season', 'winter')
+                ->assertJsonPath('code', null)
+                ->assertJsonPath('minimum_advance_days', null)
+                ->assertJsonPath('starts_at', '2026-12-01 00:00:00')
+                ->assertJsonPath('ends_at', '2027-02-28 23:59:59');
+        } finally {
+            CarbonImmutable::setTestNow();
+        }
     }
 
     public function test_policy_limits_management_to_the_owning_host(): void

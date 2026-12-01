@@ -38,6 +38,7 @@ class PromotionDemoSeederTest extends TestCase
         $this->assertSame(3, $earlyBird->minimum_nights);
         $this->assertSame(3, $earlyBird->redemptions()->count());
         $this->assertSame(Promotion::TYPE_SEASONAL, $seasonal->promotion_type);
+        $this->assertSame('winter', $seasonal->season);
         $this->assertNull($seasonal->code);
         $this->assertSame(Promotion::STATUS_PAUSED, Promotion::query()->where('code', 'PAUSED20')->value('status'));
         $this->assertTrue(Promotion::query()->where('code', 'EXPIRED10')->sole()->ends_at->isPast());

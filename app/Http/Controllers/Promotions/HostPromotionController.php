@@ -7,6 +7,7 @@ use App\Http\Requests\Promotions\StorePromotionRequest;
 use App\Http\Requests\Promotions\UpdatePromotionRequest;
 use App\Models\Promotion;
 use App\Models\PromotionRedemption;
+use App\Services\SeasonPeriodResolver;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -37,12 +38,14 @@ class HostPromotionController extends Controller
         ]);
     }
 
-    public function create(Request $request): View
+    public function create(Request $request, SeasonPeriodResolver $seasonPeriods): View
     {
         Gate::authorize('create', Promotion::class);
 
         return view('promotions.create', [
             'properties' => $request->user()->properties()->orderBy('title')->get(),
+            'seasonOptions' => $seasonPeriods->options(),
+            'seasonDefinitions' => $seasonPeriods->definitions(),
         ]);
     }
 
@@ -76,13 +79,19 @@ class HostPromotionController extends Controller
         ]);
     }
 
-    public function edit(Request $request, Promotion $promotion): View
+    public function edit(
+        Request $request,
+        Promotion $promotion,
+        SeasonPeriodResolver $seasonPeriods,
+    ): View
     {
         Gate::authorize('update', $promotion);
 
         return view('promotions.edit', [
             'promotion' => $promotion,
             'properties' => $request->user()->properties()->orderBy('title')->get(),
+            'seasonOptions' => $seasonPeriods->options(),
+            'seasonDefinitions' => $seasonPeriods->definitions(),
         ]);
     }
 

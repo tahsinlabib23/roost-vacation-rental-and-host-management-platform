@@ -70,6 +70,9 @@
                 <dl class="promotion-rule-list">
                     <div><dt>Discount</dt><dd>{{ $discountLabel }}</dd></div>
                     <div><dt>Rule type</dt><dd>{{ str($promotion->promotion_type)->replace('_', ' ')->title() }}</dd></div>
+                    @if ($promotion->season)
+                        <div><dt>Season</dt><dd>{{ config('promotion_seasons.'.$promotion->season.'.label', str($promotion->season)->title()) }}</dd></div>
+                    @endif
                     <div><dt>Minimum stay</dt><dd>{{ $promotion->minimum_nights }} {{ str('night')->plural($promotion->minimum_nights) }}</dd></div>
                     <div><dt>Minimum subtotal</dt><dd>৳{{ number_format((float) $promotion->minimum_subtotal, 2) }}</dd></div>
                     @if ($promotion->minimum_advance_days)

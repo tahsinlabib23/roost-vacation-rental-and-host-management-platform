@@ -6,6 +6,7 @@ use App\Models\Promotion;
 use App\Models\PromotionRedemption;
 use App\Models\Property;
 use App\Models\User;
+use App\Services\SeasonPeriodResolver;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use RuntimeException;
@@ -60,15 +61,18 @@ class PromotionDemoSeeder extends Seeder
             'status' => Promotion::STATUS_ACTIVE,
         ]);
 
+        $winter = app(SeasonPeriodResolver::class)->resolve('winter');
+
         $this->automaticPromotion($hostNadia, $riverHouse, 'Winter seasonal saving', [
             'promotion_type' => Promotion::TYPE_SEASONAL,
+            'season' => 'winter',
             'discount_type' => Promotion::DISCOUNT_PERCENTAGE,
             'discount_value' => 25,
             'minimum_nights' => 2,
             'minimum_subtotal' => 0,
             'minimum_advance_days' => null,
-            'starts_at' => now()->startOfMonth(),
-            'ends_at' => now()->addMonths(3)->endOfMonth(),
+            'starts_at' => $winter['starts_at'],
+            'ends_at' => $winter['ends_at'],
             'usage_limit' => 100,
             'per_guest_limit' => 2,
             'status' => Promotion::STATUS_ACTIVE,

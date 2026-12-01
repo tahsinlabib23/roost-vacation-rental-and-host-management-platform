@@ -26,6 +26,13 @@ class Promotion extends Model
         self::TYPE_SEASONAL,
     ];
 
+    public const COUPON_TYPES = [
+        self::TYPE_GENERAL,
+        self::TYPE_WEEKLY,
+        self::TYPE_MONTHLY,
+        self::TYPE_EARLY_BIRD,
+    ];
+
     public const METHOD_CODE = 'code';
     public const METHOD_AUTOMATIC = 'automatic';
 
@@ -58,6 +65,7 @@ class Promotion extends Model
         'name',
         'code',
         'promotion_type',
+        'season',
         'application_method',
         'discount_type',
         'discount_value',

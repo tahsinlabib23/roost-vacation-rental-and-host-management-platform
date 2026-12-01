@@ -6,6 +6,7 @@ use App\Models\Promotion;
 use App\Models\PromotionRedemption;
 use App\Models\Property;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -176,9 +177,11 @@ class HostPromotionControllerTest extends TestCase
             ->assertSee('Create a promotion')
             ->assertSee('Coupon code')
             ->assertSee('Seasonal discount')
+            ->assertSee('Season')
             ->assertSee('Form Cottage')
             ->assertSee('Save as draft')
-            ->assertSee('Activate promotion');
+            ->assertSee('Activate promotion')
+            ->assertDontSee('<option value="seasonal"', false);
 
         $this->actingAs($host)
             ->get(route('promotions.edit', $promotion))
@@ -187,6 +190,37 @@ class HostPromotionControllerTest extends TestCase
             ->assertSee($promotion->name)
             ->assertSee($promotion->code)
             ->assertSee('Save promotion');
+    }
+
+    public function test_host_can_store_a_seasonal_discount_with_automatic_dates(): void
+    {
+        CarbonImmutable::setTestNow('2026-12-01 12:00:00');
+
+        try {
+            $host = $this->user('Seasonal Store Host', 'host');
+            $property = $this->property($host, 'Season House');
+
+            $this->actingAs($host)->post(route('promotions.store'), $this->payload($property, [
+                'name' => 'Winter automatic saving',
+                'application_method' => Promotion::METHOD_AUTOMATIC,
+                'promotion_type' => Promotion::TYPE_GENERAL,
+                'season' => 'winter',
+                'code' => 'IGNORED10',
+                'starts_at' => '2035-01-01 00:00:00',
+                'ends_at' => '2035-12-31 23:59:59',
+            ]))->assertRedirect();
+
+            $promotion = Promotion::query()->sole();
+            $this->assertSame(Promotion::TYPE_SEASONAL, $promotion->promotion_type);
+            $this->assertSame(Promotion::METHOD_AUTOMATIC, $promotion->application_method);
+            $this->assertSame('winter', $promotion->season);
+            $this->assertNull($promotion->code);
+            $this->assertNull($promotion->minimum_advance_days);
+            $this->assertSame('2026-12-01 00:00:00', $promotion->starts_at->format('Y-m-d H:i:s'));
+            $this->assertSame('2027-02-28 23:59:59', $promotion->ends_at->format('Y-m-d H:i:s'));
+        } finally {
+            CarbonImmutable::setTestNow();
+        }
     }
 
     public function test_details_page_displays_rules_performance_and_redemption_history(): void

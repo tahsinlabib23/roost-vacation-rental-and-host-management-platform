@@ -67,7 +67,7 @@
                                 <div class="promotion-title-row">
                                     <div>
                                         <h3>{{ $promotion->name }}</h3>
-                                        <p>{{ $promotion->code ?: 'Automatic seasonal offer' }}</p>
+                                        <p>{{ $promotion->code ?: config('promotion_seasons.'.$promotion->season.'.label', 'Seasonal').' seasonal discount' }}</p>
                                     </div>
                                     <span class="promotion-status promotion-status-{{ $promotion->derived_status }}">{{ ucfirst($promotion->derived_status) }}</span>
                                 </div>

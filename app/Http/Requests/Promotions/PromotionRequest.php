@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Promotions;
 
 use App\Models\Promotion;
+use App\Services\SeasonPeriodResolver;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -13,16 +14,33 @@ abstract class PromotionRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $applicationMethod = Str::lower(trim((string) $this->input('application_method')));
+        $automatic = $applicationMethod === Promotion::METHOD_AUTOMATIC;
         $code = trim((string) $this->input('code'));
+        $season = Str::lower(trim((string) $this->input('season')));
+        $promotionType = $automatic
+            ? Promotion::TYPE_SEASONAL
+            : Str::lower(trim((string) $this->input('promotion_type')));
 
-        $this->merge([
+        $prepared = [
             'name' => trim((string) $this->input('name')),
-            'promotion_type' => Str::lower(trim((string) $this->input('promotion_type'))),
+            'promotion_type' => $promotionType,
             'application_method' => $applicationMethod,
             'discount_type' => Str::lower(trim((string) $this->input('discount_type'))),
             'status' => Str::lower(trim((string) $this->input('status'))),
-            'code' => $code === '' ? null : Str::upper($code),
-        ]);
+            'code' => $automatic ? null : ($code === '' ? null : Str::upper($code)),
+            'season' => $automatic ? ($season === '' ? null : $season) : null,
+            'minimum_advance_days' => $promotionType === Promotion::TYPE_EARLY_BIRD
+                ? $this->input('minimum_advance_days')
+                : null,
+        ];
+
+        if ($automatic && array_key_exists($season, config('promotion_seasons', []))) {
+            $period = app(SeasonPeriodResolver::class)->resolve($season);
+            $prepared['starts_at'] = $period['starts_at']->toDateTimeString();
+            $prepared['ends_at'] = $period['ends_at']->toDateTimeString();
+        }
+
+        $this->merge($prepared);
     }
 
     public function rules(): array
@@ -43,8 +61,21 @@ abstract class PromotionRequest extends FormRequest
                 ),
             ],
             'name' => ['required', 'string', 'max:160'],
-            'promotion_type' => ['required', Rule::in(Promotion::TYPES)],
+            'promotion_type' => [
+                'required',
+                Rule::in(
+                    $this->input('application_method') === Promotion::METHOD_AUTOMATIC
+                        ? [Promotion::TYPE_SEASONAL]
+                        : Promotion::COUPON_TYPES
+                ),
+            ],
             'application_method' => ['required', Rule::in(Promotion::APPLICATION_METHODS)],
+            'season' => [
+                Rule::requiredIf(fn () => $this->input('application_method') === Promotion::METHOD_AUTOMATIC),
+                Rule::prohibitedIf(fn () => $this->input('application_method') !== Promotion::METHOD_AUTOMATIC),
+                'nullable',
+                Rule::in(array_keys(config('promotion_seasons', []))),
+            ],
             'code' => [
                 Rule::requiredIf(fn () => $this->input('application_method') === Promotion::METHOD_CODE),
                 Rule::prohibitedIf(fn () => $this->input('application_method') === Promotion::METHOD_AUTOMATIC),
@@ -102,16 +133,6 @@ abstract class PromotionRequest extends FormRequest
 
             if ($this->input('promotion_type') === Promotion::TYPE_MONTHLY && $minimumNights < 28) {
                 $validator->errors()->add('minimum_nights', 'A monthly discount requires at least 28 nights.');
-            }
-
-            if (
-                $this->input('promotion_type') === Promotion::TYPE_SEASONAL
-                && $this->input('application_method') !== Promotion::METHOD_AUTOMATIC
-            ) {
-                $validator->errors()->add(
-                    'application_method',
-                    'A seasonal discount must be applied automatically without a guest coupon code.'
-                );
             }
 
             if ($this->filled('starts_at') xor $this->filled('ends_at')) {
