@@ -23,10 +23,11 @@ class GuestPromotionPreviewTest extends TestCase
         $this->actingAs($guest)
             ->get(route('discount-preview.index', ['property_id' => $published->id]))
             ->assertOk()
-            ->assertSee('Review your stay')
+            ->assertSee('Check your discount')
+            ->assertSee('Preview price and savings')
             ->assertSee('Published Cottage')
             ->assertDontSee('Hidden Cottage')
-            ->assertSee('Price preview')
+            ->assertSee('Discount preview')
             ->assertSee('This is a price preview only');
 
         $this->actingAs($host)

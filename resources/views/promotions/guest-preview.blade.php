@@ -1,14 +1,14 @@
 @extends('layouts.app')
 
-@section('title', 'Price preview')
+@section('title', 'Discount preview')
 
 @section('content')
     <div class="dashboard-content guest-preview-page">
         <header class="page-header">
             <div>
-                <p class="eyebrow">Discount preview</p>
-                <h1>Review your stay</h1>
-                <p class="page-intro">Check a coupon and any automatic seasonal offer before booking.</p>
+                <p class="eyebrow">Stay discount calculator</p>
+                <h1>Check your discount</h1>
+                <p class="page-intro">Select a property and stay dates to see eligible savings and your estimated final price.</p>
             </div>
         </header>
 
@@ -47,8 +47,8 @@
                 </section>
 
                 <section class="guest-price-card" aria-labelledby="price-preview-heading">
-                    <h2 id="price-preview-heading">Calculate your price</h2>
-                    <p>The server calculates the number of nights and subtotal from the property rate.</p>
+                    <h2 id="price-preview-heading">Preview price and savings</h2>
+                    <p>Enter your stay details and an optional coupon. Roost calculates the subtotal from the property's nightly rate.</p>
 
                     <form class="guest-preview-form" method="POST" action="{{ route('discount-preview.apply') }}">
                         @csrf
@@ -99,15 +99,15 @@
                     @if ($preview)
                         <div class="guest-preview-result {{ $preview['eligible'] ? 'is-eligible' : 'is-ineligible' }}" role="status">
                             <div class="guest-preview-message">
-                                <strong>{{ $preview['eligible'] ? 'Discount applied' : 'No discount applied' }}</strong>
+                                <strong>{{ $preview['eligible'] ? 'Your discount is ready' : 'No eligible discount found' }}</strong>
                                 <span>{{ $preview['explanation'] }}</span>
                             </div>
                             <dl class="guest-price-breakdown">
-                                <div><dt>Base subtotal</dt><dd>৳{{ number_format($preview['original_amount'], 2) }}</dd></div>
+                                <div><dt>Stay subtotal</dt><dd>৳{{ number_format($preview['original_amount'], 2) }}</dd></div>
                                 @if ($preview['eligible'])
-                                    <div><dt>{{ $preview['promotion_code'] ?: $preview['promotion_name'] }}</dt><dd class="promotion-discount-amount">−৳{{ number_format($preview['discount_amount'], 2) }}</dd></div>
+                                    <div><dt>Discount · {{ $preview['promotion_code'] ?: $preview['promotion_name'] }}</dt><dd class="promotion-discount-amount">−৳{{ number_format($preview['discount_amount'], 2) }}</dd></div>
                                 @endif
-                                <div class="guest-price-total"><dt>Preview total</dt><dd>৳{{ number_format($preview['final_amount'], 2) }}</dd></div>
+                                <div class="guest-price-total"><dt>Estimated final price</dt><dd>৳{{ number_format($preview['final_amount'], 2) }}</dd></div>
                             </dl>
                         </div>
                     @endif
