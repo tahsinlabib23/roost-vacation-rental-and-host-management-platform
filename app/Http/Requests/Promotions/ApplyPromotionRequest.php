@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Promotions;
 
+use App\Models\Property;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -16,10 +17,36 @@ class ApplyPromotionRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $code = trim((string) $this->input('coupon_code'));
+        $propertyId = $this->input('property_id');
+
+        if (blank($propertyId)) {
+            $propertyId = $this->resolveSelectedPropertyId(
+                trim((string) $this->input('property_search')),
+            );
+        }
 
         $this->merge([
+            'property_id' => $propertyId,
             'coupon_code' => $code === '' ? null : Str::upper($code),
         ]);
+    }
+
+    private function resolveSelectedPropertyId(string $label): ?int
+    {
+        if ($label === '') {
+            return null;
+        }
+
+        $matches = Property::query()
+            ->where('status', 'published')
+            ->get(['id', 'title', 'location'])
+            ->filter(fn (Property $property): bool => Str::lower(
+                $property->title.' — '.$property->location,
+            ) === Str::lower($label));
+
+        return $matches->count() === 1
+            ? (int) $matches->first()->id
+            : null;
     }
 
     public function rules(): array

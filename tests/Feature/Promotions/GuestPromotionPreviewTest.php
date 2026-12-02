@@ -85,6 +85,30 @@ class GuestPromotionPreviewTest extends TestCase
         $this->assertDatabaseCount('bookings', 0);
     }
 
+    public function test_exact_property_selection_is_recovered_when_the_hidden_id_is_lost(): void
+    {
+        $host = $this->user('Recovered Selection Host', 'host');
+        $guest = $this->user('Recovered Selection Guest', 'guest');
+        $property = $this->property($host, 'Recovered Cottage');
+        $this->promotion($host, $property, [
+            'name' => 'Recovered coupon',
+            'code' => 'RECOVER10',
+        ]);
+
+        $this->actingAs($guest)->post(route('discount-preview.apply'), [
+            'property_search' => 'Recovered Cottage — Dhaka',
+            'property_id' => '',
+            'check_in' => now()->addDays(7)->format('Y-m-d'),
+            'check_out' => now()->addDays(9)->format('Y-m-d'),
+            'coupon_code' => 'RECOVER10',
+        ])->assertRedirect(route('discount-preview.index', ['property_id' => $property->id]))
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('guest_promotion_preview', fn (array $result): bool =>
+                $result['eligible'] === true
+                && $result['promotion_name'] === 'Recovered coupon'
+            );
+    }
+
     public function test_automatic_seasonal_discount_is_checked_without_a_coupon(): void
     {
         $host = $this->user('Season Host', 'host');
