@@ -2272,6 +2272,11 @@ main:focus-visible,
     text-align: left;
 }
 
+.property-search-option[hidden],
+.property-search-empty[hidden] {
+    display: none;
+}
+
 .property-search-option:last-of-type {
     border-bottom: 0;
 }
