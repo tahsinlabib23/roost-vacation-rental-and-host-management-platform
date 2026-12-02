@@ -1,8 +1,8 @@
 # Roost
 
-Roost is a Laravel and MySQL vacation rental and host management project. This
-starter provides account registration, sign in, and a dashboard for host and
-guest accounts.
+Roost is a Laravel and MySQL vacation rental and host management project. It
+includes account registration, host and guest dashboards, host property setup,
+photo galleries, and an administrator-managed amenity and safety catalog.
 
 ## Stack
 
@@ -39,7 +39,8 @@ Install PHP 8.3+, Composer, and MySQL. In the project folder:
    CREATE DATABASE roost CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ~~~
 
-4. Create the tables and start the server:
+4. Start MySQL in XAMPP (or your local MySQL service), then create the tables
+and the initial amenity catalog:
 
 ~~~powershell
    php artisan migrate
@@ -47,17 +48,35 @@ Install PHP 8.3+, Composer, and MySQL. In the project folder:
 ~~~
 
 5. Open http://127.0.0.1:8000/register and create a host or guest account.
+   Hosts can choose **Add a place** from their dashboard to create a draft or
+   publish a listing. Publishing requires a description, room and bed setup,
+   and at least one photo.
 
-New accounts have an empty dashboard until listing or booking records exist.
-The app does not add demonstration users or passwords.
+Uploaded listing photos are stored under `public/uploads/properties`. The
+upload directory is ignored by Git, and no storage symlink is needed.
+
+## Amenity catalog administration
+
+Public registration only permits host and guest roles. To grant catalog access
+to a trusted administrator, first register that account, then change its role
+in the local `roost` database. For example, in phpMyAdmin's SQL tab:
+
+~~~sql
+UPDATE users SET role = 'admin' WHERE email = 'your-admin-email@example.com';
+~~~
+
+Sign in as that account and open **Amenity catalog** in the navigation (or visit
+`/admin/amenity-catalog`). Admins can add and edit categories and items, and
+deactivate items without removing them from existing property records.
 
 ## MVC map
 
-- Models: app/Models/User.php, Property.php, and Booking.php
+- Models: app/Models, including users, properties, rooms, photos, amenities,
+  bookings, conversations, and promotions
 - Views: resources/views/auth, resources/views/dashboard.blade.php, and
-  resources/views/layouts
-- Controllers: app/Http/Controllers/Auth and
-  app/Http/Controllers/DashboardController.php
+  resources/views/properties, resources/views/admin, and resources/views/layouts
+- Controllers: app/Http/Controllers, including host property setup and the
+  administrator amenity catalog
 - Routes: routes/web.php
 - Database: database/migrations
 
@@ -66,6 +85,6 @@ password hashing, session regeneration, and login throttling. Public
 registration only permits host and guest roles. Staff and co-host permissions
 are outside this login and dashboard starter.
 
-The dashboard currently reads host listings, booking requests, arrivals, and
-booking totals, or a guest's own reservations. Listing and booking creation
-workflows are separate project features and are not part of this starter.
+The host setup wizard stores property details, room and bed layouts, amenities,
+and an image gallery. Drafts can be edited before publishing. Booking creation
+and calendar availability are still separate project features.

@@ -3216,3 +3216,45 @@ main:focus-visible,
         transform: none !important;
     }
 }
+
+.property-section-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.property-add-button {
+    min-height: 42px;
+    gap: 8px;
+    padding: 0 13px;
+    text-decoration: none;
+}
+
+.property-edit-link {
+    display: inline-flex;
+    min-height: 38px;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+    color: var(--sea-deep);
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.property-edit-link:hover {
+    color: var(--ink);
+    text-decoration: underline;
+}
+
+@media (max-width: 520px) {
+    .property-section-actions {
+        align-items: flex-end;
+        flex-direction: column-reverse;
+        gap: 6px;
+    }
+
+    .property-add-button {
+        min-height: 40px;
+    }
+}

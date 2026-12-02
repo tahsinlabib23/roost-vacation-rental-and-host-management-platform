@@ -127,7 +127,10 @@
                         <p class="eyebrow">The places you share</p>
                         <h2 id="properties-heading">Your places</h2>
                     </div>
-                    <span class="section-caption">{{ $properties->count() }} recent</span>
+                    <div class="property-section-actions">
+                        <span class="section-caption">{{ $properties->count() }} recent</span>
+                        <a class="button button-primary property-add-button" href="{{ route('properties.create') }}">Add a place <span aria-hidden="true">＋</span></a>
+                    </div>
                 </div>
 
                 @if ($properties->isEmpty())
@@ -152,6 +155,7 @@
                                     <h3>{{ $property->title }}</h3>
                                     <p>{{ $property->location }}</p>
                                     <div class="property-meta"><strong>৳{{ number_format((float) $property->nightly_rate) }}</strong><span>per night</span><span class="guest-capacity">{{ $property->guest_capacity }} guests</span></div>
+                                    <a class="property-edit-link" href="{{ route('properties.edit', $property) }}">Edit listing <span aria-hidden="true">→</span></a>
                                 </div>
                             </article>
                         @endforeach

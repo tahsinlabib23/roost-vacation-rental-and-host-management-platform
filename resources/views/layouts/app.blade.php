@@ -54,6 +54,12 @@
                     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="2"/><path d="M7.5 3.5v4M16.5 3.5v4M3.5 10h17"/></svg>
                     <span>{{ $isHost ? 'Reservations' : 'My stays' }}</span>
                 </a>
+                @if ($user->role === 'admin')
+                    <a class="nav-link{{ request()->routeIs('admin.amenities.*') ? ' is-active' : '' }}" href="{{ route('admin.amenities.index') }}" @if (request()->routeIs('admin.amenities.*')) aria-current="page" @endif>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v17M3.5 12h17M5.7 5.7l12.6 12.6M18.3 5.7 5.7 18.3"/></svg>
+                        <span>Amenity catalog</span>
+                    </a>
+                @endif
                 <!-- Add this to your navigation menu -->
                 <a href="/wishlist" class="text-gray-900 hover:text-blue-600 font-medium px-3 py-2 rounded-md">
                     My Wishlist

@@ -18,6 +18,14 @@ return [
             'throw' => false,
             'report' => false,
         ],
+        'property_photos' => [
+            'driver' => 'local',
+            'root' => public_path('uploads/properties'),
+            'url' => env('APP_URL').'/uploads/properties',
+            'visibility' => 'public',
+            'throw' => false,
+            'report' => false,
+        ],
     ],
     'links' => [
         public_path('storage') => storage_path('app/public'),

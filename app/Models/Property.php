@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Property extends Model
@@ -14,16 +15,13 @@ class Property extends Model
     protected $fillable = [
         'host_id',
         'title',
+        'description',
         'location',
         'nightly_rate',
         'status',
         'cover_image_url',
         'guest_capacity',
     ];
-    protected $casts = [
-    'amenities' => 'array',
-    ];
-
     protected function casts(): array
     {
         return [
@@ -50,5 +48,20 @@ class Property extends Model
     public function promotions(): HasMany
     {
         return $this->hasMany(Promotion::class);
+    }
+
+    public function amenities(): BelongsToMany
+    {
+        return $this->belongsToMany(Amenity::class, 'amenity_property')->withTimestamps();
+    }
+
+    public function rooms(): HasMany
+    {
+        return $this->hasMany(PropertyRoom::class)->orderBy('sort_order');
+    }
+
+    public function photos(): HasMany
+    {
+        return $this->hasMany(PropertyPhoto::class)->orderBy('sort_order')->orderBy('id');
     }
 }

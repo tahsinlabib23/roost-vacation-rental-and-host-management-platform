@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Admin\AmenityCatalogController;
 use App\Http\Controllers\Messaging\ConversationController;
 use App\Http\Controllers\Messaging\HostSearchController;
 use App\Http\Controllers\Messaging\InboxController;
@@ -11,6 +12,7 @@ use App\Http\Controllers\Messaging\ReadReceiptController;
 use App\Http\Controllers\Promotions\HostPromotionController;
 use App\Http\Controllers\Promotions\ApplyPromotionController;
 use App\Http\Controllers\Promotions\GuestPromotionPreviewController;
+use App\Http\Controllers\PropertyController;
 use App\Http\Middleware\PrivateMessagingResponse;
 use App\Http\Middleware\RequireCsrfToken;
 use Illuminate\Support\Facades\Route;
@@ -35,6 +37,29 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
+
+    Route::get('/properties/create', [PropertyController::class, 'create'])->name('properties.create');
+    Route::post('/properties', [PropertyController::class, 'store'])->name('properties.store');
+    Route::get('/properties/{property}/edit', [PropertyController::class, 'edit'])
+        ->whereNumber('property')
+        ->name('properties.edit');
+    Route::put('/properties/{property}', [PropertyController::class, 'update'])
+        ->whereNumber('property')
+        ->name('properties.update');
+
+    Route::prefix('admin/amenity-catalog')
+        ->name('admin.amenities.')
+        ->middleware('can:manage-amenity-catalog')
+        ->controller(AmenityCatalogController::class)
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/categories', 'storeCategory')->name('categories.store');
+            Route::put('/categories/{amenityCategory}', 'updateCategory')->whereNumber('amenityCategory')->name('categories.update');
+            Route::patch('/categories/{amenityCategory}/toggle', 'toggleCategory')->whereNumber('amenityCategory')->name('categories.toggle');
+            Route::post('/categories/{amenityCategory}/items', 'storeAmenity')->whereNumber('amenityCategory')->name('items.store');
+            Route::put('/items/{amenity}', 'updateAmenity')->whereNumber('amenity')->name('items.update');
+            Route::patch('/items/{amenity}/toggle', 'toggleAmenity')->whereNumber('amenity')->name('items.toggle');
+        });
 
     Route::get('/discount-preview', GuestPromotionPreviewController::class)
         ->name('discount-preview.index');
