@@ -65,4 +65,14 @@ class User extends Authenticatable
     {
         return $this->hasMany(PromotionRedemption::class, 'guest_id');
     }
+
+    public function writtenReviews(): HasMany
+    {
+        return $this->hasMany(Review::class, 'reviewer_id');
+    }
+
+    public function receivedReviews(): HasMany
+    {
+        return $this->hasMany(Review::class, 'reviewee_id');
+    }
 }
