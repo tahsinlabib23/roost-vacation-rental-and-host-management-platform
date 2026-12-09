@@ -14,7 +14,7 @@
             <p>Each property has its own rating, separate from your host rating.</p>
             <div class="review-place-grid">
             @forelse ($propertyScores as $place)
-                <article class="review-place-score"><h3>{{ $place->title }}</h3><strong>{{ $place->property_review_count ? number_format($place->property_average, 1).' / 5' : 'No ratings yet' }}</strong><p>{{ $place->property_review_count }} property reviews</p></article>
+                <article class="review-place-score"><h3>{{ $place->title }}</h3><strong>{{ $place->property_review_count ? number_format($place->property_average, 1).' / 5' : 'No ratings yet' }}</strong><p>{{ $place->property_review_count }} property {{ $place->property_review_count === 1 ? 'review' : 'reviews' }}</p></article>
             @empty<p>You have no properties yet.</p>@endforelse
             </div>
             {{ $propertyScores->withQueryString()->fragment('place-scores')->links('reviews.partials.pagination') }}

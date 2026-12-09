@@ -3223,6 +3223,26 @@ main:focus-visible,
     gap: 12px;
 }
 
+/* Keep all workspace links reachable as more features join the navigation. */
+@media (max-width: 900px) {
+    .sidebar {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas: "brand account" "nav nav";
+    }
+
+    .side-nav {
+        min-width: 0;
+        justify-content: flex-start;
+        overflow-x: auto;
+        padding-bottom: 5px;
+    }
+
+    .side-nav > a {
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
+}
+
 .property-add-button {
     min-height: 42px;
     gap: 8px;

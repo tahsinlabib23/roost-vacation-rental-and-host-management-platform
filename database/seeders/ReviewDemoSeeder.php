@@ -23,6 +23,8 @@ class ReviewDemoSeeder extends Seeder
             $otherHost = $this->user('f10.host2@example.test', 'Farhan Islam', 'host');
             $guest = $this->user('f10.guest1@example.test', 'Risto Roy', 'guest');
             $otherGuest = $this->user('f10.guest2@example.test', 'Nabila Chowdhury', 'guest');
+            $testGuest = $this->user('f10.guest3@example.test', 'Samira Ahmed', 'guest');
+            $reviewGuest = $this->user('f10.guest4@example.test', 'Tanvir Hasan', 'guest');
             $villa = $this->property($host, 'F10 Lakeview Villa', 'Gulshan, Dhaka');
             $cottage = $this->property($host, 'F10 Riverside Cottage', 'Savar, Dhaka');
             $lodge = $this->property($otherHost, 'F10 Hill Lodge', 'Bandarban');
@@ -39,6 +41,37 @@ class ReviewDemoSeeder extends Seeder
             $this->booking(6, $villa, $guest, 'confirmed', 7);
             $this->booking(7, $cottage, $otherGuest, 'pending', -1);
             $this->booking(8, $cottage, $guest, 'cancelled', -4);
+
+            // Leave completed stays for both original guests and both hosts to review manually.
+            $this->booking(9, $villa, $guest, 'completed', -1);
+            $this->booking(10, $lodge, $guest, 'completed', -1);
+            $this->booking(11, $cottage, $otherGuest, 'completed', -2);
+            $this->booking(12, $lodge, $otherGuest, 'completed', -2);
+
+            // Separate stays for desktop testing, without consuming those reserved above.
+            $this->booking(13, $villa, $testGuest, 'completed', -4);
+            $this->booking(14, $lodge, $testGuest, 'completed', -5);
+            foreach ([[15, $cottage, $host], [16, $lodge, $otherHost]] as [$scenario, $place, $owner]) {
+                $sample = $this->booking($scenario, $place, $reviewGuest, 'completed', -6);
+                $this->guestReview($sample, $owner, 4, 5);
+                $this->hostReview($sample, $owner);
+            }
+
+            // Demonstrate reviews against existing F6 hosts too, when their listings exist.
+            foreach (['f6.host1@example.test', 'f6.host2@example.test'] as $index => $email) {
+                $existingHost = User::query()->where('email', $email)->where('role', 'host')->first();
+                $place = $existingHost?->properties()->where('status', 'published')->orderBy('id')->first();
+                if ($place) {
+                    $sample = $this->booking(17 + $index * 2, $place, $reviewGuest, 'completed', -7);
+                    $this->guestReview($sample, $existingHost, 5, 4);
+                    $this->hostReview($sample, $existingHost);
+                    $this->booking(18 + $index * 2, $place, $otherGuest, 'completed', -3);
+                }
+            }
+            $this->booking(21, $villa, $testGuest, 'completed', -60);
+            $this->booking(22, $villa, $testGuest, 'pending', -1);
+            $this->booking(23, $villa, $testGuest, 'cancelled', -2);
+            $this->booking(24, $villa, $testGuest, 'confirmed', 7);
         });
     }
 

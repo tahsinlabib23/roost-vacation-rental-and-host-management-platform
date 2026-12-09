@@ -66,9 +66,9 @@
                         <span>Amenity catalog</span>
                     </a>
                 @endif
-                <!-- Add this to your navigation menu -->
-                <a href="/wishlist" class="text-gray-900 hover:text-blue-600 font-medium px-3 py-2 rounded-md">
-                    My Wishlist
+                <a href="{{ url('/wishlist') }}" class="nav-link{{ request()->is('wishlist') ? ' is-active' : '' }}" @if(request()->is('wishlist')) aria-current="page" @endif>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5.5c-2-2-5-1.5-8 1-3-2.5-6-3-8-1-3 3 0 7 8 14 8-7 11-11 8-14Z"/></svg>
+                    <span>My Wishlist</span>
                 </a>
             </nav>
 
@@ -81,7 +81,7 @@
                 </div>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <button class="signout-button" type="submit">
+                    <button class="signout-button" type="submit" aria-label="Sign out">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3.5M20.5 4v16h-8"/></svg>
                         <span>Sign out</span>
                     </button>
