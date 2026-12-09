@@ -21,7 +21,10 @@ class ReviewController extends Controller
         $section = $request->route('section', 'overview');
         $property = null;
         if ($section === 'property') {
-            $property = $request->user()->properties()->findOrFail($request->route('property'));
+            $property = $request->user()->properties()
+                ->withAvg(['reviews as property_average' => fn ($query) => $query->where('reviewer_role', 'guest')], 'property_rating')
+                ->withCount(['reviews as property_review_count' => fn ($query) => $query->where('reviewer_role', 'guest')])
+                ->findOrFail($request->route('property'));
         }
 
         $search = $request->validate(['q' => ['nullable', 'string', 'max:150']])['q'] ?? '';

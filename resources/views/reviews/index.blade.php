@@ -5,11 +5,19 @@
 @section('content')
 <div class="dashboard-content review-page">
     <header class="page-header"><div><p class="eyebrow">Experiences worth sharing</p><h1>{{ match ($section) { 'written' => 'Reviews written', 'pending' => 'Pending reviews', 'received' => 'Reviews received', 'property' => $property->title.' reviews', default => 'Your reviews' } }}</h1><p class="page-intro">Feedback received, feedback shared, and stays ready to review.</p></div></header>
+    @if ($section === 'property')
+    <section class="review-personal-score" aria-label="Property average rating">
+        <div><p class="eyebrow">{{ $property->title }} — Average property rating</p>
+        <strong>{{ $property->property_review_count ? number_format($property->property_average, 1).' / 5' : 'No ratings yet' }}</strong></div>
+        <p>Based on {{ $property->property_review_count }} {{ $property->property_review_count === 1 ? 'property review' : 'property reviews' }}</p>
+    </section>
+    @else
     <section class="review-personal-score" aria-label="Your personal rating">
         <div><p class="eyebrow">{{ $isHostReviewer ? 'Your host rating' : 'Your guest rating' }}</p>
         <strong>{{ $personalCount ? number_format($personalAverage, 1).' / 5' : 'No ratings yet' }}</strong></div>
         <p>{{ $personalCount }} {{ $personalCount === 1 ? 'review' : 'reviews' }} received</p>
     </section>
+    @endif
     <nav class="review-actions review-navigation" aria-label="Review sections">
         <a class="button" href="{{ route('reviews.index') }}">Review overview</a>
         <a class="button" href="{{ route('reviews.received') }}">Reviews received</a>
