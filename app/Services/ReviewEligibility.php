@@ -5,9 +5,18 @@ namespace App\Services;
 use App\Models\Booking;
 use App\Models\User;
 use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Builder;
 
 class ReviewEligibility
 {
+    public function openWindow(Builder $query): Builder
+    {
+        // MySQL DATE_ADD clamps month-end dates, matching addMonthNoOverflow().
+        return $query->where('status', 'completed')
+            ->whereDate('check_out', '<', today()->toDateString())
+            ->whereRaw('DATE_ADD(check_out, INTERVAL 1 MONTH) >= ?', [today()->toDateString()]);
+    }
+
     public function isParticipant(Booking $booking, User $user): bool
     {
         return ($user->role === 'guest' && (int) $booking->guest_id === (int) $user->id)

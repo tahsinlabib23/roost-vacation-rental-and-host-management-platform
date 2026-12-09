@@ -8,7 +8,7 @@
 @endpush
 @section('content')
 <div class="dashboard-content review-page">
-    <a href="{{ route('dashboard') }}" class="review-back">← Back to dashboard</a>
+    <a href="{{ route('reviews.index') }}" class="review-back">← Back to reviews</a>
     <header class="page-header">
         <div><p class="eyebrow">Your stay, your experience</p><h1>{{ $isGuestReviewer ? 'Write your reviews' : 'Review your guest' }}</h1>
         <p class="page-intro">{{ $isGuestReviewer ? 'Share separate feedback about your host and the place you stayed.' : 'Share your experience hosting this guest.' }}</p></div>
@@ -36,7 +36,7 @@
                 @include('reviews.partials.fields', ['target' => 'guest', 'heading' => 'Review your guest', 'description' => 'How was your experience hosting '.$booking->guest->name.'?'])
             @endif
             <p class="review-help">Fields marked <span aria-hidden="true">*</span> are required. Your feedback is published immediately after submission.</p>
-            <div class="review-actions"><a class="button button-secondary" href="{{ route('dashboard') }}">Cancel</a><button class="button button-primary" type="submit" data-review-submit>{{ $isGuestReviewer ? 'Submit reviews' : 'Submit review' }}</button></div>
+            <div class="review-actions"><a class="button button-secondary" href="{{ route('reviews.index') }}">Cancel</a><button class="button button-primary" type="submit" data-review-submit>{{ $isGuestReviewer ? 'Submit reviews' : 'Submit review' }}</button></div>
         </form>
     @endif
 </div>

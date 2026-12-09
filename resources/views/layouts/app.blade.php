@@ -24,6 +24,12 @@
             <div class="sidebar-context"><span class="context-label">Your space</span><span class="context-name">{{ $isHost ? 'Hosting' : 'Travel' }}</span></div>
 
             <nav class="side-nav" aria-label="Main navigation">
+                @if (in_array($user->role, ['guest', 'host'], true))
+                    <a class="nav-link{{ request()->routeIs('reviews.*') ? ' is-active' : '' }}" href="{{ route('reviews.index') }}" @if(request()->routeIs('reviews.*')) aria-current="page" @endif>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9Z"/></svg>
+                        <span>Reviews</span>
+                    </a>
+                @endif
                 <a class="nav-link{{ request()->routeIs('dashboard') ? ' is-active' : '' }}" href="{{ route('dashboard') }}" @if (request()->routeIs('dashboard')) aria-current="page" @endif>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>
                     <span>Overview</span>

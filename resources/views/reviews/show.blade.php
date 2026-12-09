@@ -3,7 +3,7 @@
 @push('styles')<link rel="stylesheet" href="{{ asset('css/reviews.css') }}">@endpush
 @section('content')
 <div class="dashboard-content review-page">
-    <a class="review-back" href="{{ route('dashboard') }}">← Back to dashboard</a>
+    <a class="review-back" href="{{ route('reviews.index') }}">← Back to reviews</a>
     <header class="page-header"><div><p class="eyebrow">Published feedback</p><h1>Review of your stay</h1><p class="page-intro">{{ $review->property->title }} · {{ $review->booking->check_in->format('M j, Y') }} – {{ $review->booking->check_out->format('M j, Y') }}</p></div></header>
     @if (session('status'))<p class="review-notice" role="status">{{ session('status') }}</p>@endif
     <p>Written by <strong>{{ $review->reviewer->name }}</strong> · {{ $review->created_at->format('M j, Y') }}</p>

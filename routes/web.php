@@ -37,6 +37,7 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    Route::get('/reviews', [\App\Http\Controllers\ReviewController::class, 'index'])->name('reviews.index');
 
     Route::get('/bookings/{booking}/reviews/create', [\App\Http\Controllers\ReviewController::class, 'create'])
         ->whereNumber('booking')->name('reviews.create');

@@ -14,6 +14,13 @@ use Illuminate\View\View;
 
 class ReviewController extends Controller
 {
+    public function index(Request $request, \App\Services\ReviewDashboard $dashboard): View
+    {
+        abort_unless(in_array($request->user()->role, ['host', 'guest'], true), 403);
+
+        return view('reviews.index', $dashboard->forUser($request->user()));
+    }
+
     public function create(Request $request, Booking $booking, ReviewEligibility $eligibility): View
     {
         Gate::authorize('accessBooking', [Review::class, $booking]);
