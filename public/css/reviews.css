@@ -5,8 +5,12 @@
 .review-search label { display: block; margin-bottom: 12px; font-weight: 600; }
 .review-search input { width: 100%; box-sizing: border-box; padding: 16px; border: 1px solid #a59b88; border-radius: 12px; font: inherit; background: #fff; color: #292b23; }
 .review-search-options { max-height: 320px; overflow-y: auto; background: #fff; border: 1px solid #c8bda7; border-radius: 12px; margin-top: 8px; }
-.review-search-options a { display: block; padding: 16px; color: #292b23; text-decoration: none; border-bottom: 1px solid #eee6d8; }
-.review-search-options a span { display: block; margin-top: 6px; color: #625c50; }
+.review-search-options a { display: block; padding: 20px; color: #292b23; text-decoration: none; border-bottom: 1px solid #d6c9b5; line-height: 1.5; }
+.review-search-options a:last-child { border-bottom: 0; }
+.review-option-location { display: block; margin-top: 8px; color: #625c50; }
+.review-option-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; margin-top: 12px; color: #35422d; }
+.review-option-summary > span { padding: 4px 10px; background: #f4f0e7; border-radius: 6px; }
+.review-empty { padding: 20px; margin-top: 20px !important; background: #f4f0e7; border: 1px solid #d6c9b5; border-radius: 12px; line-height: 1.7; }
 .review-search-options a:hover, .review-search-options a:focus-visible { background: #f1ecdf; outline: 2px solid #35422d; outline-offset: -2px; }
 .review-search [hidden] { display: none !important; }
 .review-back { display: inline-block; margin-bottom: 24px; color: #35422d; }

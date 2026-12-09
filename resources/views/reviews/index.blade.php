@@ -40,7 +40,14 @@
             <input id="review-property-search" type="search" placeholder="Property name or location" autocomplete="off" aria-controls="review-property-options" aria-expanded="false" data-review-search-input>
             <div id="review-property-options" class="review-search-options" hidden>
             @forelse ($propertyScores as $place)
-                <a data-review-option href="{{ route('reviews.property', $place) }}"><strong>{{ $place->title }}</strong><span>{{ $place->location }} · {{ $place->property_review_count ? number_format($place->property_average, 1).' / 5' : 'No ratings yet' }} · {{ $place->property_review_count }} reviews</span></a>
+                <a data-review-option href="{{ route('reviews.property', $place) }}">
+                    <strong>{{ $place->title }}</strong>
+                    <span class="review-option-location">{{ $place->location }}</span>
+                    <span class="review-option-summary">
+                        <span>{{ $place->property_review_count ? 'Average rating: '.number_format($place->property_average, 1).' / 5' : 'No ratings yet' }}</span>
+                        <span>{{ $place->property_review_count }} {{ $place->property_review_count === 1 ? 'review' : 'reviews' }}</span>
+                    </span>
+                </a>
             @empty<p>You have no properties yet.</p>@endforelse
             </div>
             </div>
@@ -51,7 +58,7 @@
     <section class="review-section" aria-labelledby="received"><h2 id="received">Reviews received {{ $isHostReviewer ? 'about you' : 'from hosts' }}</h2>
         @forelse ($received as $review)
             @include('reviews.partials.card', ['mode' => 'received'])
-        @empty<p>No reviews received yet. Published feedback will appear here.</p>@endforelse
+        @empty<p class="review-empty">{{ $search !== '' ? 'No received reviews match “'.$search.'”. Try another name or clear your search.' : 'No reviews received yet. Published feedback will appear here.' }}</p>@endforelse
         {{ $received->withQueryString()->fragment('received')->links('reviews.partials.pagination') }}
     </section>
     @endif
@@ -60,7 +67,7 @@
             <p>{{ $property->location }}</p>
             @forelse ($propertyFeedback as $review)
                 @include('reviews.partials.card', ['mode' => 'property'])
-            @empty<p>Your places have no reviews yet.</p>@endforelse
+            @empty<p class="review-empty">{{ $search !== '' ? 'No reviews for '.$property->title.' match “'.$search.'”. Try another guest name or clear your search.' : 'No reviews have been published for '.$property->title.' yet.' }}</p>@endforelse
             {{ $propertyFeedback->withQueryString()->fragment('property-feedback')->links('reviews.partials.pagination') }}
         </section>
     @endif
@@ -68,7 +75,7 @@
     <section class="review-section" aria-labelledby="written"><h2 id="written">Reviews written</h2>
         @forelse ($written as $review)
             @include('reviews.partials.card', ['mode' => 'written'])
-        @empty<p>You have not written any reviews yet.</p>@endforelse
+        @empty<p class="review-empty">{{ $search !== '' ? 'No written reviews match “'.$search.'”. Try another name or clear your search.' : 'You have not written any reviews yet.' }}</p>@endforelse
         {{ $written->withQueryString()->fragment('written')->links('reviews.partials.pagination') }}
     </section>
     @endif
@@ -81,7 +88,7 @@
             <p>{{ $booking->check_in->format('M j, Y') }} – {{ $booking->check_out->format('M j, Y') }}</p>
             <p class="review-help">Review by {{ $booking->review_deadline->format('M j, Y') }}</p></div>
             <a class="button button-primary" href="{{ route('reviews.create', $booking) }}">Write review</a></article>
-        @empty<p>No completed stays awaiting your review.</p>@endforelse
+        @empty<p class="review-empty">{{ $search !== '' ? 'No pending reviews match “'.$search.'”. Try another name or clear your search.' : 'No completed stays awaiting your review.' }}</p>@endforelse
         {{ $pending->withQueryString()->fragment('pending')->links('reviews.partials.pagination') }}
     </section>
     @endif
