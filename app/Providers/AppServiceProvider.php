@@ -28,6 +28,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Conversation::class, ConversationPolicy::class);
         Gate::policy(Property::class, PropertyPolicy::class);
         Gate::policy(Promotion::class, PromotionPolicy::class);
+        Gate::policy(\App\Models\Review::class, \App\Policies\ReviewPolicy::class);
         Gate::define('manage-amenity-catalog', fn ($user): bool => $user->role === 'admin');
 
         RateLimiter::for('messaging-search', function (Request $request) {

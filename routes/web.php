@@ -38,6 +38,13 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
+    Route::get('/bookings/{booking}/reviews/create', [\App\Http\Controllers\ReviewController::class, 'create'])
+        ->whereNumber('booking')->name('reviews.create');
+    Route::post('/bookings/{booking}/reviews', [\App\Http\Controllers\ReviewController::class, 'store'])
+        ->whereNumber('booking')->middleware([RequireCsrfToken::class, 'throttle:20,1'])->name('reviews.store');
+    Route::get('/reviews/{review}', [\App\Http\Controllers\ReviewController::class, 'show'])
+        ->whereNumber('review')->name('reviews.show');
+
     Route::get('/properties/create', [PropertyController::class, 'create'])->name('properties.create');
     Route::post('/properties', [PropertyController::class, 'store'])->name('properties.store');
     Route::get('/properties/{property}/edit', [PropertyController::class, 'edit'])
