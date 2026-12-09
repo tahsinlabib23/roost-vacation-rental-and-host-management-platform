@@ -1,0 +1,98 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Booking;
+use App\Models\Property;
+use App\Models\Review;
+use App\Models\User;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+use RuntimeException;
+
+class ReviewDemoSeeder extends Seeder
+{
+    public function run(): void
+    {
+        if (! app()->environment(['local', 'testing'])) {
+            throw new RuntimeException('Review demo data is only available in local and testing environments.');
+        }
+
+        DB::transaction(function (): void {
+            $host = $this->user('f10.host1@example.test', 'Ayesha Rahman', 'host');
+            $otherHost = $this->user('f10.host2@example.test', 'Farhan Islam', 'host');
+            $guest = $this->user('f10.guest1@example.test', 'Risto Roy', 'guest');
+            $otherGuest = $this->user('f10.guest2@example.test', 'Nabila Chowdhury', 'guest');
+            $villa = $this->property($host, 'F10 Lakeview Villa', 'Gulshan, Dhaka');
+            $cottage = $this->property($host, 'F10 Riverside Cottage', 'Savar, Dhaka');
+            $lodge = $this->property($otherHost, 'F10 Hill Lodge', 'Bandarban');
+
+            $both = $this->booking(1, $villa, $guest, 'completed', -8);
+            $this->guestReview($both, $host, 5, 4);
+            $this->hostReview($both, $host);
+            $oneSided = $this->booking(2, $cottage, $otherGuest, 'completed', -5);
+            $this->guestReview($oneSided, $host, 3, 5);
+
+            $this->booking(3, $villa, $guest, 'completed', -2);
+            $this->booking(4, $lodge, $guest, 'completed', -3);
+            $this->booking(5, $villa, $guest, 'completed', -60);
+            $this->booking(6, $villa, $guest, 'confirmed', 7);
+            $this->booking(7, $cottage, $otherGuest, 'pending', -1);
+            $this->booking(8, $cottage, $guest, 'cancelled', -4);
+        });
+    }
+
+    private function user(string $email, string $name, string $role): User
+    {
+        $user = User::query()->firstOrCreate(['email' => $email], [
+            'name' => $name, 'role' => $role, 'password' => 'RoostDemo123!',
+        ]);
+        if ($user->role !== $role) {
+            throw new RuntimeException('The F10 demo email is already assigned to another role.');
+        }
+
+        return $user;
+    }
+
+    private function property(User $host, string $title, string $location): Property
+    {
+        return Property::query()->firstOrCreate(['host_id' => $host->id, 'title' => $title], [
+            'description' => 'Sample property for demonstrating post-stay reviews.',
+            'location' => $location, 'nightly_rate' => 5000, 'guest_capacity' => 4, 'status' => 'published',
+        ]);
+    }
+
+    private function booking(int $scenario, Property $property, User $guest, string $status, int $checkoutOffset): Booking
+    {
+        // Fixed creation timestamps identify scenarios even when the seeder runs on another day.
+        // Existing bookings and user-written reviews are deliberately preserved.
+        return Booking::query()->firstOrCreate([
+            'property_id' => $property->id,
+            'guest_id' => $guest->id,
+            'created_at' => sprintf('2026-01-%02d 00:00:00', $scenario),
+        ], [
+            'check_in' => today()->addDays($checkoutOffset - 3),
+            'check_out' => today()->addDays($checkoutOffset),
+            'guest_count' => 1, 'total_amount' => 15000, 'status' => $status,
+        ]);
+    }
+
+    private function guestReview(Booking $booking, User $host, int $hostRating, int $propertyRating): void
+    {
+        Review::query()->firstOrCreate(['booking_id' => $booking->id, 'reviewer_id' => $booking->guest_id], [
+            'property_id' => $booking->property_id, 'reviewee_id' => $host->id, 'reviewer_role' => 'guest',
+            'host_rating' => $hostRating,
+            'host_review' => $hostRating === 5 ? 'The host was welcoming and helpful throughout the stay.' : 'Communication was useful, although responses could be quicker.',
+            'property_rating' => $propertyRating,
+            'property_review' => $propertyRating === 5 ? 'A peaceful, comfortable place. Everything was as described.' : 'A comfortable stay with a lovely view. A few details could improve.',
+        ]);
+    }
+
+    private function hostReview(Booking $booking, User $host): void
+    {
+        Review::query()->firstOrCreate(['booking_id' => $booking->id, 'reviewer_id' => $host->id], [
+            'property_id' => $booking->property_id, 'reviewee_id' => $booking->guest_id, 'reviewer_role' => 'host',
+            'guest_rating' => 5, 'guest_review' => 'A respectful guest who communicated clearly and left the place tidy.',
+        ]);
+    }
+}
