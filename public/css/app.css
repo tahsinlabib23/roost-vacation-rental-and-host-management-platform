@@ -3267,6 +3267,17 @@ main:focus-visible,
     text-decoration: underline;
 }
 
+.property-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 12px;
+    margin-top: 10px;
+}
+
+.property-card-actions .property-edit-link {
+    margin-top: 0;
+}
+
 @media (max-width: 520px) {
     .property-section-actions {
         align-items: flex-end;

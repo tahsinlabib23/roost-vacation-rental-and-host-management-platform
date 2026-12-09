@@ -155,7 +155,10 @@
                                     <h3>{{ $property->title }}</h3>
                                     <p>{{ $property->location }}</p>
                                     <div class="property-meta"><strong>৳{{ number_format((float) $property->nightly_rate) }}</strong><span>per night</span><span class="guest-capacity">{{ $property->guest_capacity }} guests</span></div>
-                                    <a class="property-edit-link" href="{{ route('properties.edit', $property) }}">Edit listing <span aria-hidden="true">→</span></a>
+                                    <div class="property-card-actions">
+                                        <a class="property-edit-link" href="{{ route('properties.edit', $property) }}">Edit listing <span aria-hidden="true">→</span></a>
+                                        <a class="property-edit-link" href="{{ route('properties.calendar.show', $property) }}">Calendar &amp; pricing <span aria-hidden="true">→</span></a>
+                                    </div>
                                 </div>
                             </article>
                         @endforeach

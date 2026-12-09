@@ -40,6 +40,11 @@ class Property extends Model
         return $this->hasMany(Booking::class);
     }
 
+    public function calendarDays(): HasMany
+    {
+        return $this->hasMany(PropertyCalendarDay::class);
+    }
+
     public function conversations(): HasMany
     {
         return $this->hasMany(Conversation::class);

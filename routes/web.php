@@ -13,6 +13,7 @@ use App\Http\Controllers\Promotions\HostPromotionController;
 use App\Http\Controllers\Promotions\ApplyPromotionController;
 use App\Http\Controllers\Promotions\GuestPromotionPreviewController;
 use App\Http\Controllers\PropertyController;
+use App\Http\Controllers\PropertyCalendarController;
 use App\Http\Middleware\PrivateMessagingResponse;
 use App\Http\Middleware\RequireCsrfToken;
 use Illuminate\Support\Facades\Route;
@@ -58,6 +59,15 @@ Route::middleware('auth')->group(function () {
     Route::put('/properties/{property}', [PropertyController::class, 'update'])
         ->whereNumber('property')
         ->name('properties.update');
+    Route::get('/properties/{property}/calendar', [PropertyCalendarController::class, 'show'])
+        ->whereNumber('property')
+        ->name('properties.calendar.show');
+    Route::patch('/properties/{property}/calendar', [PropertyCalendarController::class, 'update'])
+        ->whereNumber('property')
+        ->name('properties.calendar.update');
+    Route::get('/properties/{property}/calendar/quote', [PropertyCalendarController::class, 'quote'])
+        ->whereNumber('property')
+        ->name('properties.calendar.quote');
 
     Route::prefix('admin/amenity-catalog')
         ->name('admin.amenities.')

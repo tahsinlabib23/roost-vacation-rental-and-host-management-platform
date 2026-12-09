@@ -138,10 +138,10 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const updateReview = () => {
-        const title = form.querySelector('[data-review-title]');
-        const location = form.querySelector('[data-review-location]');
-        const rate = form.querySelector('[data-review-rate]');
-        const capacity = form.querySelector('[data-review-capacity]');
+        const title = form.querySelector('.listing-review-card [data-review-title]');
+        const location = form.querySelector('.listing-review-card [data-review-location]');
+        const rate = form.querySelector('.listing-review-card [data-review-rate]');
+        const capacity = form.querySelector('.listing-review-card [data-review-capacity]');
         const titleInput = form.querySelector('[name="title"]');
         const locationInput = form.querySelector('[name="location"]');
         const rateInput = form.querySelector('[name="nightly_rate"]');

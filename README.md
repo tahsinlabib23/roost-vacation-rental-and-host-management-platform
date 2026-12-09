@@ -2,7 +2,8 @@
 
 Roost is a Laravel and MySQL vacation rental and host management project. It
 includes account registration, host and guest dashboards, host property setup,
-photo galleries, and an administrator-managed amenity and safety catalog.
+date-based availability and nightly pricing, photo galleries, and an
+administrator-managed amenity and safety catalog.
 
 ## Stack
 
@@ -86,5 +87,7 @@ registration only permits host and guest roles. Staff and co-host permissions
 are outside this login and dashboard starter.
 
 The host setup wizard stores property details, room and bed layouts, amenities,
-and an image gallery. Drafts can be edited before publishing. Booking creation
-and calendar availability are still separate project features.
+and an image gallery. Drafts can be edited before publishing. Hosts can manage
+date-based availability and nightly price overrides from each property's
+calendar. Pending requests and confirmed bookings stay unavailable in quotes;
+guest booking creation remains a separate project feature.
