@@ -25,9 +25,9 @@ class ReviewDemoSeeder extends Seeder
             $otherGuest = $this->user('f10.guest2@example.test', 'Nabila Chowdhury', 'guest');
             $testGuest = $this->user('f10.guest3@example.test', 'Samira Ahmed', 'guest');
             $reviewGuest = $this->user('f10.guest4@example.test', 'Tanvir Hasan', 'guest');
-            $villa = $this->property($host, 'F10 Lakeview Villa', 'Gulshan, Dhaka');
-            $cottage = $this->property($host, 'F10 Riverside Cottage', 'Savar, Dhaka');
-            $lodge = $this->property($otherHost, 'F10 Hill Lodge', 'Bandarban');
+            $villa = $this->property($host, 'Lakeview Villa', 'Gulshan, Dhaka');
+            $cottage = $this->property($host, 'Riverside Cottage', 'Savar, Dhaka');
+            $lodge = $this->property($otherHost, 'Hill Lodge', 'Bandarban');
 
             $both = $this->booking(1, $villa, $guest, 'completed', -8);
             $this->guestReview($both, $host, 5, 4);
@@ -89,6 +89,12 @@ class ReviewDemoSeeder extends Seeder
 
     private function property(User $host, string $title, string $location): Property
     {
+        // Rename earlier demo listings in place, keeping their bookings and reviews.
+        $legacy = $host->properties()->where('title', 'F10 '.$title)->first();
+        if ($legacy) {
+            $legacy->update(['title' => $title]);
+            return $legacy;
+        }
         return Property::query()->firstOrCreate(['host_id' => $host->id, 'title' => $title], [
             'description' => 'Sample property for demonstrating post-stay reviews.',
             'location' => $location, 'nightly_rate' => 5000, 'guest_capacity' => 4, 'status' => 'published',

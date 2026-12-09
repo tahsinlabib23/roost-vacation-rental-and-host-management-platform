@@ -18,7 +18,15 @@ class ReviewController extends Controller
     {
         abort_unless(in_array($request->user()->role, ['host', 'guest'], true), 403);
 
-        return view('reviews.index', $dashboard->forUser($request->user()));
+        $section = $request->route('section', 'overview');
+        $property = null;
+        if ($section === 'property') {
+            $property = $request->user()->properties()->findOrFail($request->route('property'));
+        }
+
+        $search = $request->validate(['q' => ['nullable', 'string', 'max:150']])['q'] ?? '';
+
+        return view('reviews.index', $dashboard->forUser($request->user(), $property?->id, $search) + compact('section', 'property', 'search'));
     }
 
     public function create(Request $request, Booking $booking, ReviewEligibility $eligibility): View

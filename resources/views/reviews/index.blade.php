@@ -1,45 +1,70 @@
 @extends('layouts.app')
 @section('title', 'Your reviews')
 @push('styles')<link rel="stylesheet" href="{{ asset('css/reviews.css') }}">@endpush
+@push('scripts')<script src="{{ asset('js/reviews.js') }}" defer></script>@endpush
 @section('content')
 <div class="dashboard-content review-page">
-    <header class="page-header"><div><p class="eyebrow">Experiences worth sharing</p><h1>Your reviews</h1><p class="page-intro">Feedback received, feedback shared, and stays ready to review.</p></div></header>
+    <header class="page-header"><div><p class="eyebrow">Experiences worth sharing</p><h1>{{ match ($section) { 'written' => 'Reviews written', 'pending' => 'Pending reviews', 'received' => 'Reviews received', 'property' => $property->title.' reviews', default => 'Your reviews' } }}</h1><p class="page-intro">Feedback received, feedback shared, and stays ready to review.</p></div></header>
     <section class="review-personal-score" aria-label="Your personal rating">
         <div><p class="eyebrow">{{ $isHostReviewer ? 'Your host rating' : 'Your guest rating' }}</p>
         <strong>{{ $personalCount ? number_format($personalAverage, 1).' / 5' : 'No ratings yet' }}</strong></div>
         <p>{{ $personalCount }} {{ $personalCount === 1 ? 'review' : 'reviews' }} received</p>
     </section>
-    @if ($isHostReviewer)
+    <nav class="review-actions review-navigation" aria-label="Review sections">
+        <a class="button" href="{{ route('reviews.index') }}">Review overview</a>
+        <a class="button" href="{{ route('reviews.received') }}">Reviews received</a>
+        <a class="button" href="{{ route('reviews.written') }}">Reviews written</a>
+        <a class="button" href="{{ route('reviews.pending') }}">Pending reviews</a>
+    </nav>
+    @if ($section !== 'overview')<a class="review-back" href="{{ route('reviews.index') }}">← Back to Reviews</a>@endif
+    @if ($section !== 'overview')
+        <form method="GET" class="review-search">
+            <label for="review-filter">Search {{ $section === 'pending' ? 'stays' : 'reviews' }}</label>
+            <input id="review-filter" name="q" type="search" value="{{ $search }}" placeholder="Search by property or person">
+            <div class="review-actions"><button class="button button-primary" type="submit">Search</button><a class="button" href="{{ url()->current() }}">Clear</a></div>
+        </form>
+    @endif
+    @if ($isHostReviewer && $section === 'overview')
         <section class="review-section" aria-labelledby="place-scores"><h2 id="place-scores">Your places’ ratings</h2>
             <p>Each property has its own rating, separate from your host rating.</p>
-            <div class="review-place-grid">
+            <div class="review-search" data-review-search>
+            <label for="review-property-search">Search or choose a property</label>
+            <input id="review-property-search" type="search" placeholder="Property name or location" autocomplete="off" aria-controls="review-property-options" aria-expanded="false" data-review-search-input>
+            <div id="review-property-options" class="review-search-options" hidden>
             @forelse ($propertyScores as $place)
-                <article class="review-place-score"><h3>{{ $place->title }}</h3><strong>{{ $place->property_review_count ? number_format($place->property_average, 1).' / 5' : 'No ratings yet' }}</strong><p>{{ $place->property_review_count }} property {{ $place->property_review_count === 1 ? 'review' : 'reviews' }}</p></article>
+                <a data-review-option href="{{ route('reviews.property', $place) }}"><strong>{{ $place->title }}</strong><span>{{ $place->location }} · {{ $place->property_review_count ? number_format($place->property_average, 1).' / 5' : 'No ratings yet' }} · {{ $place->property_review_count }} reviews</span></a>
             @empty<p>You have no properties yet.</p>@endforelse
             </div>
-            {{ $propertyScores->withQueryString()->fragment('place-scores')->links('reviews.partials.pagination') }}
+            </div>
+            <p data-review-no-results hidden>No matching properties.</p>
         </section>
     @endif
+    @if ($section === 'received')
     <section class="review-section" aria-labelledby="received"><h2 id="received">Reviews received {{ $isHostReviewer ? 'about you' : 'from hosts' }}</h2>
         @forelse ($received as $review)
             @include('reviews.partials.card', ['mode' => 'received'])
         @empty<p>No reviews received yet. Published feedback will appear here.</p>@endforelse
         {{ $received->withQueryString()->fragment('received')->links('reviews.partials.pagination') }}
     </section>
-    @if ($isHostReviewer)
-        <section class="review-section" aria-labelledby="property-feedback"><h2 id="property-feedback">Reviews of your places</h2>
+    @endif
+    @if ($section === 'property')
+        <section class="review-section" aria-labelledby="property-feedback"><h2 id="property-feedback">{{ $property->title }} — Reviews</h2>
+            <p>{{ $property->location }}</p>
             @forelse ($propertyFeedback as $review)
                 @include('reviews.partials.card', ['mode' => 'property'])
             @empty<p>Your places have no reviews yet.</p>@endforelse
             {{ $propertyFeedback->withQueryString()->fragment('property-feedback')->links('reviews.partials.pagination') }}
         </section>
     @endif
+    @if ($section === 'written')
     <section class="review-section" aria-labelledby="written"><h2 id="written">Reviews written</h2>
         @forelse ($written as $review)
             @include('reviews.partials.card', ['mode' => 'written'])
         @empty<p>You have not written any reviews yet.</p>@endforelse
         {{ $written->withQueryString()->fragment('written')->links('reviews.partials.pagination') }}
     </section>
+    @endif
+    @if ($section === 'pending')
     <section class="review-section" aria-labelledby="pending"><h2 id="pending">Stays ready to review</h2>
         <p>Review completed stays within one calendar month after checkout. Expired stays do not appear here.</p>
         @forelse ($pending as $booking)
@@ -51,5 +76,6 @@
         @empty<p>No completed stays awaiting your review.</p>@endforelse
         {{ $pending->withQueryString()->fragment('pending')->links('reviews.partials.pagination') }}
     </section>
+    @endif
 </div>
 @endsection

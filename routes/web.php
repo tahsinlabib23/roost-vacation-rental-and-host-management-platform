@@ -38,6 +38,10 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
     Route::get('/reviews', [\App\Http\Controllers\ReviewController::class, 'index'])->name('reviews.index');
+    Route::get('/reviews/written', [\App\Http\Controllers\ReviewController::class, 'index'])->defaults('section', 'written')->name('reviews.written');
+    Route::get('/reviews/pending', [\App\Http\Controllers\ReviewController::class, 'index'])->defaults('section', 'pending')->name('reviews.pending');
+    Route::get('/reviews/received', [\App\Http\Controllers\ReviewController::class, 'index'])->defaults('section', 'received')->name('reviews.received');
+    Route::get('/reviews/properties/{property}', [\App\Http\Controllers\ReviewController::class, 'index'])->whereNumber('property')->defaults('section', 'property')->name('reviews.property');
 
     Route::get('/bookings/{booking}/reviews/create', [\App\Http\Controllers\ReviewController::class, 'create'])
         ->whereNumber('booking')->name('reviews.create');
