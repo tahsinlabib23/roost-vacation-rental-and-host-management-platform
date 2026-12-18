@@ -27,6 +27,11 @@ class PropertyPolicy
         return $this->viewCalendar($user, $property);
     }
 
+    public function manageCheckInGuide(User $user, Property $property): bool
+    {
+        return $this->update($user, $property);
+    }
+
     public function viewCalendar(User $user, Property $property): bool
     {
         return $this->updateCalendar($user, $property)

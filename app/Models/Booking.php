@@ -79,6 +79,17 @@ class Booking extends Model
         return $this->hasOne(PromotionRedemption::class);
     }
 
+    public function accessCodes(): HasMany
+    {
+        return $this->hasMany(AccessCode::class);
+    }
+
+    /** The newest code, whatever its state. Older ones are always revoked. */
+    public function accessCode(): HasOne
+    {
+        return $this->hasOne(AccessCode::class)->latestOfMany();
+    }
+
     /** Requests and stays the guest still has ahead of them, or is in now. */
     public function scopeCurrent(Builder $query): Builder
     {

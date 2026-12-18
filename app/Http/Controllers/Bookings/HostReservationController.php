@@ -38,7 +38,7 @@ class HostReservationController extends Controller
     {
         Gate::authorize('viewAsHost', $booking);
 
-        $booking->load(['property', 'guest', 'promotionRedemption.promotion']);
+        $booking->load(['property.checkInGuide', 'guest', 'promotionRedemption.promotion', 'accessCodes.issuer']);
 
         return view('reservations.show', [
             'booking' => $booking,

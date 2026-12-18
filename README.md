@@ -101,3 +101,10 @@ Hosts answer requests from **Reservations**, where they can see the guest's
 profile and past host reviews, approve, decline with a reason, or mark a stay
 completed from its check-out date. Completing a stay is what lets both sides
 review it. Demo data: `php artisan db:seed --class=ReservationDemoSeeder`.
+
+Each place has a **Check-in guide** with its times, arrival steps, Wi-Fi, house
+rules and departure steps. Confirming a stay issues a 6-digit access code that
+works from check-in to check-out; hosts can replace or revoke it from the
+reservation. No real lock is contacted. Codes and Wi-Fi passwords are encrypted
+with `APP_KEY`, so changing that key makes existing ones unreadable. Demo data:
+`php artisan db:seed --class=CheckInDemoSeeder`.

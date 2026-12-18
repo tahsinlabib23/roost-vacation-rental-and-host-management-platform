@@ -48,6 +48,23 @@ class BookingPolicy
         return $this->hosts($user, $booking);
     }
 
+    /** The guide stays readable after the stay; the access code does not. */
+    public function viewCheckIn(User $user, Booking $booking): bool
+    {
+        return $this->view($user, $booking)
+            && in_array($booking->status, [Booking::STATUS_CONFIRMED, Booking::STATUS_COMPLETED], true);
+    }
+
+    public function viewAccessCode(User $user, Booking $booking): bool
+    {
+        return $this->view($user, $booking) && $booking->status === Booking::STATUS_CONFIRMED;
+    }
+
+    public function manageAccessCode(User $user, Booking $booking): bool
+    {
+        return $this->hosts($user, $booking);
+    }
+
     private function hosts(User $user, Booking $booking): bool
     {
         return $user->role === 'host' && (int) $booking->property->host_id === (int) $user->id;

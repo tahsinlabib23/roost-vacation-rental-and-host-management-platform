@@ -17,6 +17,7 @@ class BookingService
     public function __construct(
         private PropertyPricingService $pricing,
         private DiscountCalculator $discounts,
+        private AccessCodeService $accessCodes,
     ) {}
 
     /**
@@ -101,6 +102,10 @@ class BookingService
                 ]);
             }
 
+            if ($booking->status === Booking::STATUS_CONFIRMED) {
+                $this->accessCodes->provisionForBooking($booking);
+            }
+
             return $booking;
         }, 3);
     }
@@ -141,7 +146,7 @@ class BookingService
             return ['status' => Booking::STATUS_CONFIRMED, 'confirmed_at' => $now, 'expires_at' => null];
         }
 
-        $arrival = CarbonImmutable::parse($checkIn.' '.config('booking.check_in_time'));
+        $arrival = $property->checkInAt($checkIn);
 
         if ($arrival->lte($now)) {
             $this->fail('check_in', 'It is too late to request a stay starting today. Please choose a later date.');

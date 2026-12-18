@@ -4,6 +4,11 @@
 
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/bookings.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/check-in.css') }}">
+@endpush
+
+@push('scripts')
+    <script src="{{ asset('js/check-in.js') }}" defer></script>
 @endpush
 
 @section('content')
@@ -53,5 +58,15 @@
                 @include('bookings.partials.price')
             </section>
         </div>
+
+        @can('viewCheckIn', $booking)
+            <section class="section-block" aria-labelledby="check-in-heading">
+                <div class="section-heading">
+                    <h2 id="check-in-heading">Digital check-in</h2>
+                    <a class="booking-link" href="{{ route('bookings.check-in', $booking) }}">Printable version <span aria-hidden="true">→</span></a>
+                </div>
+                @include('check-in.partials.guest-details')
+            </section>
+        @endcan
     </div>
 @endsection

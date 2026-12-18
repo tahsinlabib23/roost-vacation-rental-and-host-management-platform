@@ -14,5 +14,6 @@ return Application::configure(basePath: dirname(__DIR__))
         //
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        // Encrypted in the database, so it must not be kept in the session after a form error.
+        $exceptions->dontFlash(['wifi_password']);
     })->create();

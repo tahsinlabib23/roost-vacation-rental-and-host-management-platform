@@ -6,7 +6,6 @@ use App\Models\Booking;
 use App\Models\Property;
 use App\Models\Review;
 use App\Models\User;
-use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -18,7 +17,10 @@ use Illuminate\Validation\ValidationException;
  */
 class ReservationService
 {
-    public function __construct(private BookingService $bookings) {}
+    public function __construct(
+        private BookingService $bookings,
+        private AccessCodeService $accessCodes,
+    ) {}
 
     /**
      * @return array{reservations: \Illuminate\Contracts\Pagination\LengthAwarePaginator, stats: array<string, int>}
@@ -80,6 +82,8 @@ class ReservationService
                 'confirmed_at' => now(),
                 'decided_at' => now(),
             ]);
+
+            $this->accessCodes->provisionForBooking($booking);
         });
     }
 
@@ -111,6 +115,7 @@ class ReservationService
             }
 
             $booking->update(['status' => Booking::STATUS_COMPLETED]);
+            $this->accessCodes->endAccess($booking);
         });
     }
 
@@ -122,9 +127,7 @@ class ReservationService
      */
     public function approvalProblem(Booking $booking): ?string
     {
-        $arrival = CarbonImmutable::parse($booking->check_in->toDateString().' '.config('booking.check_in_time'));
-
-        if ($arrival->isPast()) {
+        if ($booking->property->checkInAt($booking->check_in)->isPast()) {
             return 'Check-in time has passed, so this request can no longer be approved.';
         }
 

@@ -1,0 +1,124 @@
+/* F8: check-in guide and access codes. Loaded after bookings.css, which holds the shared styles. */
+.check-in-editor {
+    max-width: 860px;
+}
+
+.check-in-editor .booking-form {
+    margin-top: 0;
+}
+
+.check-in-errors {
+    margin: 0 0 20px;
+}
+
+.check-in-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    gap: 18px;
+}
+
+.check-in-grid .booking-card h3 {
+    margin: 0 0 10px;
+    font-family: var(--serif);
+    font-size: 21px;
+    font-weight: 400;
+    letter-spacing: -.02em;
+    line-height: 1.2;
+}
+
+.check-in-card-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+}
+
+.check-in-code-card {
+    border-color: var(--sea-deep);
+}
+
+.check-in-code-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 22px;
+    margin-bottom: 8px;
+}
+
+.check-in-code {
+    display: block;
+    color: var(--sea-deep);
+    font-size: clamp(32px, 4vw, 40px);
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    letter-spacing: .14em;
+    line-height: 1.5;
+}
+
+.check-in-literal {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    user-select: all;
+}
+
+.check-in-missing {
+    margin-top: 16px;
+}
+
+.check-in-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.check-in-history {
+    margin: 0;
+    padding: 0;
+    color: var(--muted);
+    font-size: var(--dp-typography-caption);
+    list-style: none;
+}
+
+.code-state-active {
+    color: #f5eddf;
+    background: var(--sea-deep);
+}
+
+.code-state-scheduled {
+    color: #694737;
+    background: #eadfc9;
+}
+
+.code-state-expired {
+    color: #5e5142;
+    background: #e6ddcd;
+}
+
+.code-state-revoked {
+    color: #783c31;
+    background: #efe0d8;
+}
+
+@media print {
+    body::before,
+    .sidebar,
+    .skip-link,
+    .workspace-footer,
+    .booking-back,
+    .check-in-sheet button {
+        display: none !important;
+    }
+
+    .workspace,
+    .main-content {
+        display: block;
+        padding: 0;
+        background: white;
+    }
+
+    .check-in-sheet .booking-card {
+        break-inside: avoid;
+        background: white;
+    }
+}

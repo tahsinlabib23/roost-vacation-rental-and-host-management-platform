@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Property extends Model
 {
@@ -75,5 +78,24 @@ class Property extends Model
     public function reviews(): HasMany
     {
         return $this->hasMany(Review::class);
+    }
+
+    public function checkInGuide(): HasOne
+    {
+        return $this->hasOne(PropertyCheckInGuide::class);
+    }
+
+    /** The moment guests may arrive on this date, from the guide or the default time. */
+    public function checkInAt(CarbonInterface|string $date): CarbonImmutable
+    {
+        return CarbonImmutable::parse($date)
+            ->setTimeFromTimeString($this->checkInGuide?->check_in_time ?? config('booking.check_in_time'));
+    }
+
+    /** The moment guests must leave on this date, from the guide or the default time. */
+    public function checkOutAt(CarbonInterface|string $date): CarbonImmutable
+    {
+        return CarbonImmutable::parse($date)
+            ->setTimeFromTimeString($this->checkInGuide?->check_out_time ?? config('booking.check_out_time'));
     }
 }

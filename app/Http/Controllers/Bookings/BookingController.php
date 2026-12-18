@@ -64,7 +64,7 @@ class BookingController extends Controller
         Gate::authorize('view', $booking);
 
         return view('bookings.show', [
-            'booking' => $booking->load(['property.host', 'promotionRedemption.promotion']),
+            'booking' => $booking->load(['property.host', 'property.checkInGuide', 'promotionRedemption.promotion', 'accessCode']),
         ]);
     }
 }

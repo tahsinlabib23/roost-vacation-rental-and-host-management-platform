@@ -5,6 +5,9 @@ use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Bookings\BookingController;
 use App\Http\Controllers\Bookings\GuestPropertyController;
 use App\Http\Controllers\Bookings\HostReservationController;
+use App\Http\Controllers\CheckIn\AccessCodeController;
+use App\Http\Controllers\CheckIn\BookingCheckInController;
+use App\Http\Controllers\CheckIn\HostCheckInGuideController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Admin\AmenityCatalogController;
 use App\Http\Controllers\Messaging\ConversationController;
@@ -57,7 +60,7 @@ Route::middleware('auth')->group(function () {
     // F4: guest booking request and Instant Book
     Route::get('/bookings', [BookingController::class, 'index'])->name('bookings.index');
     Route::get('/bookings/{booking}', [BookingController::class, 'show'])
-        ->whereNumber('booking')->name('bookings.show');
+        ->whereNumber('booking')->middleware(PrivateMessagingResponse::class)->name('bookings.show');
     Route::get('/properties', [GuestPropertyController::class, 'index'])->name('properties.index');
     Route::get('/properties/{property}', [GuestPropertyController::class, 'show'])
         ->whereNumber('property')->name('properties.show');
@@ -69,12 +72,28 @@ Route::middleware('auth')->group(function () {
     // F5: host reservation management
     Route::controller(HostReservationController::class)->prefix('host/reservations')->name('host.reservations.')->group(function () {
         Route::get('/', 'index')->name('index');
-        Route::get('/{booking}', 'show')->whereNumber('booking')->name('show');
+        Route::get('/{booking}', 'show')->whereNumber('booking')->middleware(PrivateMessagingResponse::class)->name('show');
         Route::middleware(RequireCsrfToken::class)->group(function () {
             Route::patch('/{booking}/approve', 'approve')->whereNumber('booking')->name('approve');
             Route::patch('/{booking}/reject', 'reject')->whereNumber('booking')->name('reject');
             Route::patch('/{booking}/complete', 'complete')->whereNumber('booking')->name('complete');
         });
+    });
+
+    // F8: digital check-in. PrivateMessagingResponse keeps codes out of the browser cache.
+    Route::middleware(PrivateMessagingResponse::class)->group(function () {
+        Route::get('/bookings/{booking}/check-in', [BookingCheckInController::class, 'show'])
+            ->whereNumber('booking')->name('bookings.check-in');
+        Route::get('/properties/{property}/check-in-guide', [HostCheckInGuideController::class, 'edit'])
+            ->whereNumber('property')->name('properties.check-in-guide.edit');
+    });
+    Route::middleware(RequireCsrfToken::class)->group(function () {
+        Route::put('/properties/{property}/check-in-guide', [HostCheckInGuideController::class, 'update'])
+            ->whereNumber('property')->name('properties.check-in-guide.update');
+        Route::post('/host/reservations/{booking}/access-code', [AccessCodeController::class, 'regenerate'])
+            ->whereNumber('booking')->name('host.reservations.access-code.regenerate');
+        Route::delete('/host/reservations/{booking}/access-code', [AccessCodeController::class, 'revoke'])
+            ->whereNumber('booking')->name('host.reservations.access-code.revoke');
     });
 
     Route::get('/properties/create', [PropertyController::class, 'create'])->name('properties.create');
