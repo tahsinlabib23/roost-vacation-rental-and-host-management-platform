@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Bookings\BookingController;
 use App\Http\Controllers\Bookings\GuestPropertyController;
+use App\Http\Controllers\Bookings\HostReservationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Admin\AmenityCatalogController;
 use App\Http\Controllers\Messaging\ConversationController;
@@ -64,6 +65,17 @@ Route::middleware('auth')->group(function () {
         ->whereNumber('property')->middleware('throttle:60,1')->name('bookings.quote');
     Route::post('/properties/{property}/bookings', [BookingController::class, 'store'])
         ->whereNumber('property')->middleware([RequireCsrfToken::class, 'throttle:20,1'])->name('bookings.store');
+
+    // F5: host reservation management
+    Route::controller(HostReservationController::class)->prefix('host/reservations')->name('host.reservations.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/{booking}', 'show')->whereNumber('booking')->name('show');
+        Route::middleware(RequireCsrfToken::class)->group(function () {
+            Route::patch('/{booking}/approve', 'approve')->whereNumber('booking')->name('approve');
+            Route::patch('/{booking}/reject', 'reject')->whereNumber('booking')->name('reject');
+            Route::patch('/{booking}/complete', 'complete')->whereNumber('booking')->name('complete');
+        });
+    });
 
     Route::get('/properties/create', [PropertyController::class, 'create'])->name('properties.create');
     Route::post('/properties', [PropertyController::class, 'store'])->name('properties.store');

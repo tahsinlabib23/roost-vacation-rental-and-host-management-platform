@@ -26,6 +26,11 @@
             <p class="booking-callout">The host has until <strong>{{ $booking->expires_at->format('M j, g:i A') }}</strong> to answer. These dates are held for you until then.</p>
         @elseif ($booking->request_expired)
             <p class="booking-callout">The host did not answer in time, so this request was cancelled.</p>
+        @elseif ($booking->status === 'rejected')
+            <div class="booking-callout">
+                <strong>The host declined this request.</strong>
+                @if ($booking->decline_reason)<p class="booking-prose">{{ $booking->decline_reason }}</p>@endif
+            </div>
         @endif
 
         <div class="booking-layout">
@@ -45,13 +50,7 @@
 
             <section class="booking-card" aria-labelledby="price-heading">
                 <h2 id="price-heading">Price</h2>
-                <dl class="booking-price">
-                    <div><dt>{{ $booking->nights }} {{ str('night')->plural($booking->nights) }}</dt><dd>৳{{ number_format((float) ($booking->subtotal ?? $booking->total_amount), 2) }}</dd></div>
-                    @if ((float) $booking->discount_amount > 0)
-                        <div><dt>{{ $booking->promotionRedemption?->promotion?->name ?? 'Discount' }}</dt><dd class="booking-saving">−৳{{ number_format((float) $booking->discount_amount, 2) }}</dd></div>
-                    @endif
-                    <div class="booking-price-total"><dt>Total</dt><dd>৳{{ number_format((float) $booking->total_amount, 2) }}</dd></div>
-                </dl>
+                @include('bookings.partials.price')
             </section>
         </div>
     </div>

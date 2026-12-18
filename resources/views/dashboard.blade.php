@@ -37,7 +37,7 @@
                         Keep your booking details close and look ahead to the places you’ll go.
                     @endif
                 </p>
-                <a class="banner-link" href="#reservation-list">{{ $isHost ? 'Review reservations' : 'View your stays' }}<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10 5l5 5-5 5"/></svg></a>
+                <a class="banner-link" href="{{ $isHost ? route('host.reservations.index') : '#reservation-list' }}">{{ $isHost ? 'Review reservations' : 'View your stays' }}<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10 5l5 5-5 5"/></svg></a>
             </div>
             <div class="banner-photo" aria-hidden="true" style="background-image: url('{{ asset('images/roost-courtyard.webp') }}')">
                 <span class="photo-label"><span class="photo-label-rule"></span>Room for a better stay</span>
@@ -73,7 +73,7 @@
                     <p class="eyebrow">{{ $isHost ? 'Keep things moving' : 'Your itinerary' }}</p>
                     <h2 id="reservations-heading">{{ $isHost ? 'Recent reservations' : 'Your reservations' }}</h2>
                 </div>
-                <span class="section-caption">{{ $reservations->count() }} shown</span>
+                <span class="section-caption">{{ $reservations->count() }} shown @if ($isHost)· <a href="{{ route('host.reservations.index') }}">All reservations</a>@endif</span>
             </div>
 
             <div class="table-shell">
@@ -102,7 +102,7 @@
                                             <div class="person-cell">
                                                 <span class="avatar avatar-table" aria-hidden="true">{{ mb_substr($isHost ? ($reservation->guest?->name ?? 'G') : ($reservation->property?->title ?? 'R'), 0, 1) }}</span>
                                                 <span>
-                                                    <strong>{{ $isHost ? ($reservation->guest?->name ?? 'Guest') : ($reservation->property?->title ?? 'Stay') }}</strong>
+                                                    <strong>@if ($isHost)<a href="{{ route('host.reservations.show', $reservation) }}">{{ $reservation->guest?->name ?? 'Guest' }}</a>@else{{ $reservation->property?->title ?? 'Stay' }}@endif</strong>
                                                     <small>{{ $isHost ? ($reservation->guest?->email ?? 'Guest account') : ($reservation->property?->location ?? 'Location pending') }}</small>
                                                 </span>
                                             </div>

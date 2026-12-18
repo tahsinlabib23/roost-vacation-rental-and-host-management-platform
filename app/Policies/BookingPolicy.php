@@ -22,4 +22,34 @@ class BookingPolicy
     {
         return $user->role === 'guest' && $property->status === 'published';
     }
+
+    public function viewAnyAsHost(User $user): bool
+    {
+        return $user->role === 'host';
+    }
+
+    public function viewAsHost(User $user, Booking $booking): bool
+    {
+        return $this->hosts($user, $booking);
+    }
+
+    public function approve(User $user, Booking $booking): bool
+    {
+        return $this->hosts($user, $booking);
+    }
+
+    public function reject(User $user, Booking $booking): bool
+    {
+        return $this->hosts($user, $booking);
+    }
+
+    public function complete(User $user, Booking $booking): bool
+    {
+        return $this->hosts($user, $booking);
+    }
+
+    private function hosts(User $user, Booking $booking): bool
+    {
+        return $user->role === 'host' && (int) $booking->property->host_id === (int) $user->id;
+    }
 }

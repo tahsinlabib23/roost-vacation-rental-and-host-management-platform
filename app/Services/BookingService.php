@@ -108,11 +108,13 @@ class BookingService
     /**
      * Cancel unanswered requests whose deadline has passed and release their coupons.
      */
-    public function expireOverdueRequests(?Property $property = null): int
+    public function expireOverdueRequests(?Property $property = null, ?User $host = null): int
     {
         $ids = Booking::query()
             ->overdueRequests()
             ->when($property, fn (Builder $query) => $query->where('property_id', $property->id))
+            ->when($host, fn (Builder $query) => $query
+                ->whereHas('property', fn (Builder $query) => $query->where('host_id', $host->id)))
             ->pluck('id');
 
         return $ids->filter(fn (int $id): bool => DB::transaction(function () use ($id): bool {

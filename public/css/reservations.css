@@ -1,0 +1,115 @@
+/* F5: host reservation pages. Loaded after bookings.css, which holds the shared styles. */
+.reservation-stats {
+    margin: 0 0 26px;
+}
+
+.reservation-stats .stat-card {
+    min-height: 0;
+}
+
+.reservation-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 14px 24px;
+    margin-bottom: 16px;
+}
+
+.reservation-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.reservation-tabs a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px 5px 12px 5px;
+    background: var(--paper);
+    font-size: var(--dp-typography-caption);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.reservation-tabs a[aria-current] {
+    border-color: var(--sea-deep);
+    color: var(--paper);
+    background: var(--sea-deep);
+}
+
+.reservation-property-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    font-size: var(--dp-typography-control);
+}
+
+.reservation-property-filter label {
+    font-weight: 700;
+}
+
+.reservation-property-filter select {
+    min-height: 48px;
+    max-width: 100%;
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: 5px 13px 5px 11px;
+    color: var(--ink);
+    background: #fbf6ec;
+    font: inherit;
+}
+
+.reservation-property-filter select:focus-visible,
+.reservation-tabs a:focus-visible {
+    outline: 3px solid var(--sea);
+    outline-offset: 2px;
+}
+
+.reservation-deadline {
+    display: block;
+    margin-top: 4px;
+    color: #694737;
+    font-size: var(--dp-typography-metadata);
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.reservation-stack {
+    display: grid;
+    min-width: 0;
+    gap: 18px;
+}
+
+.reservation-callout {
+    margin: 0;
+}
+
+.reservation-error {
+    margin: 0 0 20px;
+}
+
+.reservation-approve {
+    margin-top: 16px;
+}
+
+.reservation-reject {
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid #e6ddcd;
+}
+
+.reservation-email {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.reservation-review {
+    padding: 12px 0;
+    border-top: 1px solid #e6ddcd;
+    font-size: var(--dp-typography-reading-small);
+}

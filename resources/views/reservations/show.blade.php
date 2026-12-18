@@ -1,0 +1,58 @@
+@extends('layouts.app')
+
+@section('title', 'Reservation for '.$booking->guest->name)
+
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('css/bookings.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/reservations.css') }}">
+@endpush
+
+@section('content')
+    <div class="dashboard-content booking-page">
+        <a class="booking-back" href="{{ route('host.reservations.index') }}">← Reservations</a>
+        <header class="page-header">
+            <div>
+                <p class="eyebrow">Reservation #{{ $booking->id }}</p>
+                <h1>{{ $booking->guest->name }}</h1>
+                <p class="page-intro">{{ $booking->property->title }} · {{ $booking->check_in->format('M j') }} – {{ $booking->check_out->format('M j, Y') }}</p>
+            </div>
+            <span class="status-pill status-{{ $booking->status }}">{{ ucfirst($booking->status) }}</span>
+        </header>
+
+        @if (session('status'))
+            <div class="notice notice-success" role="status">{{ session('status') }}</div>
+        @endif
+        @error('reservation')
+            <div class="booking-errors reservation-error" role="alert">{{ $message }}</div>
+        @enderror
+
+        <div class="booking-layout">
+            <div class="reservation-stack">
+                @include('reservations.partials.actions')
+
+                <section class="booking-card" aria-labelledby="stay-heading">
+                    <h2 id="stay-heading">The stay</h2>
+                    <dl class="booking-facts">
+                        <div><dt>Place</dt><dd>{{ $booking->property->title }}</dd></div>
+                        <div><dt>Check-in</dt><dd>{{ $booking->check_in->format('l, M j, Y') }}</dd></div>
+                        <div><dt>Check-out</dt><dd>{{ $booking->check_out->format('l, M j, Y') }}</dd></div>
+                        <div><dt>Guests</dt><dd>{{ $booking->guest_count }}</dd></div>
+                    </dl>
+                    @if ($booking->guest_message)
+                        <h3>Message from the guest</h3>
+                        <p class="booking-prose">{{ $booking->guest_message }}</p>
+                    @endif
+                </section>
+
+                <section class="booking-card" aria-labelledby="price-heading">
+                    <h2 id="price-heading">Price</h2>
+                    @include('bookings.partials.price')
+                </section>
+
+                @include('reservations.partials.timeline')
+            </div>
+
+            @include('reservations.partials.guest-profile')
+        </div>
+    </div>
+@endsection

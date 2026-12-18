@@ -19,6 +19,14 @@ class Booking extends Model
     public const STATUS_CANCELLED = 'cancelled';
     public const STATUS_REJECTED = 'rejected';
 
+    public const STATUSES = [
+        self::STATUS_PENDING,
+        self::STATUS_CONFIRMED,
+        self::STATUS_COMPLETED,
+        self::STATUS_REJECTED,
+        self::STATUS_CANCELLED,
+    ];
+
     protected $fillable = [
         'property_id',
         'guest_id',
@@ -31,6 +39,8 @@ class Booking extends Model
         'status',
         'guest_message',
         'confirmed_at',
+        'decided_at',
+        'decline_reason',
         'expires_at',
     ];
 
@@ -44,6 +54,7 @@ class Booking extends Model
             'total_amount' => 'decimal:2',
             'guest_count' => 'integer',
             'confirmed_at' => 'datetime',
+            'decided_at' => 'datetime',
             'expires_at' => 'datetime',
         ];
     }
@@ -88,6 +99,28 @@ class Booking extends Model
     public function scopeOverdueRequests(Builder $query): Builder
     {
         return $query->where('status', self::STATUS_PENDING)->where('expires_at', '<=', now());
+    }
+
+    /** Confirmed stays and open requests: the bookings that keep nights unavailable. */
+    public function scopeHoldingDates(Builder $query): Builder
+    {
+        return $query->where(fn (Builder $query) => $query
+            ->where('status', self::STATUS_CONFIRMED)
+            ->orWhere(fn (Builder $query) => $query
+                ->where('status', self::STATUS_PENDING)
+                ->where(fn (Builder $query) => $query->whereNull('expires_at')->orWhere('expires_at', '>', now()))));
+    }
+
+    /** True while the host can still answer this request. */
+    public function getAwaitsAnswerAttribute(): bool
+    {
+        return $this->status === self::STATUS_PENDING && ! $this->expires_at?->isPast();
+    }
+
+    /** Hosts can complete a confirmed stay from its check-out date. */
+    public function getCanBeCompletedAttribute(): bool
+    {
+        return $this->status === self::STATUS_CONFIRMED && $this->check_out->lte(today());
     }
 
     public function getNightsAttribute(): int

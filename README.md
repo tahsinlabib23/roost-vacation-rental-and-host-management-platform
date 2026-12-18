@@ -96,3 +96,8 @@ places send the host a request that expires after 24 hours, or at check-in if
 that is sooner. Expired requests release their dates immediately. Run
 `php artisan schedule:work` (or `php artisan bookings:expire-requests`) to mark
 them cancelled. Demo data: `php artisan db:seed --class=BookingDemoSeeder`.
+
+Hosts answer requests from **Reservations**, where they can see the guest's
+profile and past host reviews, approve, decline with a reason, or mark a stay
+completed from its check-out date. Completing a stay is what lets both sides
+review it. Demo data: `php artisan db:seed --class=ReservationDemoSeeder`.

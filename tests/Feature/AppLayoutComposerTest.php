@@ -27,7 +27,7 @@ class AppLayoutComposerTest extends TestCase
             ->assertSee('<span class="nav-count">2</span>', false)
             ->assertSee('href="'.route('dashboard').'"', false)
             ->assertSee('href="'.route('dashboard').'#properties"', false)
-            ->assertSee('href="'.route('dashboard').'#reservation-list"', false)
+            ->assertSee('href="'.route('host.reservations.index').'"', false)
             ->assertSee('aria-current="page"', false);
     }
 

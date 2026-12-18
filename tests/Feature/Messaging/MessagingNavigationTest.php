@@ -46,7 +46,7 @@ class MessagingNavigationTest extends TestCase
         $this->actingAs($host)->get(route('messages.index'))
             ->assertOk()
             ->assertSee('href="'.route('dashboard').'#properties"', false)
-            ->assertSee('href="'.route('dashboard').'#reservation-list"', false);
+            ->assertSee('href="'.route('host.reservations.index').'"', false);
     }
 
     public function test_registration_authentication_and_both_dashboards_still_work(): void

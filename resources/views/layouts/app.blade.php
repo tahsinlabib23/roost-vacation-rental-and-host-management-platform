@@ -65,6 +65,11 @@
                         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="2"/><path d="M7.5 3.5v4M16.5 3.5v4M3.5 10h17"/></svg>
                         <span>My stays</span>
                     </a>
+                @elseif ($isHost)
+                    <a class="nav-link{{ request()->routeIs('host.reservations.*') ? ' is-active' : '' }}" href="{{ route('host.reservations.index') }}" @if (request()->routeIs('host.reservations.*')) aria-current="page" @endif>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="2"/><path d="M7.5 3.5v4M16.5 3.5v4M3.5 10h17"/></svg>
+                        <span>Reservations</span>
+                    </a>
                 @else
                     <a class="nav-link" href="{{ route('dashboard') }}#reservation-list">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="2"/><path d="M7.5 3.5v4M16.5 3.5v4M3.5 10h17"/></svg>
