@@ -18,6 +18,7 @@ class BookingService
         private PropertyPricingService $pricing,
         private DiscountCalculator $discounts,
         private AccessCodeService $accessCodes,
+        private TurnoverService $turnovers,
     ) {}
 
     /**
@@ -104,6 +105,7 @@ class BookingService
 
             if ($booking->status === Booking::STATUS_CONFIRMED) {
                 $this->accessCodes->provisionForBooking($booking);
+                $this->turnovers->scheduleForBooking($booking);
             }
 
             return $booking;

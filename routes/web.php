@@ -8,6 +8,8 @@ use App\Http\Controllers\Bookings\HostReservationController;
 use App\Http\Controllers\CheckIn\AccessCodeController;
 use App\Http\Controllers\CheckIn\BookingCheckInController;
 use App\Http\Controllers\CheckIn\HostCheckInGuideController;
+use App\Http\Controllers\Cleaning\CleanerController;
+use App\Http\Controllers\Cleaning\CleaningScheduleController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Admin\AmenityCatalogController;
 use App\Http\Controllers\Messaging\ConversationController;
@@ -94,6 +96,20 @@ Route::middleware('auth')->group(function () {
             ->whereNumber('booking')->name('host.reservations.access-code.regenerate');
         Route::delete('/host/reservations/{booking}/access-code', [AccessCodeController::class, 'revoke'])
             ->whereNumber('booking')->name('host.reservations.access-code.revoke');
+    });
+
+    // F9: cleaning schedule and crew
+    Route::prefix('host')->name('host.')->group(function () {
+        Route::get('/cleaning', [CleaningScheduleController::class, 'index'])->name('cleaning.index');
+        Route::get('/cleaners', [CleanerController::class, 'index'])->name('cleaners.index');
+        Route::get('/cleaners/{cleaner}/edit', [CleanerController::class, 'edit'])->whereNumber('cleaner')->name('cleaners.edit');
+        Route::middleware(RequireCsrfToken::class)->group(function () {
+            Route::patch('/cleaning/{cleaningTask}', [CleaningScheduleController::class, 'update'])
+                ->whereNumber('cleaningTask')->name('cleaning.update');
+            Route::post('/cleaners', [CleanerController::class, 'store'])->name('cleaners.store');
+            Route::patch('/cleaners/{cleaner}', [CleanerController::class, 'update'])->whereNumber('cleaner')->name('cleaners.update');
+            Route::delete('/cleaners/{cleaner}', [CleanerController::class, 'destroy'])->whereNumber('cleaner')->name('cleaners.destroy');
+        });
     });
 
     Route::get('/properties/create', [PropertyController::class, 'create'])->name('properties.create');

@@ -6,6 +6,7 @@
     <link rel="stylesheet" href="{{ asset('css/bookings.css') }}">
     <link rel="stylesheet" href="{{ asset('css/reservations.css') }}">
     <link rel="stylesheet" href="{{ asset('css/check-in.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/cleaning.css') }}">
 @endpush
 
 @push('scripts')
@@ -35,6 +36,7 @@
             <div class="reservation-stack">
                 @include('reservations.partials.actions')
                 @include('check-in.partials.host-code')
+                @include('cleaning.partials.reservation-card')
 
                 <section class="booking-card" aria-labelledby="stay-heading">
                     <h2 id="stay-heading">The stay</h2>

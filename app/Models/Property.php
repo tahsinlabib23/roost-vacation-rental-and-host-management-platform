@@ -85,6 +85,11 @@ class Property extends Model
         return $this->hasOne(PropertyCheckInGuide::class);
     }
 
+    public function cleaningTasks(): HasMany
+    {
+        return $this->hasMany(CleaningTask::class);
+    }
+
     /** The moment guests may arrive on this date, from the guide or the default time. */
     public function checkInAt(CarbonInterface|string $date): CarbonImmutable
     {

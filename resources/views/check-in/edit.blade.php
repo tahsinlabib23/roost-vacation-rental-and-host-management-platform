@@ -40,7 +40,7 @@
                     <input id="guide-check-out" name="check_out_time" type="time" required value="{{ old('check_out_time', $property->checkOutAt(today())->format('H:i')) }}" @error('check_out_time') aria-invalid="true" @enderror>
                 </div>
             </div>
-            <p class="booking-note">Changing the times also updates the access codes of current and upcoming guests.</p>
+            <p class="booking-note">Changing the times also updates the access codes and cleaning times of current and upcoming stays.</p>
 
             <div class="booking-field">
                 <label for="guide-arrival">Arrival instructions <span>(optional)</span></label>

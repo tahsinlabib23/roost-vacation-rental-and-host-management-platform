@@ -3,10 +3,14 @@
 namespace App\Providers;
 
 use App\Models\Booking;
+use App\Models\Cleaner;
+use App\Models\CleaningTask;
 use App\Models\Conversation;
 use App\Models\Property;
 use App\Models\Promotion;
 use App\Policies\BookingPolicy;
+use App\Policies\CleanerPolicy;
+use App\Policies\CleaningTaskPolicy;
 use App\Policies\ConversationPolicy;
 use App\Policies\PropertyPolicy;
 use App\Policies\PromotionPolicy;
@@ -31,6 +35,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Property::class, PropertyPolicy::class);
         Gate::policy(Promotion::class, PromotionPolicy::class);
         Gate::policy(Booking::class, BookingPolicy::class);
+        Gate::policy(Cleaner::class, CleanerPolicy::class);
+        Gate::policy(CleaningTask::class, CleaningTaskPolicy::class);
         Gate::policy(\App\Models\Review::class, \App\Policies\ReviewPolicy::class);
         Gate::define('manage-amenity-catalog', fn ($user): bool => $user->role === 'admin');
 

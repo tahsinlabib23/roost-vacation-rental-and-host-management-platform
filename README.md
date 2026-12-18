@@ -108,3 +108,9 @@ works from check-in to check-out; hosts can replace or revoke it from the
 reservation. No real lock is contacted. Codes and Wi-Fi passwords are encrypted
 with `APP_KEY`, so changing that key makes existing ones unreadable. Demo data:
 `php artisan db:seed --class=CheckInDemoSeeder`.
+
+Confirming a stay also schedules a cleaning on its check-out date. Hosts assign
+their own cleaner contacts and track the work from **Cleaning**. When the next
+guest arrives the same day, the cleaning is flagged as a same-day turnover and
+must end by check-in time; otherwise it ends by `cleaning_end_time` in
+`config/booking.php`. Demo data: `php artisan db:seed --class=TurnoverDemoSeeder`.

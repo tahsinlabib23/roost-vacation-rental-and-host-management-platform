@@ -20,6 +20,7 @@ class ReservationService
     public function __construct(
         private BookingService $bookings,
         private AccessCodeService $accessCodes,
+        private TurnoverService $turnovers,
     ) {}
 
     /**
@@ -84,6 +85,7 @@ class ReservationService
             ]);
 
             $this->accessCodes->provisionForBooking($booking);
+            $this->turnovers->scheduleForBooking($booking);
         });
     }
 

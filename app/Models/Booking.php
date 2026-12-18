@@ -90,6 +90,12 @@ class Booking extends Model
         return $this->hasOne(AccessCode::class)->latestOfMany();
     }
 
+    /** The cleaning after this stay. */
+    public function cleaningTask(): HasOne
+    {
+        return $this->hasOne(CleaningTask::class);
+    }
+
     /** Requests and stays the guest still has ahead of them, or is in now. */
     public function scopeCurrent(Builder $query): Builder
     {

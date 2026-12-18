@@ -70,6 +70,10 @@
                         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="2"/><path d="M7.5 3.5v4M16.5 3.5v4M3.5 10h17"/></svg>
                         <span>Reservations</span>
                     </a>
+                    <a class="nav-link{{ request()->routeIs('host.cleaning.*', 'host.cleaners.*') ? ' is-active' : '' }}" href="{{ route('host.cleaning.index') }}" @if (request()->routeIs('host.cleaning.*', 'host.cleaners.*')) aria-current="page" @endif>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4l-7.5 7.5M9.5 10.5l4 4M11.5 8.5c-3 .5-6 2.5-8 5.5l7 7c3-2 5-5 5.5-8M7 17.5l2.5-2.5"/></svg>
+                        <span>Cleaning</span>
+                    </a>
                 @else
                     <a class="nav-link" href="{{ route('dashboard') }}#reservation-list">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="2"/><path d="M7.5 3.5v4M16.5 3.5v4M3.5 10h17"/></svg>

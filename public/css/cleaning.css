@@ -1,0 +1,238 @@
+/* F9: cleaning schedule and crew. Loaded after bookings.css and reservations.css, which hold the shared styles. */
+.cleaning-sections {
+    margin-bottom: 22px;
+}
+
+.cleaning-single {
+    margin-bottom: 18px;
+}
+
+.cleaning-editor {
+    max-width: 640px;
+}
+
+.cleaning-editor .booking-form {
+    margin-top: 0;
+}
+
+.cleaning-day + .cleaning-day {
+    margin-top: 30px;
+}
+
+.cleaning-day > h2 {
+    margin: 0 0 12px;
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 25px;
+    font-weight: 400;
+    letter-spacing: -.03em;
+    line-height: 1.2;
+}
+
+.cleaning-list {
+    display: grid;
+    gap: 14px;
+}
+
+.cleaning-task.is-same-day {
+    border-color: #ad7d62;
+}
+
+.cleaning-task-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px 14px;
+}
+
+.booking-card .cleaning-task-heading h3 {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 21px;
+    font-weight: 400;
+    letter-spacing: -.02em;
+    line-height: 1.25;
+}
+
+.cleaning-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.cleaning-window {
+    margin: 10px 0 0;
+    font-weight: 700;
+}
+
+.cleaning-turnover {
+    display: grid;
+    gap: 2px;
+    margin: 14px 0;
+    padding: 14px 17px;
+    border: 1px solid #ad7d62;
+    border-radius: 12px 6px 11px 7px;
+    background: #eadfc9;
+    font-size: var(--dp-typography-control);
+    line-height: 1.6;
+}
+
+.cleaning-turnover > strong {
+    color: #694737;
+}
+
+.cleaning-turnover-window {
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 25px;
+    letter-spacing: -.02em;
+    line-height: 1.3;
+}
+
+.cleaning-notes {
+    margin-top: 10px;
+    font-size: var(--dp-typography-reading-small);
+    line-height: 1.6;
+}
+
+.cleaning-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid #e6ddcd;
+}
+
+.cleaning-assign {
+    display: flex;
+    min-width: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    font-size: var(--dp-typography-control);
+}
+
+.cleaning-assign label {
+    font-weight: 700;
+}
+
+.cleaning-assign select {
+    min-width: 0;
+    max-width: 100%;
+    min-height: 48px;
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: 5px 13px 5px 11px;
+    color: var(--ink);
+    background: #fbf6ec;
+    font: inherit;
+}
+
+.cleaning-details {
+    margin-top: 8px;
+}
+
+.cleaning-details summary {
+    width: fit-content;
+    padding: 10px 0;
+    color: var(--sea-deep);
+    cursor: pointer;
+    font-size: var(--dp-typography-caption);
+    font-weight: 700;
+}
+
+.cleaning-details .booking-form {
+    max-width: 560px;
+    margin-top: 8px;
+}
+
+.cleaning-assign select:focus-visible,
+.cleaning-details summary:focus-visible {
+    outline: 3px solid var(--sea);
+    outline-offset: 2px;
+}
+
+.cleaning-crew {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.cleaning-crew li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 18px 20px;
+}
+
+.cleaning-crew li + li {
+    border-top: 1px solid #e6ddcd;
+}
+
+.cleaning-crew-copy {
+    min-width: 0;
+    flex: 1 1 220px;
+    overflow-wrap: anywhere;
+}
+
+.cleaning-crew-copy p {
+    margin: 0;
+}
+
+.cleaning-crew-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.cleaning-crew-actions > *,
+.cleaning-crew-actions button {
+    min-height: 44px;
+}
+
+.cleaning-scheduled {
+    color: #35422d;
+    background: #ece3d2;
+}
+
+.cleaning-in_progress {
+    color: #694737;
+    background: #eadfc9;
+}
+
+.cleaning-completed {
+    color: #f5eddf;
+    background: var(--sea-deep);
+}
+
+.cleaning-cancelled {
+    color: #5e5142;
+    background: #e6ddcd;
+}
+
+.cleaning-same-day {
+    color: #694737;
+    background: #eadfc9;
+}
+
+.cleaning-overdue {
+    color: #783c31;
+    background: #efe0d8;
+}
+
+@media (max-width: 720px) {
+    .cleaning-crew li {
+        border: 1px solid var(--line);
+        border-radius: 13px 6px 13px 6px;
+        background: var(--paper);
+    }
+
+    .cleaning-crew li + li {
+        margin-top: 9px;
+    }
+}

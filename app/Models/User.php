@@ -36,6 +36,11 @@ class User extends Authenticatable
         return $this->hasMany(Property::class, 'host_id');
     }
 
+    public function cleaners(): HasMany
+    {
+        return $this->hasMany(Cleaner::class, 'host_id');
+    }
+
     public function bookings(): HasMany
     {
         return $this->hasMany(Booking::class, 'guest_id');
