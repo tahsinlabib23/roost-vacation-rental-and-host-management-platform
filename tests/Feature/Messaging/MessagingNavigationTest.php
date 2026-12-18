@@ -40,7 +40,7 @@ class MessagingNavigationTest extends TestCase
         $this->actingAs($guest)->get(route('messages.index'))
             ->assertOk()
             ->assertSee('href="'.route('dashboard').'"', false)
-            ->assertSee('href="'.route('dashboard').'#reservation-list"', false)
+            ->assertSee('href="'.route('bookings.index').'"', false)
             ->assertSee('href="'.route('messages.index').'"', false);
 
         $this->actingAs($host)->get(route('messages.index'))

@@ -124,6 +124,11 @@ class PropertyPricingService
     {
         return $property->bookings()
             ->whereIn('status', self::BLOCKING_BOOKING_STATUSES)
+            // A request past its answer deadline no longer holds its dates (F4).
+            ->where(fn ($query) => $query
+                ->where('status', '!=', 'pending')
+                ->orWhereNull('expires_at')
+                ->orWhere('expires_at', '>', now()))
             ->whereDate('check_in', '<', $endExclusive->toDateString())
             ->whereDate('check_out', '>', $start->toDateString())
             ->get(['id', 'check_in', 'check_out', 'status']);

@@ -89,5 +89,10 @@ are outside this login and dashboard starter.
 The host setup wizard stores property details, room and bed layouts, amenities,
 and an image gallery. Drafts can be edited before publishing. Hosts can manage
 date-based availability and nightly price overrides from each property's
-calendar. Pending requests and confirmed bookings stay unavailable in quotes;
-guest booking creation remains a separate project feature.
+calendar. Pending requests and confirmed bookings stay unavailable in quotes.
+
+Guests book from **Find a place**. Instant Book places confirm right away; other
+places send the host a request that expires after 24 hours, or at check-in if
+that is sooner. Expired requests release their dates immediately. Run
+`php artisan schedule:work` (or `php artisan bookings:expire-requests`) to mark
+them cancelled. Demo data: `php artisan db:seed --class=BookingDemoSeeder`.

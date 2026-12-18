@@ -56,10 +56,21 @@
                         <span>Price preview</span>
                     </a>
                 @endif
-                <a class="nav-link" href="{{ route('dashboard') }}#reservation-list">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="2"/><path d="M7.5 3.5v4M16.5 3.5v4M3.5 10h17"/></svg>
-                    <span>{{ $isHost ? 'Reservations' : 'My stays' }}</span>
-                </a>
+                @if ($user->role === 'guest')
+                    <a class="nav-link{{ request()->routeIs('properties.index', 'properties.show') ? ' is-active' : '' }}" href="{{ route('properties.index') }}" @if (request()->routeIs('properties.index', 'properties.show')) aria-current="page" @endif>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+                        <span>Find a place</span>
+                    </a>
+                    <a class="nav-link{{ request()->routeIs('bookings.*') ? ' is-active' : '' }}" href="{{ route('bookings.index') }}" @if (request()->routeIs('bookings.*')) aria-current="page" @endif>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="2"/><path d="M7.5 3.5v4M16.5 3.5v4M3.5 10h17"/></svg>
+                        <span>My stays</span>
+                    </a>
+                @else
+                    <a class="nav-link" href="{{ route('dashboard') }}#reservation-list">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="2"/><path d="M7.5 3.5v4M16.5 3.5v4M3.5 10h17"/></svg>
+                        <span>Reservations</span>
+                    </a>
+                @endif
                 @if ($user->role === 'admin')
                     <a class="nav-link{{ request()->routeIs('admin.amenities.*') ? ' is-active' : '' }}" href="{{ route('admin.amenities.index') }}" @if (request()->routeIs('admin.amenities.*')) aria-current="page" @endif>
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v17M3.5 12h17M5.7 5.7l12.6 12.6M18.3 5.7 5.7 18.3"/></svg>

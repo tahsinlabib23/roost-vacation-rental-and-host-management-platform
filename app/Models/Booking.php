@@ -2,14 +2,22 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Booking extends Model
 {
     use HasFactory;
+
+    public const STATUS_PENDING = 'pending';
+    public const STATUS_CONFIRMED = 'confirmed';
+    public const STATUS_COMPLETED = 'completed';
+    public const STATUS_CANCELLED = 'cancelled';
+    public const STATUS_REJECTED = 'rejected';
 
     protected $fillable = [
         'property_id',
@@ -17,8 +25,13 @@ class Booking extends Model
         'check_in',
         'check_out',
         'guest_count',
+        'subtotal',
+        'discount_amount',
         'total_amount',
         'status',
+        'guest_message',
+        'confirmed_at',
+        'expires_at',
     ];
 
     protected function casts(): array
@@ -26,8 +39,12 @@ class Booking extends Model
         return [
             'check_in' => 'date',
             'check_out' => 'date',
+            'subtotal' => 'decimal:2',
+            'discount_amount' => 'decimal:2',
             'total_amount' => 'decimal:2',
             'guest_count' => 'integer',
+            'confirmed_at' => 'datetime',
+            'expires_at' => 'datetime',
         ];
     }
 
@@ -44,5 +61,46 @@ class Booking extends Model
     public function reviews(): HasMany
     {
         return $this->hasMany(Review::class);
+    }
+
+    public function promotionRedemption(): HasOne
+    {
+        return $this->hasOne(PromotionRedemption::class);
+    }
+
+    /** Requests and stays the guest still has ahead of them, or is in now. */
+    public function scopeCurrent(Builder $query): Builder
+    {
+        return $query
+            ->whereIn('status', [self::STATUS_PENDING, self::STATUS_CONFIRMED])
+            ->whereDate('check_out', '>=', today()->toDateString());
+    }
+
+    /** Everything that is not current. */
+    public function scopePast(Builder $query): Builder
+    {
+        return $query->where(fn (Builder $query) => $query
+            ->whereNotIn('status', [self::STATUS_PENDING, self::STATUS_CONFIRMED])
+            ->orWhereDate('check_out', '<', today()->toDateString()));
+    }
+
+    /** Requests the host did not answer in time. */
+    public function scopeOverdueRequests(Builder $query): Builder
+    {
+        return $query->where('status', self::STATUS_PENDING)->where('expires_at', '<=', now());
+    }
+
+    public function getNightsAttribute(): int
+    {
+        return (int) $this->check_in->diffInDays($this->check_out);
+    }
+
+    /** True when the request was cancelled because its answer deadline passed. */
+    public function getRequestExpiredAttribute(): bool
+    {
+        return $this->status === self::STATUS_CANCELLED
+            && $this->confirmed_at === null
+            && $this->expires_at !== null
+            && $this->updated_at->gte($this->expires_at);
     }
 }

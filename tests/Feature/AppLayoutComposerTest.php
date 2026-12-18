@@ -41,7 +41,7 @@ class AppLayoutComposerTest extends TestCase
             ->assertSee('Layout Guest')
             ->assertSee('Travel')
             ->assertSee('My stays')
-            ->assertSee('href="'.route('dashboard').'#reservation-list"', false)
+            ->assertSee('href="'.route('bookings.index').'"', false)
             ->assertDontSee('My places')
             ->assertDontSee('class="nav-count"', false);
     }

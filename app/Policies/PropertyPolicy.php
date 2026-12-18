@@ -17,6 +17,16 @@ class PropertyPolicy
         return $user->role === 'host' && $property->host_id === $user->id;
     }
 
+    public function browse(User $user): bool
+    {
+        return $user->role === 'guest';
+    }
+
+    public function view(User $user, Property $property): bool
+    {
+        return $this->viewCalendar($user, $property);
+    }
+
     public function viewCalendar(User $user, Property $property): bool
     {
         return $this->updateCalendar($user, $property)

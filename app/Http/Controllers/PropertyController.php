@@ -109,6 +109,7 @@ class PropertyController extends Controller
                     'location',
                     'nightly_rate',
                     'guest_capacity',
+                    'instant_book',
                 ]));
 
                 if ($intent === 'publish') {

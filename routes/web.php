@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\Bookings\BookingController;
+use App\Http\Controllers\Bookings\GuestPropertyController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Admin\AmenityCatalogController;
 use App\Http\Controllers\Messaging\ConversationController;
@@ -50,6 +52,18 @@ Route::middleware('auth')->group(function () {
         ->whereNumber('booking')->middleware([RequireCsrfToken::class, 'throttle:20,1'])->name('reviews.store');
     Route::get('/reviews/{review}', [\App\Http\Controllers\ReviewController::class, 'show'])
         ->whereNumber('review')->name('reviews.show');
+
+    // F4: guest booking request and Instant Book
+    Route::get('/bookings', [BookingController::class, 'index'])->name('bookings.index');
+    Route::get('/bookings/{booking}', [BookingController::class, 'show'])
+        ->whereNumber('booking')->name('bookings.show');
+    Route::get('/properties', [GuestPropertyController::class, 'index'])->name('properties.index');
+    Route::get('/properties/{property}', [GuestPropertyController::class, 'show'])
+        ->whereNumber('property')->name('properties.show');
+    Route::get('/properties/{property}/booking-quote', [BookingController::class, 'quote'])
+        ->whereNumber('property')->middleware('throttle:60,1')->name('bookings.quote');
+    Route::post('/properties/{property}/bookings', [BookingController::class, 'store'])
+        ->whereNumber('property')->middleware([RequireCsrfToken::class, 'throttle:20,1'])->name('bookings.store');
 
     Route::get('/properties/create', [PropertyController::class, 'create'])->name('properties.create');
     Route::post('/properties', [PropertyController::class, 'store'])->name('properties.store');

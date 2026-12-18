@@ -102,6 +102,17 @@
                 <input id="listing-capacity" class="listing-input" name="guest_capacity" type="number" min="1" max="1000" step="1" required value="{{ old('guest_capacity', $property->guest_capacity ?: 2) }}" data-review-capacity>
                 @error('guest_capacity')<span class="listing-field-error">{{ $message }}</span>@enderror
             </div>
+
+            <div class="listing-field listing-field-wide">
+                <span class="listing-label">Booking</span>
+                <input type="hidden" name="instant_book" value="0">
+                <label class="listing-amenity-option">
+                    <input type="checkbox" name="instant_book" value="1" @checked(old('instant_book', $property->instant_book))>
+                    <span class="listing-amenity-check" aria-hidden="true"></span>
+                    <span><strong>Instant Book</strong><small>Guests are confirmed right away. Leave this off to review each request first.</small></span>
+                </label>
+                @error('instant_book')<span class="listing-field-error">{{ $message }}</span>@enderror
+            </div>
         </div>
 
         <div class="listing-step-actions listing-step-actions-end">

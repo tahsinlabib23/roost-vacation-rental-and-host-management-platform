@@ -21,12 +21,14 @@ class Property extends Model
         'status',
         'cover_image_url',
         'guest_capacity',
+        'instant_book',
     ];
     protected function casts(): array
     {
         return [
             'nightly_rate' => 'decimal:2',
             'guest_capacity' => 'integer',
+            'instant_book' => 'boolean',
         ];
     }
 
