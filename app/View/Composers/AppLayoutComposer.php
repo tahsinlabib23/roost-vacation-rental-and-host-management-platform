@@ -19,6 +19,10 @@ class AppLayoutComposer
             'propertyCount' => $isHost
                 ? Property::query()->where('host_id', $user->id)->count()
                 : 0,
+            // Only guests receive stay reminders.
+            'unreadNotificationCount' => $user?->role === 'guest'
+                ? $user->unreadNotifications()->count()
+                : 0,
         ]);
     }
 }

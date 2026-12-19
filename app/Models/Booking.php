@@ -96,6 +96,12 @@ class Booking extends Model
         return $this->hasOne(CleaningTask::class);
     }
 
+    /** Automatic reminders already handled for this stay. */
+    public function stayReminders(): HasMany
+    {
+        return $this->hasMany(StayReminder::class);
+    }
+
     /** Requests and stays the guest still has ahead of them, or is in now. */
     public function scopeCurrent(Builder $query): Builder
     {

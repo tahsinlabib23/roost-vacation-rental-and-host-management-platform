@@ -1,0 +1,102 @@
+/* F19: notification inbox and reminder status. Loaded after bookings.css and reservations.css, which hold the shared styles. */
+.notification-page {
+    max-width: 860px;
+}
+
+.notification-tabs {
+    margin-bottom: 18px;
+}
+
+.notification-list {
+    display: grid;
+    gap: 14px;
+}
+
+.notification-card.is-unread {
+    border-color: var(--sea-deep);
+}
+
+.notification-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.notification-heading time {
+    margin-left: auto;
+}
+
+.notification-new {
+    color: #f5eddf;
+    background: var(--sea-deep);
+}
+
+.booking-card.notification-card h2 {
+    margin-bottom: 2px;
+}
+
+.notification-card .booking-facts {
+    margin-top: 12px;
+}
+
+.notification-card dd {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.booking-card.notification-card h3 {
+    margin-top: 14px;
+}
+
+.notification-text {
+    font-size: var(--dp-typography-reading-small);
+    line-height: 1.6;
+}
+
+.notification-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 20px;
+    margin-top: 14px;
+}
+
+.reminder-status {
+    margin-bottom: 10px;
+}
+
+.reminder-status > div {
+    align-items: center;
+}
+
+.reminder-status small {
+    display: block;
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: var(--dp-typography-metadata);
+    font-weight: 500;
+}
+
+.reminder-sent {
+    color: #f5eddf;
+    background: var(--sea-deep);
+}
+
+.reminder-due,
+.reminder-retrying {
+    color: #694737;
+    background: #eadfc9;
+}
+
+.reminder-failed {
+    color: #783c31;
+    background: #efe0d8;
+}
+
+.reminder-missed {
+    color: #5e5142;
+    background: #e6ddcd;
+}

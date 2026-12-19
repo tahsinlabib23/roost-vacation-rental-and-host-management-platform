@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\RejectBookingRequest;
 use App\Models\Booking;
 use App\Services\ReservationService;
+use App\Services\StayReminderService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -34,15 +35,16 @@ class HostReservationController extends Controller
         ]);
     }
 
-    public function show(Booking $booking, ReservationService $service): View
+    public function show(Booking $booking, ReservationService $service, StayReminderService $reminders): View
     {
         Gate::authorize('viewAsHost', $booking);
 
-        $booking->load(['property.checkInGuide', 'guest', 'promotionRedemption.promotion', 'accessCodes.issuer', 'cleaningTask.cleaner', 'cleaningTask.nextBooking.guest']);
+        $booking->load(['property.checkInGuide', 'guest', 'promotionRedemption.promotion', 'accessCodes.issuer', 'cleaningTask.cleaner', 'cleaningTask.nextBooking.guest', 'stayReminders']);
 
         return view('reservations.show', [
             'booking' => $booking,
             'guestProfile' => $service->guestProfile($booking->guest),
+            'reminders' => $reminders->statusFor($booking),
             'approvalProblem' => $booking->awaits_answer ? $service->approvalProblem($booking) : null,
         ]);
     }

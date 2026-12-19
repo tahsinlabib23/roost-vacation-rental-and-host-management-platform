@@ -65,6 +65,11 @@
                         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="2"/><path d="M7.5 3.5v4M16.5 3.5v4M3.5 10h17"/></svg>
                         <span>My stays</span>
                     </a>
+                    <a class="nav-link{{ request()->routeIs('notifications.*') ? ' is-active' : '' }}" href="{{ route('notifications.index') }}" @if (request()->routeIs('notifications.*')) aria-current="page" @endif>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15L6 16.5Z"/><path d="M10 20.5h4M12 5V3"/></svg>
+                        <span>Notifications</span>
+                        @if ($unreadNotificationCount > 0)<span class="nav-count">{{ $unreadNotificationCount }}<span class="sr-only"> unread</span></span>@endif
+                    </a>
                 @elseif ($isHost)
                     <a class="nav-link{{ request()->routeIs('host.reservations.*') ? ' is-active' : '' }}" href="{{ route('host.reservations.index') }}" @if (request()->routeIs('host.reservations.*')) aria-current="page" @endif>
                         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="2"/><path d="M7.5 3.5v4M16.5 3.5v4M3.5 10h17"/></svg>

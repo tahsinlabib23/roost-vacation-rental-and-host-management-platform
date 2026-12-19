@@ -114,3 +114,12 @@ their own cleaner contacts and track the work from **Cleaning**. When the next
 guest arrives the same day, the cleaning is flagged as a same-day turnover and
 must end by check-in time; otherwise it ends by `cleaning_end_time` in
 `config/booking.php`. Demo data: `php artisan db:seed --class=TurnoverDemoSeeder`.
+
+Guests with a confirmed stay get three automatic reminders, in **Notifications**
+and by email: check-in (24 hours before), house guidebook (6 hours before
+check-in) and departure (18 hours before check-out). Change the hours in
+`config/booking.php`. `php artisan schedule:work` sends them every 15 minutes, or
+run `php artisan roost:send-stay-reminders`. Each is sent once per stay. With the
+`log` mailer, emails, including access codes and Wi-Fi passwords, are written to
+`storage/logs/laravel.log`. Demo data:
+`php artisan db:seed --class=StayReminderDemoSeeder`.

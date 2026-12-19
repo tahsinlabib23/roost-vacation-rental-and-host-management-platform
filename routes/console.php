@@ -9,3 +9,4 @@ Artisan::command('bookings:expire-requests', function (BookingService $bookings)
 })->purpose('Cancel booking requests the host did not answer in time');
 
 Schedule::command('bookings:expire-requests')->everyFiveMinutes()->withoutOverlapping();
+Schedule::command('roost:send-stay-reminders')->everyFifteenMinutes()->withoutOverlapping();

@@ -17,6 +17,7 @@ use App\Http\Controllers\Messaging\HostSearchController;
 use App\Http\Controllers\Messaging\InboxController;
 use App\Http\Controllers\Messaging\MessageController;
 use App\Http\Controllers\Messaging\ReadReceiptController;
+use App\Http\Controllers\Notifications\NotificationController;
 use App\Http\Controllers\Promotions\HostPromotionController;
 use App\Http\Controllers\Promotions\ApplyPromotionController;
 use App\Http\Controllers\Promotions\GuestPromotionPreviewController;
@@ -109,6 +110,15 @@ Route::middleware('auth')->group(function () {
             Route::post('/cleaners', [CleanerController::class, 'store'])->name('cleaners.store');
             Route::patch('/cleaners/{cleaner}', [CleanerController::class, 'update'])->whereNumber('cleaner')->name('cleaners.update');
             Route::delete('/cleaners/{cleaner}', [CleanerController::class, 'destroy'])->whereNumber('cleaner')->name('cleaners.destroy');
+        });
+    });
+
+    // F19: in-app notifications. The inbox can show access codes, so it stays out of the browser cache.
+    Route::controller(NotificationController::class)->prefix('notifications')->name('notifications.')->group(function () {
+        Route::get('/', 'index')->middleware(PrivateMessagingResponse::class)->name('index');
+        Route::middleware(RequireCsrfToken::class)->group(function () {
+            Route::patch('/read', 'markAllAsRead')->name('read-all');
+            Route::patch('/{notification}/read', 'markAsRead')->whereUuid('notification')->name('read');
         });
     });
 
