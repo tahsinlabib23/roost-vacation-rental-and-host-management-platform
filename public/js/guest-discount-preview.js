@@ -7,7 +7,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const form = search.closest('form');
     const input = search.querySelector('[data-property-search-input]');
-    const propertyId = search.querySelector('[data-property-id]');
+    const propertyId = form.elements.namedItem('property_id');
     const results = search.querySelector('[data-property-results]');
     const empty = search.querySelector('[data-property-empty]');
     const options = [...search.querySelectorAll('[data-property-option]')];
@@ -71,9 +71,11 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const syncProperty = () => {
-        const selected = options.find(
+        const matches = options.filter(
             (option) => normalized(option.dataset.propertyLabel) === normalized(input.value),
         );
+        const selected = matches.find((option) => option.dataset.propertyId === propertyId.value)
+            ?? (matches.length === 1 ? matches[0] : null);
 
         propertyId.value = selected?.dataset.propertyId || '';
         input.setCustomValidity(propertyId.value ? '' : 'Choose a property from the suggestions.');

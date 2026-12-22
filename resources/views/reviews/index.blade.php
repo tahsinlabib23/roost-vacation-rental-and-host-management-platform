@@ -39,7 +39,7 @@
             <label for="review-property-search">Search or choose a property</label>
             <input id="review-property-search" type="search" placeholder="Property name or location" autocomplete="off" aria-controls="review-property-options" aria-expanded="false" data-review-search-input>
             <div id="review-property-options" class="review-search-options" hidden>
-            @forelse ($propertyScores as $place)
+            @foreach ($propertyScores as $place)
                 <a data-review-option href="{{ route('reviews.property', $place) }}">
                     <strong>{{ $place->title }}</strong>
                     <span class="review-option-location">{{ $place->location }}</span>
@@ -48,10 +48,10 @@
                         <span>{{ $place->property_review_count }} {{ $place->property_review_count === 1 ? 'review' : 'reviews' }}</span>
                     </span>
                 </a>
-            @empty<p>You have no properties yet.</p>@endforelse
+            @endforeach
+                <p class="review-search-empty" role="status" data-review-no-results hidden>{{ $propertyScores->isEmpty() ? 'You have no properties yet.' : 'No matching properties.' }}</p>
             </div>
             </div>
-            <p data-review-no-results hidden>No matching properties.</p>
         </section>
     @endif
     @if ($section === 'received')

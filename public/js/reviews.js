@@ -1,6 +1,12 @@
 document.querySelectorAll('[data-review-search]').forEach((search) => {
     const input = search.querySelector('[data-review-search-input]');
     const options = search.querySelector('.review-search-options');
+    const empty = search.querySelector('[data-review-no-results]');
+    const close = () => {
+        options.hidden = true;
+        empty.hidden = true;
+        input.setAttribute('aria-expanded', 'false');
+    };
     const filter = () => {
         const query = input.value.trim().toLocaleLowerCase();
         let matches = 0;
@@ -10,25 +16,33 @@ document.querySelectorAll('[data-review-search]').forEach((search) => {
         });
         options.hidden = false;
         input.setAttribute('aria-expanded', 'true');
-        search.parentElement.querySelector('[data-review-no-results]').hidden = matches !== 0;
+        empty.hidden = matches !== 0;
     };
     input.addEventListener('focus', filter);
+    input.addEventListener('click', filter);
     input.addEventListener('input', filter);
     search.addEventListener('keydown', (event) => {
         if (event.key === 'Escape') {
-            options.hidden = true;
-            input.setAttribute('aria-expanded', 'false');
+            event.preventDefault();
             input.focus();
+            close();
         }
         if (event.key === 'ArrowDown' && event.target === input) {
             event.preventDefault();
+            if (options.hidden) {
+                filter();
+            }
             search.querySelector('[data-review-option]:not([hidden])')?.focus();
         }
     });
-    document.addEventListener('click', (event) => {
+    search.addEventListener('focusout', (event) => {
+        if (event.relatedTarget && !search.contains(event.relatedTarget)) {
+            close();
+        }
+    });
+    document.addEventListener('pointerdown', (event) => {
         if (!search.contains(event.target)) {
-            options.hidden = true;
-            input.setAttribute('aria-expanded', 'false');
+            close();
         }
     });
 });
