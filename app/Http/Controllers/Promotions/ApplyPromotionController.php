@@ -5,32 +5,27 @@ namespace App\Http\Controllers\Promotions;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Promotions\ApplyPromotionRequest;
 use App\Models\Property;
-use App\Services\DiscountCalculator;
-use Carbon\CarbonImmutable;
+use App\Services\BookingService;
 use Illuminate\Http\RedirectResponse;
 
 class ApplyPromotionController extends Controller
 {
     public function __invoke(
         ApplyPromotionRequest $request,
-        DiscountCalculator $calculator,
+        BookingService $bookings,
     ): RedirectResponse {
         $validated = $request->validated();
         $property = Property::query()
             ->where('status', 'published')
             ->findOrFail($validated['property_id']);
-        $checkIn = CarbonImmutable::parse($validated['check_in'])->startOfDay();
-        $checkOut = CarbonImmutable::parse($validated['check_out'])->startOfDay();
-        $nights = (int) $checkIn->diffInDays($checkOut);
-        $baseSubtotal = round((float) $property->nightly_rate * $nights, 2);
-        $result = $calculator->calculate(
-            guest: $request->user(),
-            property: $property,
-            checkIn: $checkIn,
-            checkOut: $checkOut,
-            baseSubtotal: $baseSubtotal,
-            couponCode: $validated['coupon_code'] ?? null,
-        );
+        ['stay' => $stay, 'discount' => $result] = $bookings->price($request->user(), $property, $validated);
+
+        if (! $stay['available']) {
+            return redirect()
+                ->route('discount-preview.index', ['property_id' => $property->id])
+                ->withInput($validated)
+                ->withErrors(['check_in' => 'Some of these nights are no longer available. Please choose other dates.']);
+        }
 
         return redirect()
             ->route('discount-preview.index', ['property_id' => $property->id])

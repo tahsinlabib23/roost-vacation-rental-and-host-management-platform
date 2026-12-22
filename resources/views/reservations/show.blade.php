@@ -36,6 +36,11 @@
         <div class="booking-layout">
             <div class="reservation-stack">
                 @include('reservations.partials.actions')
+                @if ($canWriteReview)
+                    <section class="booking-card">
+                        <a class="button button-primary" href="{{ route('reviews.create', $booking) }}">Review your guest</a>
+                    </section>
+                @endif
                 @include('check-in.partials.host-code')
                 @include('cleaning.partials.reservation-card')
                 @include('notifications.partials.reservation-card')

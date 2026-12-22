@@ -12,7 +12,7 @@ class ReviewEligibility
     public function openWindow(Builder $query): Builder
     {
         // MySQL DATE_ADD clamps month-end dates, matching addMonthNoOverflow().
-        return $query->where('status', 'completed')
+        return $query->where('status', Booking::STATUS_COMPLETED)
             ->whereDate('check_out', '<', today()->toDateString())
             ->whereRaw('DATE_ADD(check_out, INTERVAL 1 MONTH) >= ?', [today()->toDateString()]);
     }
@@ -48,8 +48,7 @@ class ReviewEligibility
 
     public function isCompletedStay(Booking $booking): bool
     {
-        // Matches the existing dashboard's booking status convention.
-        return $booking->status === 'completed'
+        return $booking->status === Booking::STATUS_COMPLETED
             && $booking->check_out !== null
             && $booking->check_out->lt(today());
     }

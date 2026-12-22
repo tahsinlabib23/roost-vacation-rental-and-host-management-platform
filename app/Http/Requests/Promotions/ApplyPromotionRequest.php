@@ -3,9 +3,11 @@
 namespace App\Http\Requests\Promotions;
 
 use App\Models\Property;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class ApplyPromotionRequest extends FormRequest
 {
@@ -57,10 +59,27 @@ class ApplyPromotionRequest extends FormRequest
                 'integer',
                 Rule::exists('properties', 'id')->where(fn ($query) => $query->where('status', 'published')),
             ],
-            'check_in' => ['required', 'date', 'after_or_equal:today'],
-            'check_out' => ['required', 'date', 'after:check_in'],
+            'check_in' => ['required', 'date_format:Y-m-d', 'after_or_equal:today'],
+            'check_out' => ['required', 'date_format:Y-m-d', 'after:check_in'],
             'coupon_code' => ['nullable', 'string', 'max:64', 'regex:/\A[A-Z0-9_-]+\z/'],
         ];
+    }
+
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator): void {
+            if ($validator->errors()->hasAny(['check_in', 'check_out'])) {
+                return;
+            }
+
+            $checkIn = CarbonImmutable::parse($this->input('check_in'));
+            $checkOut = CarbonImmutable::parse($this->input('check_out'));
+            $maxNights = config('booking.max_nights');
+
+            if ($checkIn->diffInDays($checkOut) > $maxNights) {
+                $validator->errors()->add('check_out', "Choose a stay of {$maxNights} nights or fewer.");
+            }
+        });
     }
 
     public function messages(): array

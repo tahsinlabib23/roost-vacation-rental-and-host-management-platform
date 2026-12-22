@@ -41,8 +41,7 @@
                             <dl class="guest-property-facts">
                                 <div><dt>Location</dt><dd>{{ $property->location }}</dd></div>
                                 <div><dt>Host</dt><dd>{{ $property->host?->name }}</dd></div>
-                                <div><dt>Nightly rate</dt><dd>৳{{ number_format((float) $property->nightly_rate, 2) }}</dd></div>
-                                <div><dt>Stay</dt><dd>{{ $stay['nights'].' '.str('night')->plural($stay['nights']) }}</dd></div>
+                                <div><dt>Stay</dt><dd>{{ $preview['nights'].' '.str('night')->plural($preview['nights']) }}</dd></div>
                             </dl>
                         </div>
                     </section>
@@ -50,7 +49,7 @@
 
                 <section class="guest-price-card" aria-labelledby="price-preview-heading">
                     <h2 id="price-preview-heading">Preview price and savings</h2>
-                    <p>Enter your stay details and an optional coupon. Roost calculates the subtotal from the property's nightly rate.</p>
+                    <p>Enter your stay dates and an optional coupon. Your subtotal uses the property’s calendar rates for those nights.</p>
 
                     <form class="guest-preview-form" method="POST" action="{{ route('discount-preview.apply') }}">
                         @csrf
@@ -77,19 +76,19 @@
                         <div class="promotion-field-pair">
                             <div class="promotion-field">
                                 <label for="guest-check-in">Check-in</label>
-                                <input id="guest-check-in" name="check_in" type="date" value="{{ old('check_in', $stay['check_in']) }}" min="{{ now()->format('Y-m-d') }}" required>
+                                <input id="guest-check-in" name="check_in" type="date" value="{{ old('check_in') }}" min="{{ now()->format('Y-m-d') }}" required>
                                 @error('check_in')<p class="field-error">{{ $message }}</p>@enderror
                             </div>
                             <div class="promotion-field">
                                 <label for="guest-check-out">Check-out</label>
-                                <input id="guest-check-out" name="check_out" type="date" value="{{ old('check_out', $stay['check_out']) }}" min="{{ now()->addDay()->format('Y-m-d') }}" required>
+                                <input id="guest-check-out" name="check_out" type="date" value="{{ old('check_out') }}" min="{{ now()->addDay()->format('Y-m-d') }}" required>
                                 @error('check_out')<p class="field-error">{{ $message }}</p>@enderror
                             </div>
                         </div>
 
                         <div class="guest-subtotal-line">
-                            <span>Base subtotal</span>
-                            <strong>{{ $stay['base_subtotal'] !== null ? '৳'.number_format($stay['base_subtotal'], 2) : 'Calculated after valid dates' }}</strong>
+                            <span>Stay subtotal</span>
+                            <strong>{{ $preview ? '৳'.number_format($preview['original_amount'], 2) : 'Calculated after checking the price' }}</strong>
                         </div>
 
                         <div class="guest-coupon-row">

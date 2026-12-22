@@ -59,6 +59,12 @@
             </section>
         </div>
 
+        @if ($canWriteReview)
+            <section class="section-block">
+                <a class="button button-primary" href="{{ route('reviews.create', $booking) }}">Review your host and stay</a>
+            </section>
+        @endif
+
         @can('viewCheckIn', $booking)
             <section class="section-block" aria-labelledby="check-in-heading">
                 <div class="section-heading">

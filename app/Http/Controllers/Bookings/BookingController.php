@@ -7,6 +7,7 @@ use App\Http\Requests\StoreBookingRequest;
 use App\Models\Booking;
 use App\Models\Property;
 use App\Services\BookingService;
+use App\Services\ReviewEligibility;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -59,12 +60,15 @@ class BookingController extends Controller
         );
     }
 
-    public function show(Booking $booking): View
+    public function show(Request $request, Booking $booking, ReviewEligibility $reviews): View
     {
         Gate::authorize('view', $booking);
 
+        $booking->load(['property.host', 'property.checkInGuide', 'promotionRedemption.promotion', 'accessCode']);
+
         return view('bookings.show', [
-            'booking' => $booking->load(['property.host', 'property.checkInGuide', 'promotionRedemption.promotion', 'accessCode']),
+            'booking' => $booking,
+            'canWriteReview' => $reviews->unavailableReason($booking, $request->user()) === null,
         ]);
     }
 }

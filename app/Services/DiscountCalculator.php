@@ -254,14 +254,19 @@ class DiscountCalculator
 
         if (
             $promotion->usage_limit !== null
-            && $promotion->redemptions()->count() >= $promotion->usage_limit
+            && $promotion->redemptions()
+                ->whereDoesntHave('booking', fn ($query) => $query->overdueRequests())
+                ->count() >= $promotion->usage_limit
         ) {
             return 'This promotion has reached its total usage limit.';
         }
 
         if (
             $promotion->per_guest_limit !== null
-            && $promotion->redemptions()->where('guest_id', $guest->id)->count() >= $promotion->per_guest_limit
+            && $promotion->redemptions()
+                ->where('guest_id', $guest->id)
+                ->whereDoesntHave('booking', fn ($query) => $query->overdueRequests())
+                ->count() >= $promotion->per_guest_limit
         ) {
             return 'You have reached the usage limit for this promotion.';
         }
