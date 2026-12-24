@@ -4,6 +4,7 @@
 
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/bookings.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/cancellations.css') }}">
     <link rel="stylesheet" href="{{ asset('css/reservations.css') }}">
     <link rel="stylesheet" href="{{ asset('css/check-in.css') }}">
     <link rel="stylesheet" href="{{ asset('css/cleaning.css') }}">
@@ -36,6 +37,7 @@
         <div class="booking-layout">
             <div class="reservation-stack">
                 @include('reservations.partials.actions')
+                @include('cancellations.partials.booking', ['allowCancellation' => false])
                 @if ($canWriteReview)
                     <section class="booking-card">
                         <a class="button button-primary" href="{{ route('reviews.create', $booking) }}">Review your guest</a>

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Bookings;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\Property;
+use App\Services\CancellationPolicyDetails;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
@@ -31,6 +32,8 @@ class GuestPropertyController extends Controller
         return view('properties.show', [
             'property' => $property->load(['host', 'photos', 'rooms.beds', 'amenities' => fn ($query) => $query->active()]),
             'canBook' => $request->user()->can('create', [Booking::class, $property]),
+            'policyDetails' => app(CancellationPolicyDetails::class)
+                ->describe(config('cancellation.policies.'.$property->cancellation_policy)),
         ]);
     }
 }

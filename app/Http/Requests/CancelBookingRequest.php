@@ -22,6 +22,7 @@ class CancelBookingRequest extends FormRequest
     {
         return [
             'confirm_cancellation' => ['required', 'accepted'],
+            'quote_reference' => ['required', 'uuid'],
             'reason' => ['nullable', 'string', 'max:500'],
             'refund_amount' => ['prohibited'],
             'refund_percentage' => ['prohibited'],

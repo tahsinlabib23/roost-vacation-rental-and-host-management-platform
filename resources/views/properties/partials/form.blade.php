@@ -104,6 +104,23 @@
             </div>
 
             <div class="listing-field listing-field-wide">
+                <label for="listing-cancellation-policy">Cancellation policy <span aria-hidden="true">*</span></label>
+                <select id="listing-cancellation-policy" class="listing-input" name="cancellation_policy" required
+                        aria-describedby="listing-policy-help" @error('cancellation_policy') aria-invalid="true" @enderror>
+                    @foreach ($cancellationPolicies as $key => $terms)
+                        <option value="{{ $key }}" @selected(old('cancellation_policy', $property->cancellation_policy ?? config('cancellation.default')) === $key)>{{ $terms['label'] }}</option>
+                    @endforeach
+                </select>
+                <div id="listing-policy-help">
+                    @foreach ($cancellationPolicies as $terms)
+                        <p><strong>{{ $terms['label'] }}</strong> — {{ collect($terms['rules'])->pluck('text')->join(' ') }}</p>
+                    @endforeach
+                    <small>Changes apply to future bookings. Existing bookings keep their saved terms.</small>
+                </div>
+                @error('cancellation_policy')<span class="listing-field-error">{{ $message }}</span>@enderror
+            </div>
+
+            <div class="listing-field listing-field-wide">
                 <span class="listing-label">Booking</span>
                 <input type="hidden" name="instant_book" value="0">
                 <label class="listing-amenity-option">

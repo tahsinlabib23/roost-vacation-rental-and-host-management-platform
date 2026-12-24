@@ -4,6 +4,7 @@
 
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/bookings.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/cancellations.css') }}">
 @endpush
 
 @push('scripts')
@@ -41,6 +42,11 @@
                         <p class="booking-prose">{{ $property->description }}</p>
                     </section>
                 @endif
+
+                <section class="booking-card" id="property-cancellation-policy">
+                    <h2>Cancellation policy</h2>
+                    @include('cancellations.partials.policy')
+                </section>
 
                 @if ($property->rooms->isNotEmpty())
                     <section class="booking-card">

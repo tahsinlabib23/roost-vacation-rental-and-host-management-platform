@@ -47,6 +47,7 @@
         </dl>
     </div>
 
+    <a class="booking-link" href="#property-cancellation-policy">{{ $policyDetails['label'] }} cancellation policy</a>
     <button class="button button-primary button-wide" type="submit" data-booking-submit>
         {{ $property->instant_book ? 'Book now' : 'Send request' }} <span aria-hidden="true">→</span>
     </button>

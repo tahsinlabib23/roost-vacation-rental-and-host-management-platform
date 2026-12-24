@@ -43,6 +43,7 @@ class PropertyListingRequest extends FormRequest
             'nightly_rate' => ['required', 'numeric', 'min:0.01', 'max:99999999.99'],
             'guest_capacity' => ['required', 'integer', 'min:1', 'max:1000'],
             'instant_book' => ['sometimes', 'boolean'],
+            'cancellation_policy' => ['sometimes', 'required', Rule::in(array_keys(config('cancellation.policies')))],
             'rooms' => [Rule::requiredIf($publishing), 'nullable', 'array', ...($publishing ? ['min:1', 'max:20'] : ['max:20'])],
             'rooms.*.name' => [Rule::requiredIf($publishing), 'nullable', 'string', 'max:120'],
             'rooms.*.room_type' => [Rule::requiredIf($publishing), 'nullable', Rule::in(array_keys(config('property_setup.room_types')))],

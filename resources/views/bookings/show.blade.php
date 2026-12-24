@@ -4,6 +4,7 @@
 
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/bookings.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/cancellations.css') }}">
     <link rel="stylesheet" href="{{ asset('css/check-in.css') }}">
 @endpush
 
@@ -58,6 +59,8 @@
                 @include('bookings.partials.price')
             </section>
         </div>
+
+        @include('cancellations.partials.booking', ['allowCancellation' => true])
 
         @if ($canWriteReview)
             <section class="section-block">

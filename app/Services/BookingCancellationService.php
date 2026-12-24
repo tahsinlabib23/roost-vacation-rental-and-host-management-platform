@@ -9,6 +9,7 @@ use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 
 class BookingCancellationService
 {
@@ -21,9 +22,29 @@ class BookingCancellationService
         return $this->refunds->calculate($booking);
     }
 
-    public function cancel(User $guest, Booking $booking, ?string $reason = null): BookingCancellation
+    /** Used after the controller has authorized access to the booking. */
+    public function details(Booking $booking): array
     {
-        return DB::transaction(function () use ($guest, $booking, $reason): BookingCancellation {
+        $quote = null;
+        $problem = null;
+        if (! $booking->cancellation) {
+            try {
+                $quote = $this->refunds->calculate($booking);
+            } catch (ValidationException $exception) {
+                $problem = $exception->errors()['cancellation'][0];
+            }
+        }
+
+        return [
+            'cancellationQuote' => $quote,
+            'cancellationProblem' => $problem,
+            'policyDetails' => app(CancellationPolicyDetails::class)->describe($booking->cancellation_policy_snapshot),
+        ];
+    }
+
+    public function cancel(User $guest, Booking $booking, ?string $reason = null, ?array $expectedQuote = null): BookingCancellation
+    {
+        return DB::transaction(function () use ($guest, $booking, $reason, $expectedQuote): BookingCancellation {
             // Follow the booking and host approval lock order.
             $property = Property::query()->lockForUpdate()->findOrFail($booking->property_id);
             $booking = Booking::query()->lockForUpdate()->findOrFail($booking->id);
@@ -37,6 +58,11 @@ class BookingCancellationService
 
             $cancelledAt = CarbonImmutable::now();
             $quote = $this->refunds->calculate($booking, $cancelledAt);
+            if ($expectedQuote !== null && $expectedQuote !== $quote) {
+                throw ValidationException::withMessages([
+                    'cancellation' => 'The cancellation terms or refund changed. Review the updated amounts and confirm again.',
+                ]);
+            }
             $record = $booking->cancellation()->create([
                 ...$quote,
                 'cancelled_by' => $guest->id,
