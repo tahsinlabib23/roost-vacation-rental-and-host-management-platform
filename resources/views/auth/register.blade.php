@@ -6,8 +6,12 @@
     <div class="form-heading">
         <p class="eyebrow">A good place to begin</p>
         <h1>Join Roost.</h1>
-        <p>Create an account to host a place or plan a stay.</p>
+        <p>Your email is verified. Complete your account details below.</p>
     </div>
+
+    @if (session('status'))
+        <div class="notice notice-success" role="status">{{ session('status') }}</div>
+    @endif
 
     @if ($errors->any())
         <div class="error-summary" role="alert" tabindex="-1" data-error-summary>
@@ -31,8 +35,9 @@
         </div>
 
         <div class="field">
-            <label for="email">Email address</label>
-            <input id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="email" required placeholder="you@example.com" @error('email') aria-invalid="true" aria-describedby="email-error" @enderror>
+            <span>Email address · Verified</span>
+            <p><strong>{{ $verifiedEmail }}</strong></p>
+            <small>This verified email cannot be changed during registration.</small>
             @error('email')<p class="field-error" id="email-error">{{ $message }}</p>@enderror
         </div>
 

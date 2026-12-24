@@ -3,8 +3,10 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Mail\RegistrationVerificationMail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -25,6 +27,16 @@ class AuthenticationBaselineTest extends TestCase
     #[DataProvider('roles')]
     public function test_registration_and_dashboard_work(string $role): void
     {
+        Mail::fake();
+        $this->post(route('register.email.send'), ['email' => "{$role}@example.test"])
+            ->assertRedirect(route('register'))->assertSessionHasNoErrors();
+        $verificationUrl = null;
+        Mail::assertSent(RegistrationVerificationMail::class, function ($mail) use (&$verificationUrl): bool {
+            $verificationUrl = $mail->verificationUrl;
+
+            return true;
+        });
+        $this->get($verificationUrl)->assertRedirect(route('register.details'));
         $this->post('/register', [
             'name' => 'Baseline User', 'email' => "{$role}@example.test", 'role' => $role,
             'password' => 'Baseline-password-123', 'password_confirmation' => 'Baseline-password-123',
@@ -33,6 +45,7 @@ class AuthenticationBaselineTest extends TestCase
         $user = User::where('email', "{$role}@example.test")->sole();
         $this->assertAuthenticatedAs($user);
         $this->assertTrue(Hash::check('Baseline-password-123', $user->password));
+        $this->assertNotNull($user->email_verified_at);
         $this->get('/dashboard')->assertOk();
     }
 

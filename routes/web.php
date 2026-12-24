@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\Auth\RegistrationEmailController;
 use App\Http\Controllers\Bookings\BookingController;
 use App\Http\Controllers\Bookings\BookingCancellationController;
 use App\Http\Controllers\Bookings\GuestPropertyController;
@@ -34,15 +35,21 @@ Route::get('/', function () {
         : redirect()->route('login');
 })->name('home');
 
-Route::middleware('guest')->group(function () {
+Route::middleware(['guest', PrivateMessagingResponse::class])->group(function () {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
     Route::post('/login', [AuthenticatedSessionController::class, 'store'])
         ->middleware('throttle:6,1')
         ->name('login.store');
 
-    Route::get('/register', [RegisteredUserController::class, 'create'])->name('register');
+    Route::get('/register', [RegistrationEmailController::class, 'create'])->name('register');
+    Route::post('/register/email', [RegistrationEmailController::class, 'send'])
+        ->middleware([RequireCsrfToken::class, 'throttle:6,10'])->name('register.email.send');
+    Route::get('/register/email/verify/{verification}/{token}', [RegistrationEmailController::class, 'verify'])
+        ->whereNumber('verification')->where('token', '[A-Za-z0-9]{64}')
+        ->middleware('throttle:20,1')->name('register.email.verify');
+    Route::get('/register/details', [RegisteredUserController::class, 'create'])->name('register.details');
     Route::post('/register', [RegisteredUserController::class, 'store'])
-        ->middleware('throttle:6,1')
+        ->middleware([RequireCsrfToken::class, 'throttle:6,1'])
         ->name('register.store');
 });
 
