@@ -24,7 +24,7 @@
                 <h1>{{ $booking->guest->name }}</h1>
                 <p class="page-intro">{{ $booking->property->title }} · {{ $booking->check_in->format('M j') }} – {{ $booking->check_out->format('M j, Y') }}</p>
             </div>
-            <span class="status-pill status-{{ $booking->status }}">{{ ucfirst($booking->status) }}</span>
+            <span class="status-pill status-{{ $booking->status }}">{{ $booking->status_label }}</span>
         </header>
 
         @if (session('status'))

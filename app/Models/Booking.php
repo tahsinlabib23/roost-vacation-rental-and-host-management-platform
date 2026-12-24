@@ -180,6 +180,20 @@ class Booking extends Model
         return (int) $this->check_in->diffInDays($this->check_out);
     }
 
+    public function getStatusLabelAttribute(): string
+    {
+        if ($this->status !== self::STATUS_CANCELLED) {
+            return ucfirst($this->status);
+        }
+
+        return match ($this->cancellation_type) {
+            self::CANCELLATION_GUEST => 'Cancelled by guest',
+            self::CANCELLATION_WITHDRAWN => 'Request withdrawn',
+            self::CANCELLATION_EXPIRED => 'Request expired',
+            default => 'Cancelled',
+        };
+    }
+
     /** True when the request was cancelled because its answer deadline passed. */
     public function getRequestExpiredAttribute(): bool
     {

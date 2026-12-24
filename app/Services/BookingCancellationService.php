@@ -13,7 +13,11 @@ use Illuminate\Validation\ValidationException;
 
 class BookingCancellationService
 {
-    public function __construct(private CancellationRefundCalculator $refunds) {}
+    public function __construct(
+        private CancellationRefundCalculator $refunds,
+        private AccessCodeService $accessCodes,
+        private TurnoverService $turnovers,
+    ) {}
 
     public function preview(User $guest, Booking $booking): array
     {
@@ -53,6 +57,7 @@ class BookingCancellationService
 
             $existing = $booking->cancellation()->first();
             if ($existing) {
+                $this->releaseDependencies($booking, $existing);
                 return $existing;
             }
 
@@ -73,8 +78,19 @@ class BookingCancellationService
                 'status' => Booking::STATUS_CANCELLED,
                 'cancellation_type' => $quote['type'],
             ]);
+            $this->releaseDependencies($booking, $record);
 
             return $record;
         }, 3);
+    }
+
+    private function releaseDependencies(Booking $booking, BookingCancellation $record): void
+    {
+        $this->accessCodes->endAccess($booking);
+        $this->turnovers->cancelForBooking($booking);
+
+        if ($record->type === Booking::CANCELLATION_WITHDRAWN) {
+            $booking->promotionRedemption()->delete();
+        }
     }
 }

@@ -21,7 +21,7 @@
                 <h1>{{ $booking->property->title }}</h1>
                 <p class="page-intro">{{ $booking->property->location }} · Hosted by {{ $booking->property->host->name }}</p>
             </div>
-            <span class="status-pill status-{{ $booking->status }}">{{ ucfirst($booking->status) }}</span>
+            <span class="status-pill status-{{ $booking->status }}">{{ $booking->status_label }}</span>
         </header>
 
         @if (session('status'))

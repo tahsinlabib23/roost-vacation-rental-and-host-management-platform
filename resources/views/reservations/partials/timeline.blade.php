@@ -11,6 +11,9 @@
         @elseif ($booking->confirmed_at)
             <div><dt>Confirmed</dt><dd>{{ $booking->confirmed_at->format('M j, Y, g:i A') }}</dd></div>
         @endif
-        <div><dt>Status now</dt><dd>{{ ucfirst($booking->status) }}</dd></div>
+        @if ($booking->cancellation)
+            <div><dt>{{ $booking->status_label }}</dt><dd>{{ $booking->cancellation->cancelled_at->format('M j, Y, g:i A') }}</dd></div>
+        @endif
+        <div><dt>Status now</dt><dd>{{ $booking->status_label }}</dd></div>
     </dl>
 </section>

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Booking;
+use App\Models\Property;
 use App\Models\StayReminder;
 use App\Notifications\CheckInReminderNotification;
 use App\Notifications\DepartureGuidelinesNotification;
@@ -90,6 +91,7 @@ class StayReminderService
 
             [$state, $at] = match (true) {
                 $reminder?->status === StayReminder::STATUS_SENT => ['sent', $reminder->sent_at],
+                $booking->status === Booking::STATUS_CANCELLED => ['cancelled', null],
                 $due && $reminder?->can_retry => ['retrying', null],
                 $reminder !== null => ['failed', null],
                 $due => ['due', null],
@@ -151,16 +153,25 @@ class StayReminderService
     private function deliver(StayReminder $reminder): string
     {
         try {
-            $booking = $reminder->booking()->with(['guest', 'property.host', 'property.checkInGuide', 'accessCode'])->firstOrFail();
-            $notification = new (self::NOTIFICATIONS[$reminder->reminder_type])($booking);
-
-            // The email goes last. If it fails, the inbox copy is undone too and a later run can try again.
-            DB::transaction(function () use ($reminder, $booking, $notification): void {
+            $booking = $reminder->booking()->firstOrFail();
+            // Serialize final delivery with cancellation, using its property-then-booking lock order.
+            $sent = DB::transaction(function () use ($reminder, $booking): bool {
+                Property::query()->lockForUpdate()->findOrFail($booking->property_id);
+                $booking = Booking::query()->lockForUpdate()->findOrFail($booking->id);
+                $current = StayReminder::query()->lockForUpdate()->findOrFail($reminder->id);
+                if (! $this->isDue($booking, $reminder->reminder_type) || $current->status === StayReminder::STATUS_SENT) {
+                    return false;
+                }
+                $booking->load(['guest', 'property.host', 'property.checkInGuide', 'accessCode']);
+                $notification = new (self::NOTIFICATIONS[$reminder->reminder_type])($booking);
+                // A failed email rolls back the inbox copy and delivery state together.
                 $this->record($reminder, ['status' => StayReminder::STATUS_SENT, 'sent_at' => now()]);
                 $booking->guest->notify($notification);
-            });
 
-            return 'sent';
+                return true;
+            }, 3);
+
+            return $sent ? 'sent' : 'skipped';
         } catch (Throwable $exception) {
             report($exception);
             $this->record($reminder, ['error_message' => str($exception->getMessage() ?: $exception::class)->limit(1000)->toString()]);

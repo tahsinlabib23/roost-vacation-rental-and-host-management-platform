@@ -76,7 +76,7 @@
                                     <td data-label="Dates"><span class="date-range">{{ $booking->check_in->format('M j') }} <span aria-hidden="true">–</span> {{ $booking->check_out->format('M j, Y') }}</span></td>
                                     <td data-label="Total" class="amount-cell">৳{{ number_format((float) $booking->total_amount) }}</td>
                                     <td data-label="Status">
-                                        <span class="status-pill status-{{ $booking->status }}">{{ ucfirst($booking->status) }}</span>
+                                        <span class="status-pill status-{{ $booking->status }}">{{ $booking->status_label }}</span>
                                         @if ($booking->awaits_answer && $booking->expires_at)<small class="reservation-deadline">Answer by {{ $booking->expires_at->format('M j, g:i A') }}</small>@endif
                                     </td>
                                     <td data-label="Details"><a class="booking-link" href="{{ route('host.reservations.show', $booking) }}" aria-label="{{ $booking->awaits_answer ? 'Review' : 'View' }} reservation for {{ $booking->guest->name }}">{{ $booking->awaits_answer ? 'Review' : 'View' }} <span aria-hidden="true">→</span></a></td>
