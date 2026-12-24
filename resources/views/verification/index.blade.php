@@ -45,6 +45,9 @@
                     <div class="verification-check-copy">
                         <h2>{{ $check['label'] }}</h2>
                         <p>{{ $check['detail'] }}</p>
+                        @if ($check['key'] === 'phone')
+                            <a class="verification-inline-link" href="{{ route('verification.phone.show') }}">{{ $check['complete'] && ! $verification['legacyExempt'] ? 'Manage phone number' : 'Verify phone number' }}</a>
+                        @endif
                     </div>
                     <span class="verification-status{{ $check['complete'] ? ' verification-status-complete' : '' }}">{{ $check['status'] }}</span>
                 </article>

@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\RegistrationEmailController;
 use App\Http\Controllers\Verification\VerificationController;
+use App\Http\Controllers\Verification\PhoneVerificationController;
 use App\Http\Controllers\Bookings\BookingController;
 use App\Http\Controllers\Bookings\BookingCancellationController;
 use App\Http\Controllers\Bookings\GuestPropertyController;
@@ -55,6 +56,13 @@ Route::middleware(['guest', PrivateMessagingResponse::class])->group(function ()
 });
 
 Route::middleware('auth')->group(function () {
+    Route::prefix('verification/phone')->name('verification.phone.')->middleware(PrivateMessagingResponse::class)->group(function () {
+        Route::get('/', [PhoneVerificationController::class, 'show'])->name('show');
+        Route::post('/send', [PhoneVerificationController::class, 'send'])
+            ->middleware([RequireCsrfToken::class, 'throttle:phone-verification-send'])->name('send');
+        Route::post('/confirm', [PhoneVerificationController::class, 'confirm'])
+            ->middleware([RequireCsrfToken::class, 'throttle:phone-verification-confirm'])->name('confirm');
+    });
     Route::get('/verification', VerificationController::class)
         ->middleware(PrivateMessagingResponse::class)->name('verification.index');
     Route::get('/dashboard', DashboardController::class)->name('dashboard');

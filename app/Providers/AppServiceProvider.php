@@ -52,5 +52,7 @@ class AppServiceProvider extends ServiceProvider
         });
 
         View::composer('layouts.app', AppLayoutComposer::class);
+        RateLimiter::for('phone-verification-send', fn (Request $request) => Limit::perMinute(6)->by($request->user()->id));
+        RateLimiter::for('phone-verification-confirm', fn (Request $request) => Limit::perMinute(10)->by($request->user()->id));
     }
 }
