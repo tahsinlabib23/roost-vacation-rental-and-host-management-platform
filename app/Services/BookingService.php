@@ -127,7 +127,10 @@ class BookingService
         return $ids->filter(fn (int $id): bool => DB::transaction(function () use ($id): bool {
             // Rechecked here in case the host answered a moment ago.
             $expired = Booking::query()->whereKey($id)->overdueRequests()
-                ->update(['status' => Booking::STATUS_CANCELLED]) === 1;
+                ->update([
+                    'status' => Booking::STATUS_CANCELLED,
+                    'cancellation_type' => Booking::CANCELLATION_EXPIRED,
+                ]) === 1;
 
             if ($expired) {
                 PromotionRedemption::query()->where('booking_id', $id)->delete();
