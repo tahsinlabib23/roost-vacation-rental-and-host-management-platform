@@ -14,7 +14,8 @@ class CancelBookingRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         if (is_string($this->input('reason'))) {
-            $this->merge(['reason' => trim($this->input('reason')) ?: null]);
+            $reason = trim($this->input('reason'));
+            $this->merge(['reason' => $reason === '' ? null : $reason]);
         }
     }
 
