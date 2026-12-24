@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Bookings\BookingController;
+use App\Http\Controllers\Bookings\BookingCancellationController;
 use App\Http\Controllers\Bookings\GuestPropertyController;
 use App\Http\Controllers\Bookings\HostReservationController;
 use App\Http\Controllers\CheckIn\AccessCodeController;
@@ -61,6 +62,10 @@ Route::middleware('auth')->group(function () {
         ->whereNumber('review')->name('reviews.show');
 
     // F4: guest booking request and Instant Book
+    Route::get('/bookings/{booking}/cancellation', [BookingCancellationController::class, 'show'])
+        ->whereNumber('booking')->middleware(PrivateMessagingResponse::class)->name('bookings.cancellation.show');
+    Route::post('/bookings/{booking}/cancellation', [BookingCancellationController::class, 'store'])
+        ->whereNumber('booking')->middleware([RequireCsrfToken::class, 'throttle:20,1'])->name('bookings.cancellation.store');
     Route::get('/bookings', [BookingController::class, 'index'])->name('bookings.index');
     Route::get('/bookings/{booking}', [BookingController::class, 'show'])
         ->whereNumber('booking')->middleware(PrivateMessagingResponse::class)->name('bookings.show');
