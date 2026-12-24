@@ -21,7 +21,7 @@
         <aside class="sidebar">
             @include('components.brand', ['href' => route('dashboard'), 'variant' => 'sidebar-brand'])
 
-            <div class="sidebar-context"><span class="context-label">Your space</span><span class="context-name">{{ $isHost ? 'Hosting' : 'Travel' }}</span></div>
+            <div class="sidebar-context"><span class="context-label">Your space</span><span class="context-name">{{ $isAdmin ? 'Administration' : ($isHost ? 'Hosting' : 'Travel') }}</span></div>
 
             <nav class="side-nav" aria-label="Main navigation">
                 @if (in_array($user->role, ['guest', 'host'], true))
@@ -40,6 +40,7 @@
                         <span>Verification</span>
                     </a>
                 @endif
+                @if (! $isAdmin)
                 @if ($isHost)
                     <a class="nav-link" href="{{ route('dashboard') }}#properties">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 10 8.5-6 8.5 6v9.5a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1V10Z"/><path d="M9 20.5v-7h6v7"/></svg>
@@ -91,19 +92,26 @@
                         <span>Reservations</span>
                     </a>
                 @endif
-                @if ($user->role === 'admin')
+                @endif
+                @if ($isAdmin)
                     <a class="nav-link{{ request()->routeIs('admin.amenities.*') ? ' is-active' : '' }}" href="{{ route('admin.amenities.index') }}" @if (request()->routeIs('admin.amenities.*')) aria-current="page" @endif>
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v17M3.5 12h17M5.7 5.7l12.6 12.6M18.3 5.7 5.7 18.3"/></svg>
                         <span>Amenity catalog</span>
                     </a>
+                    <a class="nav-link{{ request()->routeIs('admin.identity.*') ? ' is-active' : '' }}" href="{{ route('admin.identity.index') }}" @if (request()->routeIs('admin.identity.*')) aria-current="page" @endif>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 3v6c0 4-4 7-8 9-4-2-8-5-8-9V6l8-3Z"/><path d="m8 12 3 3 5-6"/></svg>
+                        <span>Identity requests</span>
+                    </a>
                 @endif
+                @if (! $isAdmin)
                 <a href="{{ url('/wishlist') }}" class="nav-link{{ request()->is('wishlist') ? ' is-active' : '' }}" @if(request()->is('wishlist')) aria-current="page" @endif>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5.5c-2-2-5-1.5-8 1-3-2.5-6-3-8-1-3 3 0 7 8 14 8-7 11-11 8-14Z"/></svg>
                     <span>My Wishlist</span>
                 </a>
+                @endif
             </nav>
 
-            <div class="sidebar-note"><span class="note-rule" aria-hidden="true"></span><p>{{ $isHost ? 'The small details make a stay feel like home.' : 'Good trips begin with a place that feels right.' }}</p></div>
+            <div class="sidebar-note"><span class="note-rule" aria-hidden="true"></span><p>{{ $isAdmin ? 'Careful checks build trust.' : ($isHost ? 'The small details make a stay feel like home.' : 'Good trips begin with a place that feels right.') }}</p></div>
 
             <div class="sidebar-bottom">
                 <div class="sidebar-user">

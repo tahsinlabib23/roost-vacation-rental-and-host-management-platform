@@ -5,13 +5,17 @@ namespace App\Http\Controllers;
 use App\Models\Booking;
 use App\Models\Property;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
 {
-    public function __invoke(): View
+    public function __invoke(): View|RedirectResponse
     {
         $user = Auth::user();
+        if ($user->role === 'admin') {
+            return redirect()->route('admin.identity.index');
+        }
         $isHost = $user->role === 'host';
         $today = now()->startOfDay();
 

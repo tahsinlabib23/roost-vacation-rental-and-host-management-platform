@@ -53,7 +53,7 @@
                     <span class="verification-status{{ $latestSubmission->isApproved() ? ' verification-status-complete' : '' }}">{{ $latestSubmission->status_label }}</span>
                 </div>
                 @if ($latestSubmission->status === 'rejected')
-                    <p><strong>Reason for rejection:</strong> {{ $latestSubmission->rejection_reason ?: 'Please contact support for clarification before resubmitting.' }}</p>
+                    <p><strong>Reason for rejection:</strong> {{ $latestSubmission->rejection_reason ?? 'Please contact support for clarification before resubmitting.' }}</p>
                     <p>Correct the issue and upload new images using the form below.</p>
                 @elseif ($latestSubmission->isApproved())
                     <p>Your identity has been approved. You do not need to submit another document.</p>
@@ -112,7 +112,7 @@
                     </div>
                     <p>Submitted {{ $submission->submitted_at->format('M j, Y, g:i A') }}@if ($submission->reviewed_at) · Reviewed {{ $submission->reviewed_at->format('M j, Y, g:i A') }}@endif</p>
                     @if ($submission->status === 'rejected')
-                        <p><strong>Reason:</strong> {{ $submission->rejection_reason ?: 'No reason recorded.' }}</p>
+                        <p><strong>Reason:</strong> {{ $submission->rejection_reason ?? 'No reason recorded.' }}</p>
                     @endif
                     <div class="identity-document-links">
                         <a href="{{ route('verification.identity.document', [$submission, 'front']) }}" target="_blank" rel="noopener noreferrer">View {{ $submission->document_type === 'passport' ? 'passport photo page' : 'front image' }} <span class="sr-only">(opens in a new tab)</span></a>

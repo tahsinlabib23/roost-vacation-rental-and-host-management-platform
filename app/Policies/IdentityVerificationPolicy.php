@@ -7,6 +7,16 @@ use App\Models\User;
 
 class IdentityVerificationPolicy
 {
+    public function viewAny(User $user): bool
+    {
+        return $user->role === 'admin';
+    }
+
+    public function review(User $user, IdentityVerification $submission): bool
+    {
+        return $user->role === 'admin';
+    }
+
     public function viewPortal(User $user): bool
     {
         return in_array($user->role, ['guest', 'host'], true);

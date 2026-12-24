@@ -56,5 +56,6 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('phone-verification-send', fn (Request $request) => Limit::perMinute(6)->by($request->user()->id));
         RateLimiter::for('phone-verification-confirm', fn (Request $request) => Limit::perMinute(10)->by($request->user()->id));
         RateLimiter::for('identity-submissions', fn (Request $request) => Limit::perHour(10)->by($request->user()->id));
+        RateLimiter::for('identity-reviews', fn (Request $request) => Limit::perMinute(30)->by($request->user()->id));
     }
 }

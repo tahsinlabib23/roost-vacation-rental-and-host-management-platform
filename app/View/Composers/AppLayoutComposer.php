@@ -16,6 +16,7 @@ class AppLayoutComposer
         $view->with([
             'user' => $user,
             'isHost' => $isHost,
+            'isAdmin' => $user?->role === 'admin',
             'propertyCount' => $isHost
                 ? Property::query()->where('host_id', $user->id)->count()
                 : 0,

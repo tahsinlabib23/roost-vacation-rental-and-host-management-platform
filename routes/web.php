@@ -17,6 +17,7 @@ use App\Http\Controllers\Cleaning\CleanerController;
 use App\Http\Controllers\Cleaning\CleaningScheduleController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Admin\AmenityCatalogController;
+use App\Http\Controllers\Admin\IdentityReviewController;
 use App\Http\Controllers\Messaging\ConversationController;
 use App\Http\Controllers\Messaging\HostSearchController;
 use App\Http\Controllers\Messaging\InboxController;
@@ -57,6 +58,14 @@ Route::middleware(['guest', PrivateMessagingResponse::class])->group(function ()
 });
 
 Route::middleware('auth')->group(function () {
+    Route::prefix('admin/identity-requests')->name('admin.identity.')
+        ->middleware([PrivateMessagingResponse::class, 'can:viewAny,App\Models\IdentityVerification'])
+        ->group(function () {
+            Route::get('/', [IdentityReviewController::class, 'index'])->name('index');
+            Route::get('/{identityVerification}', [IdentityReviewController::class, 'show'])->whereNumber('identityVerification')->name('show');
+            Route::patch('/{identityVerification}/decision', [IdentityReviewController::class, 'decide'])
+                ->whereNumber('identityVerification')->middleware([RequireCsrfToken::class, 'throttle:identity-reviews'])->name('decide');
+        });
     Route::prefix('verification/identity')->name('verification.identity.')->middleware(PrivateMessagingResponse::class)->group(function () {
         Route::get('/', [IdentityVerificationController::class, 'show'])->name('show');
         Route::post('/', [IdentityVerificationController::class, 'store'])

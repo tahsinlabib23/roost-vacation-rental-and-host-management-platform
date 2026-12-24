@@ -56,7 +56,7 @@
             @endforeach
         </section>
 
-        @if ($verification['rejectionReason'])
+        @if ($verification['rejectionReason'] !== null && $verification['rejectionReason'] !== '')
             <div class="error-summary" role="status"><strong>Your ID needs another look.</strong><p>{{ $verification['rejectionReason'] }}</p></div>
         @endif
     </div>
