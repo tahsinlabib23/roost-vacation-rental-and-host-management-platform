@@ -58,7 +58,7 @@ class AuthenticationBaselineTest extends TestCase
         ]);
 
         $this->post('/login', ['email' => $user->email, 'password' => 'Baseline-password-123'])
-            ->assertSessionHasNoErrors()->assertRedirect('/dashboard');
+            ->assertSessionHasNoErrors()->assertRedirect(route('verification.index'));
         $this->assertAuthenticatedAs($user);
         $this->post('/logout')->assertRedirect('/login');
         $this->assertGuest();

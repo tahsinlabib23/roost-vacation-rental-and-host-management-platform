@@ -13,6 +13,6 @@ class VerificationController extends Controller
     {
         abort_unless(in_array($request->user()->role, ['guest', 'host'], true), 403);
 
-        return view('verification.index', ['verification' => $service->forUser($request->user())]);
+        return view('verification.index', ['verification' => $service->forUser($request->user()), 'account' => $request->user()]);
     }
 }

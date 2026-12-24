@@ -1,4 +1,10 @@
 .verification-overview { max-width: 1120px; }
+.verification-nav-locked { color: #e6dece; font-size: 13px; opacity: .8; cursor: default; }
+.verification-locked-card .verification-status { display: inline-block; margin-bottom: 18px; }
+.verification-locked-card .button, .verification-feature-access .button { margin: 8px 10px 8px 0; }
+.verification-locked-card .button:disabled, .verification-feature-access .button:disabled { opacity: .65; cursor: not-allowed; }
+.verification-access-note, .verification-feature-access p { color: var(--ink-soft); line-height: 1.7; }
+.verification-feature-access { margin: 0 0 24px; }
 .verification-progress-card, .verification-checks, .registration-email-proof {
     border: 1px solid var(--line);
     border-radius: 20px;

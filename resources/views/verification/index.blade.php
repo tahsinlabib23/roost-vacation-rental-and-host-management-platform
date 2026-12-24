@@ -20,23 +20,15 @@
         @if (session('status'))
             <div class="notice notice-success" role="status">{{ session('status') }}</div>
         @endif
-
-        <section class="verification-progress-card" aria-labelledby="verification-progress-heading">
-            <div class="verification-progress-heading">
-                <h2 id="verification-progress-heading">{{ $verification['legacyExempt'] ? 'Local testing exemption' : ($verification['fullyVerified'] ? 'Verification complete' : 'Complete your verification') }}</h2>
-                <strong>{{ $verification['completed'] }} of 3 checks {{ $verification['legacyExempt'] ? 'satisfied' : 'complete' }}</strong>
-            </div>
-            <progress class="verification-progress" max="3" value="{{ $verification['completed'] }}" aria-label="Account verification progress">{{ $verification['percentage'] }}%</progress>
-            <p>
-                @if ($verification['legacyExempt'])
-                    This existing local account is exempt so you can continue testing. No phone verification or ID approval is implied by this exemption.
-                @elseif ($verification['fullyVerified'])
-                    Your email, phone number, and identity checks are complete.
-                @else
-                    Complete phone verification, then submit your government-issued ID for admin review.
-                @endif
-            </p>
-        </section>
+        @if (session('verification_required'))
+            <div class="notice" role="status"><strong>Verification required</strong><p>{{ session('verification_required') }}</p></div>
+        @endif
+        @include('verification.partials.progress')
+        @if ($verification['fullyVerified'])
+            <div class="verification-feature-access"><a class="button button-primary" href="{{ $account->role === 'host' ? route('properties.create') : route('properties.index') }}">{{ $account->role === 'host' ? 'Host a place' : 'Plan a stay' }}</a></div>
+        @else
+            <div class="verification-feature-access"><button class="button button-secondary" type="button" disabled>{{ $account->role === 'host' ? 'Hosting locked' : 'Stay planning locked' }}</button><p>Your main features unlock automatically after approval. Refresh this page to see an updated decision.</p></div>
+        @endif
 
         <section class="verification-checks" aria-label="Verification checks">
             @foreach ($verification['checks'] as $index => $check)

@@ -48,7 +48,7 @@ class AppLayoutComposerTest extends TestCase
 
     private function createUser(string $name, string $role): User
     {
-        return User::create([
+        return $this->verifiedUser([
             'name' => $name,
             'email' => str($name)->slug().'-'.$role.'@example.test',
             'role' => $role,

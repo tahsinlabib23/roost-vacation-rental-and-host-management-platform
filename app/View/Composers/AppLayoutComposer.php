@@ -17,6 +17,7 @@ class AppLayoutComposer
             'user' => $user,
             'isHost' => $isHost,
             'isAdmin' => $user?->role === 'admin',
+            'featuresUnlocked' => $user && in_array($user->role, ['guest', 'host'], true) && $user->isFullyVerified(),
             'propertyCount' => $isHost
                 ? Property::query()->where('host_id', $user->id)->count()
                 : 0,

@@ -34,6 +34,8 @@ php vendor/phpunit/phpunit/phpunit --testsuite Unit
 
 The feature suite covers login page rendering, dashboard access protection, host/guest registration with hashed passwords, both dashboards, login/logout, and rejection of incorrect credentials. It deliberately creates fixtures directly rather than requiring Faker or factories.
 
+F11 requires verified actors for business-feature HTTP tests. Existing fixture helpers use `verifiedUser()` / `verifyUserFixture()` from the guarded test base class to create synthetic email/phone/ID approval records, including a test-only reviewer. This does not disable the production middleware or exempt test users from its checks. New-registration and verification-denial tests should create ordinary unverified users instead. These synthetic fixtures are restricted to the isolated testing environment; local legacy accounts use their separately recorded local-only exemption.
+
 If Herd currently selects PHP 8.5, existing application code emits PDO constant deprecation notices. The separately installed PHP 8.4 can run this baseline without modifying unrelated application code:
 
 ```powershell

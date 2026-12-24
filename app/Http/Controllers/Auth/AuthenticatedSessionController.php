@@ -31,6 +31,12 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
+        if (in_array($request->user()->role, ['guest', 'host'], true) && ! $request->user()->isFullyVerified()) {
+            $request->session()->forget('url.intended');
+
+            return redirect()->route('verification.index');
+        }
+
         return redirect()->intended(route('dashboard'));
     }
 

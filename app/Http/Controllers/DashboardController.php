@@ -4,17 +4,21 @@ namespace App\Http\Controllers;
 
 use App\Models\Booking;
 use App\Models\Property;
+use App\Services\VerificationStatusService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
 {
-    public function __invoke(): View|RedirectResponse
+    public function __invoke(VerificationStatusService $verification): View|RedirectResponse
     {
         $user = Auth::user();
         if ($user->role === 'admin') {
             return redirect()->route('admin.identity.index');
+        }
+        if (! $user->isFullyVerified()) {
+            return view('verification.welcome', ['verification' => $verification->forUser($user), 'account' => $user]);
         }
         $isHost = $user->role === 'host';
         $today = now()->startOfDay();

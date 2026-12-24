@@ -24,7 +24,7 @@
             <div class="sidebar-context"><span class="context-label">Your space</span><span class="context-name">{{ $isAdmin ? 'Administration' : ($isHost ? 'Hosting' : 'Travel') }}</span></div>
 
             <nav class="side-nav" aria-label="Main navigation">
-                @if (in_array($user->role, ['guest', 'host'], true))
+                @if ($featuresUnlocked)
                     <a class="nav-link{{ request()->routeIs('reviews.*') ? ' is-active' : '' }}" href="{{ route('reviews.index') }}" @if(request()->routeIs('reviews.*')) aria-current="page" @endif>
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9Z"/></svg>
                         <span>Reviews</span>
@@ -40,7 +40,16 @@
                         <span>Verification</span>
                     </a>
                 @endif
-                @if (! $isAdmin)
+                <a class="nav-link{{ request()->routeIs('account.show') ? ' is-active' : '' }}" href="{{ route('account.show') }}" @if (request()->routeIs('account.show')) aria-current="page" @endif>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><span>Account details</span>
+                </a>
+                <a class="nav-link{{ request()->routeIs('help.index') ? ' is-active' : '' }}" href="{{ route('help.index') }}" @if (request()->routeIs('help.index')) aria-current="page" @endif>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-1 .4-1 1.2-1 2.2M12 17h.01"/></svg><span>Help</span>
+                </a>
+                @if (! $isAdmin && ! $featuresUnlocked)
+                    <span class="nav-link verification-nav-locked" aria-disabled="true"><span>{{ $isHost ? 'Hosting features locked' : 'Stay-planning features locked' }}</span></span>
+                @endif
+                @if ($featuresUnlocked)
                 @if ($isHost)
                     <a class="nav-link" href="{{ route('dashboard') }}#properties">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 10 8.5-6 8.5 6v9.5a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1V10Z"/><path d="M9 20.5v-7h6v7"/></svg>
@@ -103,7 +112,7 @@
                         <span>Identity requests</span>
                     </a>
                 @endif
-                @if (! $isAdmin)
+                @if ($featuresUnlocked)
                 <a href="{{ url('/wishlist') }}" class="nav-link{{ request()->is('wishlist') ? ' is-active' : '' }}" @if(request()->is('wishlist')) aria-current="page" @endif>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5.5c-2-2-5-1.5-8 1-3-2.5-6-3-8-1-3 3 0 7 8 14 8-7 11-11 8-14Z"/></svg>
                     <span>My Wishlist</span>

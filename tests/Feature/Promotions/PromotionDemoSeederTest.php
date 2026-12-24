@@ -52,6 +52,7 @@ class PromotionDemoSeederTest extends TestCase
         $this->assertSame(11100.0, (float) PromotionRedemption::query()->sum('discount_amount'));
 
         $guest = User::query()->where('email', 'f15.guest3@example.test')->sole();
+        $this->verifyUserFixture($guest);
         $this->actingAs($guest)
             ->get(route('discount-preview.index'))
             ->assertOk()

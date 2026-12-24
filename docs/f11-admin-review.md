@@ -18,6 +18,6 @@ The seeder refuses production, preserves an existing admin's password, and never
 
 A saved decision cannot be edited. Duplicate or conflicting requests do not overwrite it. An older submission cannot be reviewed when a newer one exists. Missing required images or incomplete prerequisites prevent approval, but an admin can reject with instructions to fix the problem.
 
-Local exemptions remain labelled as exemptions; they are not evidence of email, phone, or ID verification. The full booking/hosting access middleware is added in F11 Step 7. This step provides the admin review and updates the central verification status.
+Local exemptions remain labelled as exemptions; they are not evidence of email, phone, or ID verification. F11 Step 7 enforces verification on normal feature routes. After approval, a fully verified applicant can use their role's features in the same session; refreshing updates the interface.
 
 The admin can also reach the existing amenity catalog from the sidebar. This review area is separate from F20's planned general oversight dashboard.
