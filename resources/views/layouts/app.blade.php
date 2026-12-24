@@ -34,6 +34,12 @@
                     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>
                     <span>Overview</span>
                 </a>
+                @if (in_array($user->role, ['guest', 'host'], true))
+                    <a class="nav-link{{ request()->routeIs('verification.*') ? ' is-active' : '' }}" href="{{ route('verification.index') }}" @if (request()->routeIs('verification.*')) aria-current="page" @endif>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 3v6c0 4-4 7-8 9-4-2-8-5-8-9V6l8-3Z"/><path d="m8 12 3 3 5-6"/></svg>
+                        <span>Verification</span>
+                    </a>
+                @endif
                 @if ($isHost)
                     <a class="nav-link" href="{{ route('dashboard') }}#properties">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 10 8.5-6 8.5 6v9.5a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1V10Z"/><path d="M9 20.5v-7h6v7"/></svg>

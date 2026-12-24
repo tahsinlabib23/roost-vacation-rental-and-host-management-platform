@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\RegistrationEmailController;
+use App\Http\Controllers\Verification\VerificationController;
 use App\Http\Controllers\Bookings\BookingController;
 use App\Http\Controllers\Bookings\BookingCancellationController;
 use App\Http\Controllers\Bookings\GuestPropertyController;
@@ -54,6 +55,8 @@ Route::middleware(['guest', PrivateMessagingResponse::class])->group(function ()
 });
 
 Route::middleware('auth')->group(function () {
+    Route::get('/verification', VerificationController::class)
+        ->middleware(PrivateMessagingResponse::class)->name('verification.index');
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
     Route::get('/reviews', [\App\Http\Controllers\ReviewController::class, 'index'])->name('reviews.index');
     Route::get('/reviews/written', [\App\Http\Controllers\ReviewController::class, 'index'])->defaults('section', 'written')->name('reviews.written');

@@ -40,12 +40,13 @@ class AuthenticationBaselineTest extends TestCase
         $this->post('/register', [
             'name' => 'Baseline User', 'email' => "{$role}@example.test", 'role' => $role,
             'password' => 'Baseline-password-123', 'password_confirmation' => 'Baseline-password-123',
-        ])->assertSessionHasNoErrors()->assertRedirect('/dashboard');
+        ])->assertSessionHasNoErrors()->assertRedirect(route('verification.index'));
 
         $user = User::where('email', "{$role}@example.test")->sole();
         $this->assertAuthenticatedAs($user);
         $this->assertTrue(Hash::check('Baseline-password-123', $user->password));
         $this->assertNotNull($user->email_verified_at);
+        $this->get(route('verification.index'))->assertOk()->assertSee('1 of 3 checks complete');
         $this->get('/dashboard')->assertOk();
     }
 

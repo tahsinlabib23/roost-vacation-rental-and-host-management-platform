@@ -1,0 +1,32 @@
+.verification-overview { max-width: 1120px; }
+.verification-progress-card, .verification-checks, .registration-email-proof {
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: #fffaf2;
+}
+.verification-progress-card { padding: clamp(20px, 3vw, 32px); margin: 24px 0; }
+.verification-progress-heading { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+.verification-progress-heading h2 { margin: 0; font-family: var(--serif); font-size: clamp(24px, 3vw, 34px); }
+.verification-progress-heading strong { font-size: 15px; }
+.verification-progress-card p, .verification-check p { color: var(--ink-soft); line-height: 1.7; margin: 12px 0 0; }
+.verification-progress { display: block; width: 100%; height: 14px; margin-top: 22px; border: 0; border-radius: 99px; overflow: hidden; accent-color: var(--sea-deep); background: var(--oyster); }
+.verification-progress::-webkit-progress-bar { background: var(--oyster); border-radius: 99px; }
+.verification-progress::-webkit-progress-value { background: var(--sea-deep); border-radius: 99px; }
+.verification-progress::-moz-progress-bar { background: var(--sea-deep); border-radius: 99px; }
+.verification-checks { overflow: hidden; }
+.verification-check { display: flex; align-items: center; gap: 20px; padding: 26px; }
+.verification-check + .verification-check { border-top: 1px solid var(--line); }
+.verification-check-number { flex: 0 0 42px; display: grid; place-items: center; height: 42px; border: 1px solid var(--line); border-radius: 50%; font-weight: 700; }
+.verification-check-copy { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.verification-check h2 { margin: 0; font-size: 19px; }
+.verification-check p { margin-top: 6px; }
+.verification-status { flex-shrink: 0; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; font-size: 14px; font-weight: 600; background: var(--paper); }
+.verification-status-complete { color: var(--sea-deep); border-color: #a5ad98; background: #f1f2e9; }
+.registration-email-proof { padding: 18px 20px; overflow-wrap: anywhere; }
+.registration-email-proof p { margin: 8px 0; }
+.registration-email-proof small { display: block; line-height: 1.6; color: var(--ink-soft); }
+@media (max-width: 650px) {
+    .verification-check { flex-wrap: wrap; gap: 14px; padding: 20px; }
+    .verification-check-copy { flex-basis: calc(100% - 60px); }
+    .verification-status { margin-left: 56px; max-width: calc(100% - 56px); white-space: normal; }
+}

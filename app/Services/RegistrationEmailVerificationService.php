@@ -99,22 +99,4 @@ class RegistrationEmailVerificationService
         return $proof?->canCompleteRegistration() ? $proof : null;
     }
 
-    // The existing account endpoint must consume its proof atomically to prevent bypasses.
-    public function register(int $proofId, array $details): User
-    {
-        return DB::transaction(function () use ($proofId, $details): User {
-            $proof = RegistrationEmailVerification::lockForUpdate()->find($proofId);
-            if (! $proof?->canCompleteRegistration() || User::where('email', $proof->email)->exists()) {
-                throw ValidationException::withMessages(['email' => 'Please verify your email again before registering.']);
-            }
-            $user = new User([
-                'name' => $details['name'], 'email' => $proof->email,
-                'role' => $details['role'], 'password' => $details['password'],
-            ]);
-            $user->forceFill(['email_verified_at' => $proof->verified_at])->save();
-            $proof->forceFill(['consumed_at' => now()])->save();
-
-            return $user;
-        });
-    }
 }
