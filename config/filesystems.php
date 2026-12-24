@@ -3,6 +3,13 @@
 return [
     'default' => env('FILESYSTEM_DISK', 'local'),
     'disks' => [
+        'identity_documents' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/identity-documents'),
+            'visibility' => 'private',
+            'serve' => false,
+            'throw' => true,
+        ],
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),

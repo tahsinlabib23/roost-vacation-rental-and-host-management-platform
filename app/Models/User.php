@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -27,6 +28,8 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'phone_verified_at' => 'datetime',
+            'verification_exempted_at' => 'datetime',
             'password' => 'hashed',
         ];
     }
@@ -79,5 +82,40 @@ class User extends Authenticatable
     public function receivedReviews(): HasMany
     {
         return $this->hasMany(Review::class, 'reviewee_id');
+    }
+
+    public function phoneVerificationChallenges(): HasMany
+    {
+        return $this->hasMany(PhoneVerificationChallenge::class);
+    }
+
+    public function identityVerifications(): HasMany
+    {
+        return $this->hasMany(IdentityVerification::class);
+    }
+
+    public function latestIdentityVerification(): HasOne
+    {
+        return $this->hasOne(IdentityVerification::class)->latestOfMany();
+    }
+
+    public function reviewedIdentityVerifications(): HasMany
+    {
+        return $this->hasMany(IdentityVerification::class, 'reviewed_by');
+    }
+
+    public function hasLegacyVerificationExemption(): bool
+    {
+        return app()->environment('local') && $this->verification_exempted_at !== null;
+    }
+
+    public function isFullyVerified(): bool
+    {
+        return $this->hasLegacyVerificationExemption() || (
+            $this->email_verified_at !== null
+            && filled($this->phone_number)
+            && $this->phone_verified_at !== null
+            && ($this->latestIdentityVerification?->isApproved() ?? false)
+        );
     }
 }
