@@ -15,6 +15,11 @@ class IdentityVerification extends Model
     public const DOCUMENT_NATIONAL_ID = 'national_id';
     public const DOCUMENT_PASSPORT = 'passport';
 
+    public const DOCUMENT_TYPES = [
+        self::DOCUMENT_NATIONAL_ID => 'National ID',
+        self::DOCUMENT_PASSPORT => 'Passport',
+    ];
+
     protected $fillable = ['user_id', 'legal_name', 'document_type', 'document_front_path', 'document_back_path', 'submitted_at'];
 
     protected $hidden = ['document_front_path', 'document_back_path'];
@@ -37,5 +42,19 @@ class IdentityVerification extends Model
     public function isApproved(): bool
     {
         return $this->status === self::STATUS_APPROVED && $this->reviewed_by !== null && $this->reviewed_at !== null;
+    }
+
+    public function getStatusLabelAttribute(): string
+    {
+        return match (true) {
+            $this->isApproved() => 'Approved',
+            $this->status === self::STATUS_REJECTED => 'Rejected',
+            default => 'Pending review',
+        };
+    }
+
+    public function getDocumentTypeLabelAttribute(): string
+    {
+        return self::DOCUMENT_TYPES[$this->document_type] ?? 'Identity document';
     }
 }

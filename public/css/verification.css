@@ -32,6 +32,24 @@
 .phone-verification-card p { line-height: 1.7; }
 .phone-verification-help { color: var(--ink-soft); font-size: 14px; margin: 18px 0 0; }
 .phone-verification-card .button:disabled { cursor: not-allowed; opacity: .65; }
+.identity-panel { margin: 24px 0; padding: clamp(20px, 3vw, 30px); border: 1px solid var(--line); border-radius: 20px; background: #fffaf2; overflow-wrap: anywhere; }
+.identity-panel h2 { font-family: var(--serif); font-size: clamp(24px, 3vw, 30px); margin: 0 0 14px; }
+.identity-panel h3 { font-size: 18px; margin: 0; }
+.identity-panel p { line-height: 1.7; }
+.identity-upload-form { margin-top: 24px; }
+.identity-upload-form select { width: 100%; min-height: 50px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 5px 14px 5px 12px; color: var(--ink); background: var(--paper); font: inherit; }
+.identity-upload-form select:focus { outline: 2px solid var(--sea-deep); outline-offset: 2px; }
+.identity-upload-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.identity-upload-box { padding: 20px; border: 1px dashed var(--line); border-radius: 14px; min-width: 0; }
+.identity-upload-box input { min-width: 0; max-width: 100%; padding: 12px; }
+.identity-upload-box input:disabled { opacity: .6; }
+.identity-upload-help, .identity-upload-box small { color: var(--ink-soft); font-size: 14px; line-height: 1.7; }
+.identity-history-item { margin-top: 22px; padding-top: 22px; border-top: 1px solid var(--line); }
+.identity-document-links { display: flex; flex-wrap: wrap; gap: 16px; }
+.identity-document-links a { font-weight: 600; text-underline-offset: 4px; }
+.identity-history-pages, .identity-history-pages > div { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.identity-history-pages { justify-content: space-between; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
+@media (max-width: 800px) { .identity-upload-grid { grid-template-columns: 1fr; } }
 @media (max-width: 800px) { .phone-verification-grid { grid-template-columns: 1fr; } }
 @media (max-width: 650px) {
     .verification-check { flex-wrap: wrap; gap: 14px; padding: 20px; }

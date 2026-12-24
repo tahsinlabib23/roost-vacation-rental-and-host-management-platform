@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\RegistrationEmailController;
 use App\Http\Controllers\Verification\VerificationController;
 use App\Http\Controllers\Verification\PhoneVerificationController;
+use App\Http\Controllers\Verification\IdentityVerificationController;
 use App\Http\Controllers\Bookings\BookingController;
 use App\Http\Controllers\Bookings\BookingCancellationController;
 use App\Http\Controllers\Bookings\GuestPropertyController;
@@ -56,6 +57,13 @@ Route::middleware(['guest', PrivateMessagingResponse::class])->group(function ()
 });
 
 Route::middleware('auth')->group(function () {
+    Route::prefix('verification/identity')->name('verification.identity.')->middleware(PrivateMessagingResponse::class)->group(function () {
+        Route::get('/', [IdentityVerificationController::class, 'show'])->name('show');
+        Route::post('/', [IdentityVerificationController::class, 'store'])
+            ->middleware([RequireCsrfToken::class, 'throttle:identity-submissions'])->name('store');
+        Route::get('/{identityVerification}/document/{side}', [IdentityVerificationController::class, 'document'])
+            ->whereNumber('identityVerification')->where('side', 'front|back')->name('document');
+    });
     Route::prefix('verification/phone')->name('verification.phone.')->middleware(PrivateMessagingResponse::class)->group(function () {
         Route::get('/', [PhoneVerificationController::class, 'show'])->name('show');
         Route::post('/send', [PhoneVerificationController::class, 'send'])

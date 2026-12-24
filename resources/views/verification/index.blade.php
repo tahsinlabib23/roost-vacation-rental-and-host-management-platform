@@ -47,6 +47,8 @@
                         <p>{{ $check['detail'] }}</p>
                         @if ($check['key'] === 'phone')
                             <a class="verification-inline-link" href="{{ route('verification.phone.show') }}">{{ $check['complete'] && ! $verification['legacyExempt'] ? 'Manage phone number' : 'Verify phone number' }}</a>
+                        @elseif ($check['key'] === 'identity')
+                            <a class="verification-inline-link" href="{{ route('verification.identity.show') }}">View identity verification</a>
                         @endif
                     </div>
                     <span class="verification-status{{ $check['complete'] ? ' verification-status-complete' : '' }}">{{ $check['status'] }}</span>

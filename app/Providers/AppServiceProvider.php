@@ -41,6 +41,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(CleaningTask::class, CleaningTaskPolicy::class);
         Gate::policy(DatabaseNotification::class, NotificationPolicy::class);
         Gate::policy(\App\Models\Review::class, \App\Policies\ReviewPolicy::class);
+        Gate::policy(\App\Models\IdentityVerification::class, \App\Policies\IdentityVerificationPolicy::class);
         Gate::define('manage-amenity-catalog', fn ($user): bool => $user->role === 'admin');
 
         RateLimiter::for('messaging-search', function (Request $request) {
@@ -54,5 +55,6 @@ class AppServiceProvider extends ServiceProvider
         View::composer('layouts.app', AppLayoutComposer::class);
         RateLimiter::for('phone-verification-send', fn (Request $request) => Limit::perMinute(6)->by($request->user()->id));
         RateLimiter::for('phone-verification-confirm', fn (Request $request) => Limit::perMinute(10)->by($request->user()->id));
+        RateLimiter::for('identity-submissions', fn (Request $request) => Limit::perHour(10)->by($request->user()->id));
     }
 }

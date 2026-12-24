@@ -4,6 +4,7 @@
 /public/hot
 /storage/*.key
 /storage/logs/*
+/storage/app/private/identity-documents/
 /storage/framework/cache/*
 /storage/framework/sessions/*
 /storage/framework/views/*
