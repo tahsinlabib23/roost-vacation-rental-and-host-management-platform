@@ -47,7 +47,14 @@
                         </div>
                     </form>
                 @else
-                    <h2>Cancellation unavailable</h2><p role="status">{{ $cancellationProblem }}</p>
+                    <h2>Cancellation unavailable</h2>
+                    <p role="status">
+                        @if ($booking->status === 'cancelled')
+                            This booking was cancelled before cancellation history was recorded.
+                        @else
+                            {{ $cancellationProblem }}
+                        @endif
+                    </p>
                 @endif
             </section>
         </div>

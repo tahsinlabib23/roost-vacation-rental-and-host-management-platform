@@ -288,7 +288,6 @@ if (messagesApp) {
         const generation = ++pollingGeneration;
 
         try {
-            if (loadingState) loadingState.hidden = false;
             await Promise.all([
                 pollInbox(pollingController.signal),
                 pollMessages(pollingController.signal),

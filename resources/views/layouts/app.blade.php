@@ -24,16 +24,16 @@
             <div class="sidebar-context"><span class="context-label">Your space</span><span class="context-name">{{ $isAdmin ? 'Administration' : ($isHost ? 'Hosting' : 'Travel') }}</span></div>
 
             <nav class="side-nav" aria-label="Main navigation">
+                <a class="nav-link{{ request()->routeIs('dashboard') ? ' is-active' : '' }}" href="{{ route('dashboard') }}" @if (request()->routeIs('dashboard')) aria-current="page" @endif>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>
+                    <span>Overview</span>
+                </a>
                 @if ($featuresUnlocked)
                     <a class="nav-link{{ request()->routeIs('reviews.*') ? ' is-active' : '' }}" href="{{ route('reviews.index') }}" @if(request()->routeIs('reviews.*')) aria-current="page" @endif>
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9Z"/></svg>
                         <span>Reviews</span>
                     </a>
                 @endif
-                <a class="nav-link{{ request()->routeIs('dashboard') ? ' is-active' : '' }}" href="{{ route('dashboard') }}" @if (request()->routeIs('dashboard')) aria-current="page" @endif>
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>
-                    <span>Overview</span>
-                </a>
                 @if (in_array($user->role, ['guest', 'host'], true))
                     <a class="nav-link{{ request()->routeIs('verification.*') ? ' is-active' : '' }}" href="{{ route('verification.index') }}" @if (request()->routeIs('verification.*')) aria-current="page" @endif>
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 3v6c0 4-4 7-8 9-4-2-8-5-8-9V6l8-3Z"/><path d="m8 12 3 3 5-6"/></svg>
@@ -112,7 +112,7 @@
                         <span>Identity requests</span>
                     </a>
                 @endif
-                @if ($featuresUnlocked)
+                @if ($featuresUnlocked && $user->role === 'guest')
                 <a href="{{ url('/wishlist') }}" class="nav-link{{ request()->is('wishlist') ? ' is-active' : '' }}" @if(request()->is('wishlist')) aria-current="page" @endif>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5.5c-2-2-5-1.5-8 1-3-2.5-6-3-8-1-3 3 0 7 8 14 8-7 11-11 8-14Z"/></svg>
                     <span>My Wishlist</span>

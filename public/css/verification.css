@@ -43,7 +43,7 @@
 .identity-panel h3 { font-size: 18px; margin: 0; }
 .identity-panel p { line-height: 1.7; }
 .identity-upload-form { margin-top: 24px; }
-.identity-upload-form select { width: 100%; min-height: 50px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 5px 14px 5px 12px; color: var(--ink); background: var(--paper); font: inherit; }
+.identity-upload-form select { width: 100%; min-height: 50px; padding: 10px 40px 10px 14px; border: 1px solid var(--line); border-radius: 5px 14px 5px 12px; color: var(--ink); background-color: var(--paper); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2335422d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; background-size: 16px 16px; appearance: none; font: inherit; }
 .identity-upload-form select:focus { outline: 2px solid var(--sea-deep); outline-offset: 2px; }
 .identity-upload-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .identity-upload-box { padding: 20px; border: 1px dashed var(--line); border-radius: 14px; min-width: 0; }
@@ -61,6 +61,7 @@
 .identity-review-filters { display: flex; gap: 16px; flex-wrap: wrap; align-items: end; }
 .identity-review-filters .field:first-child { flex: 1 1 280px; }
 .identity-review-filters select, .identity-decision-form textarea { width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); background: var(--paper); font: inherit; }
+.identity-review-filters select { padding-right: 40px; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2335422d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; background-size: 16px 16px; }
 .identity-review-filters select:focus, .identity-decision-form textarea:focus { outline: 2px solid var(--sea-deep); outline-offset: 2px; }
 .identity-request-row { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; }
 .identity-request-copy { flex: 1 1 300px; min-width: 0; }
