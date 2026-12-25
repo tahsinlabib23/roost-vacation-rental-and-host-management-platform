@@ -49,7 +49,9 @@
                 @else
                     <h2>Cancellation unavailable</h2>
                     <p role="status">
-                        @if ($booking->status === 'cancelled')
+                        @if ($booking->request_expired)
+                            This booking request expired.
+                        @elseif ($booking->status === 'cancelled')
                             This booking was cancelled before cancellation history was recorded.
                         @else
                             {{ $cancellationProblem }}
