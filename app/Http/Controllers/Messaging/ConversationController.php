@@ -12,11 +12,30 @@ use App\Services\MessagingQueryService;
 use App\Services\MessagingService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class ConversationController extends Controller
 {
+    public static function unavailable(Request $request): JsonResponse|RedirectResponse
+    {
+        // A missing nested message must not imply that its existing chat vanished.
+        abort_if($request->route('conversation') instanceof Conversation, 404);
+        $notice = 'This conversation is no longer available. It may have been deleted.';
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => $notice,
+                'code' => 'conversation_unavailable',
+                'redirect_url' => route('messages.index', ['conversation_unavailable' => 1]),
+            ], 410)->header('Cache-Control', 'private, no-store');
+        }
+
+        return redirect()->route('messages.index')->with('status', $notice)
+            ->header('Cache-Control', 'private, no-store');
+    }
+
     public function store(
         StartConversationRequest $request,
         MessagingService $messaging,

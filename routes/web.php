@@ -246,27 +246,27 @@ Route::middleware(['auth', EnsureVerifiedAccount::class])->group(function () {
             ->middleware([RequireCsrfToken::class, 'throttle:messaging-send'])
             ->name('messages.conversations.store');
         Route::get('/messages/conversations/{conversation}', [ConversationController::class, 'show'])
-            ->whereNumber('conversation')
+            ->whereNumber('conversation')->missing([ConversationController::class, 'unavailable'])
             ->name('messages.show');
         Route::delete('/messages/conversations/{conversation}', [ConversationController::class, 'destroy'])
-            ->whereNumber('conversation')
+            ->whereNumber('conversation')->missing([ConversationController::class, 'unavailable'])
             ->middleware(RequireCsrfToken::class)
             ->name('messages.destroy');
         Route::get('/messages/conversations/{conversation}/items', [MessageController::class, 'index'])
-            ->whereNumber('conversation')
+            ->whereNumber('conversation')->missing([ConversationController::class, 'unavailable'])
             ->name('messages.items');
         Route::post('/messages/conversations/{conversation}/items', [MessageController::class, 'store'])
-            ->whereNumber('conversation')
+            ->whereNumber('conversation')->missing([ConversationController::class, 'unavailable'])
             ->middleware([RequireCsrfToken::class, 'throttle:messaging-send'])
             ->name('messages.store');
         Route::patch('/messages/conversations/{conversation}/items/{message}', [MessageController::class, 'update'])
-            ->whereNumber(['conversation', 'message'])->scopeBindings()
+            ->whereNumber(['conversation', 'message'])->scopeBindings()->missing([ConversationController::class, 'unavailable'])
             ->middleware([RequireCsrfToken::class, 'throttle:messaging-send'])->name('messages.update');
         Route::delete('/messages/conversations/{conversation}/items/{message}', [MessageController::class, 'destroy'])
-            ->whereNumber(['conversation', 'message'])->scopeBindings()
+            ->whereNumber(['conversation', 'message'])->scopeBindings()->missing([ConversationController::class, 'unavailable'])
             ->middleware([RequireCsrfToken::class, 'throttle:messaging-send'])->name('messages.delete');
         Route::post('/messages/conversations/{conversation}/read', ReadReceiptController::class)
-            ->whereNumber('conversation')
+            ->whereNumber('conversation')->missing([ConversationController::class, 'unavailable'])
             ->middleware(RequireCsrfToken::class)
             ->name('messages.read');
     });

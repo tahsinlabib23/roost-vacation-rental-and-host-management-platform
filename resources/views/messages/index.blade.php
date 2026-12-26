@@ -15,7 +15,7 @@
         class="messages-page{{ $selectedConversation ? ' has-selected-thread' : '' }}"
         data-messages-app
         data-user-id="{{ $user->id }}"
-        data-inbox-url="{{ route('messages.inbox') }}"
+        data-inbox-url="{{ route('messages.inbox', ['page' => $inbox->currentPage()]) }}"
         @if ($selectedConversation)
             data-conversation-id="{{ $selectedConversation['id'] }}"
             data-items-url="{{ route('messages.items', $selectedConversation['id']) }}"
@@ -47,6 +47,8 @@
 
         @if (session('status'))
             <div class="notice notice-success" role="status">{{ session('status') }}</div>
+        @elseif (request()->boolean('conversation_unavailable'))
+            <div class="notice" role="status">This conversation is no longer available. It may have been deleted.</div>
         @endif
 
         <div class="messages-loading-state" role="status" hidden data-messages-loading>Loading messages…</div>

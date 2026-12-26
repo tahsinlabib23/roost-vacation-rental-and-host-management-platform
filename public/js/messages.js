@@ -84,6 +84,12 @@ if (messagesApp) {
         }
 
         if (!response.ok) {
+            if (response.status === 410 && payload.code === 'conversation_unavailable') {
+                window.clearTimeout(pollingTimer);
+                pollingController?.abort();
+                pollingGeneration++;
+                window.location.replace(payload.redirect_url);
+            }
             const error = new Error(errorMessageForStatus(response.status, payload));
             error.status = response.status;
             error.payload = payload;
@@ -286,6 +292,21 @@ if (messagesApp) {
         const emptyState = inboxList.parentElement?.querySelector('.messages-empty-state');
         if (payload.data.length > 0) emptyState?.remove();
         if (inboxTotal && payload.meta) inboxTotal.textContent = String(payload.meta.total);
+
+        const currentIds = new Set(payload.data.map((conversation) => String(conversation.id)));
+        inboxList.querySelectorAll('[data-conversation-id]').forEach((node) => {
+            if (!currentIds.has(node.dataset.conversationId)) node.remove();
+        });
+        if (payload.meta?.total === 0 && !emptyState) {
+            const empty = document.createElement('div');
+            empty.className = 'messages-empty-state';
+            const heading = document.createElement('h3');
+            heading.textContent = 'No conversations yet';
+            const description = document.createElement('p');
+            description.textContent = 'Your conversations will appear here.';
+            empty.append(heading, description);
+            inboxList.before(empty);
+        }
 
         payload.data.forEach((conversation) => {
             let node = inboxList.querySelector(`[data-conversation-id="${conversation.id}"]`);
