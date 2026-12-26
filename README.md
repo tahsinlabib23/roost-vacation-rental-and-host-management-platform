@@ -91,3 +91,262 @@ and an image gallery. Drafts can be edited before publishing. Hosts can manage
 date-based availability and nightly price overrides from each property's
 calendar. Pending requests and confirmed bookings stay unavailable in quotes;
 guest booking creation remains a separate project feature.
+
+## Class Diagram (Group 9)
+
+```mermaid
+classDiagram
+    %% Identity & Roles
+    class UserAccount {
+        -UUID id
+        -String email
+        -String phone
+        -String profileStatus
+        +updateProfile() void
+        +authenticate() boolean
+    }
+    class Guest {
+        -JSON preferences
+        -Decimal trustScore
+        +searchListings() List~Property~
+        +createBooking() Booking
+    }
+    class HostBookingApproval {
+        <<Feature 5>>
+        -List~Booking~ pendingRequests
+        -BookingStatus reservationStatus
+        -Guest guestProfile
+        +reviewRequest() void
+        +approveBooking() void
+        +declineBooking() void
+    }
+    class GuestIdentityVerification {
+        <<Feature 11>>
+        -UUID verificationId
+        -File governmentIdDocument
+        -boolean emailVerified
+        -boolean phoneVerified
+        +uploadGovernmentId() void
+        +validateContactInfo() boolean
+        +runBackgroundCheck() boolean
+    }
+
+    %% Property & Booking
+    class HostPropertyListing {
+        <<Feature 1>>
+        -UUID propertyId
+        -Address address
+        -ListingStatus status
+        -List~Photo~ photoGallery
+        +configureRooms() void
+        +configureBeds() void
+        +publishListing() void
+    }
+    class PropertyRoomLayout {
+        -String roomName
+        -List~Bed~ bedConfigurations
+        -Integer maxOccupancy
+        +addBed() void
+        +removeBed() void
+        +addPhoto() void
+    }
+    class GuestBookingInstantBook {
+        <<Feature 4>>
+        -UUID bookingId
+        -BookingMode bookingMode
+        -BookingStatus status
+        -DateTime requestedAt
+        +submitRequest() void
+        +instantBook() void
+        +confirm() void
+    }
+    class CalendarAvailabilityPricing {
+        <<Feature 2>>
+        -DateRange dateRange
+        -Money nightlyRate
+        -Integer minimumStayNights
+        -Set~Date~ blockedDates
+        +setSeasonalRate() void
+        +blockDates() void
+        +calculateNightlyPrice() Money
+    }
+
+    %% Guest Experience
+    class AdvancedSearchGeoFilters {
+        <<Feature 3>>
+        -GeoPoint location
+        -Date checkIn
+        -Date checkOut
+        -Integer guestCount
+        -Range~Money~ priceRange
+        +searchByLocation() List~Property~
+        +filterByCapacity() List~Property~
+        +filterByAmenity() List~Property~
+    }
+    class GuestWishlistNeighborhoodCollections {
+        <<Feature 18>>
+        -UUID wishlistId
+        -String name
+        -List~Property~ savedProperties
+        -Visibility visibility
+        +saveProperty() void
+        +organizeCollection() void
+        +shareWishlist() void
+    }
+    class TwoWayReviewRating {
+        <<Feature 10>>
+        -UUID reviewId
+        -User author
+        -User subject
+        -Integer score
+        +submitGuestReview() void
+        +submitHostReview() void
+        +calculateRating() Decimal
+    }
+    class SecureGuestHostMessaging {
+        <<Feature 6>>
+        -UUID threadId
+        -List~User~ participants
+        -List~Message~ messages
+        -boolean encrypted
+        +sendSecureMessage() void
+        +shareHouseRules() void
+        +supportStay() void
+    }
+
+    %% Operations & Finance
+    class HostEarningsPayoutLedger {
+        <<Feature 12>>
+        -Money grossEarnings
+        -Money platformFee
+        -Money netPayout
+        -PayoutStatus payoutStatus
+        +recordEarning() void
+        +calculateNetPayout() Money
+        +issueHostPayout() void
+    }
+    class DamageDepositSecurityHold {
+        <<Feature 7>>
+        -Money amount
+        -UUID holdId
+        -HoldStatus authorizationStatus
+        +preAuthorize() void
+        +releaseHold() void
+        +submitDamageClaim() void
+    }
+    class DigitalCheckInAccessCodes {
+        <<Feature 8>>
+        -String accessCode
+        -String smartLockId
+        -String checkInInstructions
+        +provisionAccessCode() void
+        +deliverInstructions() void
+        +revokeCode() void
+    }
+    class CleaningTurnoverScheduler {
+        <<Feature 9>>
+        -UUID taskId
+        -DateTimeRange checkoutWindow
+        -DateTimeRange checkinWindow
+        -CleaningCrew crew
+        +scheduleTurnover() void
+        +assignCrew() void
+        +markComplete() void
+    }
+
+    %% Trust & Communication
+    class FlexibleCancellationPolicy {
+        <<Feature 13>>
+        -PolicyTier tier
+        -Integer noticePeriodHours
+        -JSON refundRules
+        +calculateRefund() Money
+        +enforcePolicy() void
+        +updatePolicy() void
+    }
+    class PromotionalCouponDiscounts {
+        <<Feature 15>>
+        -String code
+        -DiscountType discountType
+        -Decimal value
+        -DateRange validPeriod
+        +createCoupon() void
+        +validateCoupon() boolean
+        +applyDiscount() Money
+    }
+    class DisputeResolutionMediation {
+        <<Feature 14>>
+        -UUID caseId
+        -String reason
+        -DisputeStatus status
+        -String resolution
+        +openCase() void
+        +submitEvidence() void
+        +mediate() void
+        +closeCase() void
+    }
+    class StayRemindersNotificationEngine {
+        <<Feature 19>>
+        -UUID notificationId
+        -NotificationChannel channel
+        -DateTime triggerAt
+        -String template
+        +scheduleCheckInReminder() void
+        +sendHouseGuidebook() void
+        +sendDepartureGuidelines() void
+    }
+
+    %% Administration
+    class CoHostPermissionsDelegation {
+        <<Feature 16>>
+        -HostRole role
+        -Set~Permission~ permissions
+        -DateTime effectiveFrom
+        +grantAccess() void
+        +updatePermissions() void
+        +revokeAccess() void
+    }
+    class AmenitySafetyTaxonomy {
+        <<Feature 17>>
+        -AmenityCategory category
+        -boolean safetyFlag
+        -Set~String~ accessibilityTags
+        +createCategory() void
+        +classifyAmenity() void
+        +listSafetyFeatures() List~String~
+    }
+    class PlatformAdminOversightAnalytics {
+        <<Feature 20>>
+        -Money grossMerchandiseValue
+        -Integer activeInventory
+        -Money commissionRevenue
+        -DateRange reportPeriod
+        +calculateGMV() Money
+        +trackInventory() Integer
+        +generateAnalyticsDashboard() Report
+    }
+
+    %% Relationships
+    UserAccount "1" --> "1..*" HostPropertyListing : owns
+    UserAccount "1" --> "0..*" GuestIdentityVerification : requires
+    UserAccount "1" --> "0..*" CoHostPermissionsDelegation : delegates
+    Guest "1" --> "0..*" GuestBookingInstantBook : creates
+    Guest "1" --> "0..*" AdvancedSearchGeoFilters : searches
+    Guest "1" --> "0..*" GuestWishlistNeighborhoodCollections : organizes
+    HostBookingApproval "1" --> "0..*" GuestBookingInstantBook : receives
+    HostPropertyListing "1" *-- "1..*" PropertyRoomLayout : contains
+    HostPropertyListing "1" --> "1" CalendarAvailabilityPricing : priced by
+    HostPropertyListing "1" --> "0..*" AmenitySafetyTaxonomy : uses
+    HostPropertyListing "1" --> "0..*" PromotionalCouponDiscounts : offers
+    GuestBookingInstantBook "1" --> "0..2" TwoWayReviewRating : enables
+    GuestBookingInstantBook "1" --> "0..1" DamageDepositSecurityHold : holds
+    GuestBookingInstantBook "1" --> "1" FlexibleCancellationPolicy : governed by
+    GuestBookingInstantBook "1" --> "0..1" DigitalCheckInAccessCodes : triggers
+    GuestBookingInstantBook "1" --> "0..*" StayRemindersNotificationEngine : triggers
+    DamageDepositSecurityHold "1" --> "0..*" HostEarningsPayoutLedger : settles
+    DamageDepositSecurityHold "1" --> "0..*" DisputeResolutionMediation : may open
+    SecureGuestHostMessaging "1" --> "0..*" GuestBookingInstantBook : supports
+    CleaningTurnoverScheduler "1" --> "0..*" GuestBookingInstantBook : supports
+    PlatformAdminOversightAnalytics "1" --> "0..*" HostEarningsPayoutLedger : aggregates
+    PlatformAdminOversightAnalytics "1" --> "0..*" HostPropertyListing : reports
+```
