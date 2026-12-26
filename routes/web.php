@@ -44,7 +44,6 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
-<<<<<<< HEAD
     Route::get('/reviews', [\App\Http\Controllers\ReviewController::class, 'index'])->name('reviews.index');
     Route::get('/reviews/written', [\App\Http\Controllers\ReviewController::class, 'index'])->defaults('section', 'written')->name('reviews.written');
     Route::get('/reviews/pending', [\App\Http\Controllers\ReviewController::class, 'index'])->defaults('section', 'pending')->name('reviews.pending');
@@ -57,10 +56,9 @@ Route::middleware('auth')->group(function () {
         ->whereNumber('booking')->middleware([RequireCsrfToken::class, 'throttle:20,1'])->name('reviews.store');
     Route::get('/reviews/{review}', [\App\Http\Controllers\ReviewController::class, 'show'])
         ->whereNumber('review')->name('reviews.show');
-=======
+
     Route::post('/bookings', [BookingController::class, 'store'])->name('bookings.store');
     Route::delete('/bookings/{booking}', [BookingController::class, 'destroy'])->whereNumber('booking')->name('bookings.destroy');
->>>>>>> 3d4b2eb (Implement security deposits, host earnings ledger, wishlists, co-host delegation, and admin oversight)
 
     Route::get('/properties/create', [PropertyController::class, 'create'])->name('properties.create');
     Route::post('/properties', [PropertyController::class, 'store'])->name('properties.store');
