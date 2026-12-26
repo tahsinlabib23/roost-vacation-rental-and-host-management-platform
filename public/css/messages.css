@@ -52,8 +52,8 @@
 .messages-page .messages-thread {
     min-width: 0;
     border: 1px solid var(--line);
-    background: rgba(245, 237, 223, .78);
-    box-shadow: 0 16px 42px rgba(41, 37, 29, .055);
+    background: rgba(245, 237, 223, 0.78);
+    box-shadow: 0 16px 42px rgba(41, 37, 29, 0.055);
 }
 
 .messages-page .message-search {
@@ -89,7 +89,7 @@
     color: var(--ink);
     font-family: var(--serif);
     font-weight: 500;
-    letter-spacing: -.025em;
+    letter-spacing: -0.025em;
 }
 
 .messages-page .messages-section-heading h2 {
@@ -137,9 +137,11 @@
     border: 1px solid #c9bda9;
     border-radius: 13px 6px 13px 6px;
     color: var(--ink);
-    background: rgba(255, 255, 255, .74);
+    background: rgba(255, 255, 255, 0.74);
     line-height: 1.45;
-    transition: border-color var(--dp-motion-interaction), box-shadow var(--dp-motion-interaction);
+    transition:
+        border-color var(--dp-motion-interaction),
+        box-shadow var(--dp-motion-interaction);
 }
 
 .messages-page .form-field textarea {
@@ -152,7 +154,7 @@
 .messages-page .form-field input:focus,
 .messages-page .form-field textarea:focus {
     border-color: var(--sea-deep);
-    box-shadow: 0 0 0 3px rgba(53, 66, 45, .08);
+    box-shadow: 0 0 0 3px rgba(53, 66, 45, 0.08);
 }
 
 .messages-page .field-error,
@@ -176,7 +178,7 @@
     border-radius: 13px 6px 13px 6px;
     color: #f5eddf;
     background: var(--sea-deep);
-    box-shadow: 0 7px 18px rgba(53, 66, 45, .16);
+    box-shadow: 0 7px 18px rgba(53, 66, 45, 0.16);
 }
 
 .messages-page .primary-button:hover {
@@ -187,7 +189,7 @@
 .messages-page .primary-button:disabled,
 .messages-page .text-button:disabled {
     cursor: wait;
-    opacity: .58;
+    opacity: 0.58;
 }
 
 .messages-page .message-search-button {
@@ -203,7 +205,7 @@
     overflow: hidden;
     border: 1px solid #d8cebd;
     border-radius: 14px 6px 13px 6px;
-    background: rgba(255, 255, 255, .58);
+    background: rgba(255, 255, 255, 0.58);
 }
 
 .messages-page .message-search-result summary {
@@ -222,7 +224,7 @@
 }
 
 .messages-page .message-search-result summary:hover {
-    background: rgba(221, 213, 195, .35);
+    background: rgba(221, 213, 195, 0.35);
 }
 
 .messages-page .message-search-result summary > span:first-child {
@@ -259,7 +261,7 @@
     gap: 12px;
     padding: 14px;
     border-top: 1px solid #d8cebd;
-    background: rgba(238, 230, 214, .42);
+    background: rgba(238, 230, 214, 0.42);
 }
 
 .messages-page .first-message-form .message-form-status {
@@ -320,13 +322,15 @@
     border-radius: 15px 6px 14px 6px;
     color: var(--ink);
     text-decoration: none;
-    transition: background-color var(--dp-motion-interaction), border-color var(--dp-motion-interaction);
+    transition:
+        background-color var(--dp-motion-interaction),
+        border-color var(--dp-motion-interaction);
 }
 
 .messages-page .conversation-list-item:hover {
     border-color: #d8cebd;
     color: var(--ink);
-    background: rgba(255, 255, 255, .54);
+    background: rgba(255, 255, 255, 0.54);
 }
 
 .messages-page .conversation-list-item.is-selected {
@@ -336,7 +340,7 @@
 
 .messages-page .conversation-list-item .avatar,
 .messages-page .thread-header .avatar {
-    border-color: rgba(53, 66, 45, .12);
+    border-color: rgba(53, 66, 45, 0.12);
     color: var(--sea-deep);
     background: #d6ddc2;
 }
@@ -397,7 +401,7 @@
     overflow: hidden;
     border-left: 0;
     border-radius: 0 22px 11px 0 / 0 17px 15px 0;
-    background: rgba(250, 246, 238, .82);
+    background: rgba(250, 246, 238, 0.82);
 }
 
 .messages-page .messages-no-selection {
@@ -436,7 +440,7 @@
     gap: 12px;
     padding: 17px 20px;
     border-bottom: 1px solid var(--line);
-    background: rgba(245, 237, 223, .76);
+    background: rgba(245, 237, 223, 0.76);
 }
 
 .messages-page .thread-partner {
@@ -525,8 +529,8 @@
     padding: 11px 13px 8px;
     border: 1px solid #d9cfbe;
     border-radius: 17px 8px 16px 7px;
-    background: rgba(255, 255, 255, .82);
-    box-shadow: 0 5px 15px rgba(41, 37, 29, .045);
+    background: rgba(255, 255, 255, 0.82);
+    box-shadow: 0 5px 15px rgba(41, 37, 29, 0.045);
 }
 
 .messages-page .is-mine .message-bubble {
@@ -580,7 +584,7 @@
     border-radius: 999px;
     color: var(--sea-deep);
     background: #edf3dd;
-    box-shadow: 0 8px 22px rgba(41, 37, 29, .14);
+    box-shadow: 0 8px 22px rgba(41, 37, 29, 0.14);
 }
 
 .messages-page .message-composer {
@@ -591,7 +595,7 @@
     gap: 10px;
     padding: 13px 16px 15px;
     border-top: 1px solid var(--line);
-    background: rgba(245, 237, 223, .9);
+    background: rgba(245, 237, 223, 0.9);
 }
 
 .messages-page .message-composer .form-field textarea {
@@ -613,7 +617,7 @@
     display: flex;
     justify-content: flex-end;
     padding: 0 16px 7px;
-    background: rgba(245, 237, 223, .9);
+    background: rgba(245, 237, 223, 0.9);
 }
 
 .messages-page .text-button {
@@ -788,7 +792,7 @@
 
     .messages-page .delete-conversation-button::after {
         display: block;
-        content: 'Delete';
+        content: "Delete";
         text-indent: 0;
     }
 

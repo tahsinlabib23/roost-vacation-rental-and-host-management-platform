@@ -69,7 +69,7 @@
     font-family: var(--serif);
     font-size: 25px;
     font-weight: 400;
-    letter-spacing: -.03em;
+    letter-spacing: -0.03em;
     line-height: 1.15;
 }
 
@@ -166,7 +166,7 @@
 .booking-field textarea:focus {
     border-color: var(--sea-deep);
     outline: 0;
-    box-shadow: 0 0 0 3px rgba(53, 66, 45, .12);
+    box-shadow: 0 0 0 3px rgba(53, 66, 45, 0.12);
 }
 
 .booking-field [aria-invalid="true"] {

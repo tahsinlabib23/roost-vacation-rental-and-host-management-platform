@@ -22,7 +22,7 @@
     font-family: var(--serif);
     font-size: 21px;
     font-weight: 400;
-    letter-spacing: -.02em;
+    letter-spacing: -0.02em;
     line-height: 1.2;
 }
 
@@ -51,7 +51,7 @@
     font-size: clamp(32px, 4vw, 40px);
     font-variant-numeric: tabular-nums;
     font-weight: 700;
-    letter-spacing: .14em;
+    letter-spacing: 0.14em;
     line-height: 1.5;
 }
 
