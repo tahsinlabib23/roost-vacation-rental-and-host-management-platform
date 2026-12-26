@@ -48,5 +48,28 @@
         </form>
     @endif
 
+    <template data-message-actions-template>@include('messages.partials.message-actions')</template>
+
+    <form class="message-editor" data-message-edit-form hidden>
+        <h3>Editing message</h3>
+        <label for="message-edit-body">Message</label>
+        <textarea id="message-edit-body" name="body" rows="3" maxlength="2000" required></textarea>
+        <p class="message-action-status" data-edit-status role="status" hidden></p>
+        <div class="message-editor-buttons">
+            <button type="button" class="message-secondary-button" data-cancel-edit>Cancel</button>
+            <button type="submit" class="message-primary-button">Save changes</button>
+        </div>
+    </form>
+
+    <dialog class="message-delete-dialog" data-delete-message-dialog aria-labelledby="delete-message-title">
+        <h2 id="delete-message-title">Delete this message?</h2>
+        <p>The text will be removed for both participants. A deleted-message notice will remain.</p>
+        <p class="message-action-status" data-delete-status role="alert" hidden></p>
+        <div class="message-editor-buttons">
+            <button type="button" class="message-secondary-button" data-cancel-delete>Cancel</button>
+            <button type="button" class="message-danger-button" data-confirm-delete>Delete message</button>
+        </div>
+    </dialog>
+
     @include('messages.partials.composer', ['conversationId' => $conversation['id']])
 @endif

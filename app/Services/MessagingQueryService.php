@@ -25,7 +25,7 @@ class MessagingQueryService
                 'property:id,title',
                 'guest:id,name',
                 'host:id,name',
-                'latestMessage:id,conversation_id,sender_id,body,read_at,created_at',
+                'latestMessage:id,conversation_id,sender_id,body,read_at,created_at,deleted_at',
             ])
             ->withCount([
                 'messages as unread_count' => fn ($query) => $query
@@ -85,7 +85,7 @@ class MessagingQueryService
             'property:id,title',
             'guest:id,name',
             'host:id,name',
-            'latestMessage:id,conversation_id,sender_id,body,read_at,created_at',
+            'latestMessage:id,conversation_id,sender_id,body,read_at,created_at,deleted_at',
         ]);
 
         if (! isset($conversation->unread_count)) {
@@ -104,10 +104,11 @@ class MessagingQueryService
         User $user,
         ?int $beforeId = null,
         ?int $afterId = null,
+        array $syncIds = [],
     ): array {
         $query = Message::query()
             ->where('conversation_id', $conversation->id)
-            ->select(['id', 'conversation_id', 'sender_id', 'body', 'read_at', 'created_at']);
+            ->select(['id', 'conversation_id', 'sender_id', 'body', 'read_at', 'created_at', 'edited_at', 'deleted_at']);
 
         if ($afterId !== null) {
             $query->where('id', '>', $afterId)->orderBy('id');
@@ -124,14 +125,15 @@ class MessagingQueryService
             $messages = $messages->reverse()->values();
         }
 
-        $items = $messages->map(fn (Message $message) => [
-            'id' => $message->id,
-            'sender_id' => $message->sender_id,
-            'body' => $message->body,
-            'read_at' => $message->read_at?->toISOString(),
-            'created_at' => $message->created_at->toISOString(),
-            'is_mine' => $message->sender_id === $user->id,
-        ])->all();
+        $items = $messages->map(fn (Message $message) => $this->messagePayload($message, $user))->all();
+
+        // Reconcile already-rendered messages too; an ID-only new-message cursor
+        // cannot discover edits/deletions of older messages. Requests are bounded.
+        $updates = $syncIds === [] ? [] : Message::query()
+            ->where('conversation_id', $conversation->id)->whereIn('id', $syncIds)
+            ->where(fn ($query) => $query->whereNotNull('edited_at')->orWhereNotNull('deleted_at'))
+            ->orderBy('id')->get()
+            ->map(fn (Message $message) => $this->messagePayload($message, $user))->all();
 
         $partnerReadThroughId = Message::query()
             ->where('conversation_id', $conversation->id)
@@ -141,6 +143,7 @@ class MessagingQueryService
 
         return [
             'data' => $items,
+            'updates' => $updates,
             'has_more' => $hasMore,
             'before_id' => $items[0]['id'] ?? null,
             'after_id' => $items !== [] ? $items[array_key_last($items)]['id'] : null,
@@ -183,12 +186,31 @@ class MessagingQueryService
             ],
             'latest_message' => $latest ? [
                 'id' => $latest->id,
-                'body' => $latest->body,
+                'body' => $latest->deleted_at ? 'This message was deleted.' : $latest->body,
                 'sender_id' => $latest->sender_id,
                 'created_at' => $latest->created_at->toISOString(),
             ] : null,
             'unread_count' => (int) ($conversation->unread_count ?? 0),
             'last_message_at' => $conversation->last_message_at?->toISOString(),
+        ];
+    }
+
+    public function messagePayload(Message $message, User $user): array
+    {
+        $canManage = $message->sender_id === $user->id && $message->deleted_at === null;
+
+        return [
+            'id' => $message->id,
+            'conversation_id' => $message->conversation_id,
+            'sender_id' => $message->sender_id,
+            'body' => $message->deleted_at ? 'This message was deleted.' : $message->body,
+            'read_at' => $message->read_at?->toISOString(),
+            'created_at' => $message->created_at->toISOString(),
+            'edited_at' => $message->edited_at?->toISOString(),
+            'deleted_at' => $message->deleted_at?->toISOString(),
+            'is_mine' => $message->sender_id === $user->id,
+            'update_url' => $canManage ? route('messages.update', [$message->conversation_id, $message->id]) : null,
+            'delete_url' => $canManage ? route('messages.delete', [$message->conversation_id, $message->id]) : null,
         ];
     }
 

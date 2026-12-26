@@ -112,6 +112,39 @@ class MessagingService
         }, 3);
     }
 
+    public function updateMessage(User $sender, Conversation $conversation, Message $message, string $body): Message
+    {
+        return $this->changeMessage($sender, $conversation, $message, 'update', function (Message $locked) use ($body): void {
+            if ($locked->body !== $body) {
+                $locked->forceFill(['body' => $body, 'edited_at' => now()])->save();
+            }
+        });
+    }
+
+    public function deleteMessage(User $sender, Conversation $conversation, Message $message): Message
+    {
+        return $this->changeMessage($sender, $conversation, $message, 'delete', function (Message $locked): void {
+            if ($locked->deleted_at === null) {
+                $locked->forceFill(['body' => '', 'deleted_at' => now()])->save();
+            }
+        });
+    }
+
+    private function changeMessage(User $sender, Conversation $conversation, Message $message, string $ability, callable $change): Message
+    {
+        return DB::transaction(function () use ($sender, $conversation, $message, $ability, $change) {
+            // Use the same parent-first lock order as sending/read receipts.
+            $lockedConversation = Conversation::query()->lockForUpdate()->findOrFail($conversation->id);
+            $locked = $lockedConversation->messages()->lockForUpdate()->findOrFail($message->id);
+            $locked->setRelation('conversation', $lockedConversation);
+            Gate::forUser($sender)->authorize($ability, $locked);
+            $locked->original_body_hash ??= hash('sha256', $locked->body);
+            $change($locked);
+
+            return $locked;
+        }, 3);
+    }
+
     private function storeMessage(
         Conversation $conversation,
         User $sender,
@@ -158,7 +191,8 @@ class MessagingService
 
     private function resolveRetry(Message $existing, Conversation $conversation, string $body): Message
     {
-        if ($existing->conversation_id !== $conversation->id || $existing->body !== $body) {
+        if ($existing->conversation_id !== $conversation->id
+            || ! hash_equals($existing->original_body_hash ?? hash('sha256', $existing->body), hash('sha256', $body))) {
             throw new MessageConflictException;
         }
 

@@ -7,7 +7,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Messaging\InboxRequest;
 use App\Http\Requests\Messaging\StartConversationRequest;
 use App\Models\Conversation;
-use App\Models\Message;
 use App\Models\Property;
 use App\Services\MessagingQueryService;
 use App\Services\MessagingService;
@@ -43,7 +42,7 @@ class ConversationController extends Controller
         if ($request->expectsJson()) {
             return response()->json([
                 'conversation' => $queries->conversation($message->conversation, $request->user()),
-                'message' => $this->messagePayload($message, $request->user()->id),
+                'message' => $queries->messagePayload($message, $request->user()),
             ], 201);
         }
 
@@ -77,18 +76,5 @@ class ConversationController extends Controller
         return redirect()
             ->route('messages.index')
             ->with('status', 'The conversation and its messages were deleted.');
-    }
-
-    private function messagePayload(Message $message, int $userId): array
-    {
-        return [
-            'id' => $message->id,
-            'conversation_id' => $message->conversation_id,
-            'sender_id' => $message->sender_id,
-            'body' => $message->body,
-            'read_at' => $message->read_at?->toISOString(),
-            'created_at' => $message->created_at->toISOString(),
-            'is_mine' => $message->sender_id === $userId,
-        ];
     }
 }

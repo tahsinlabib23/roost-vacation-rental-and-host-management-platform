@@ -20,10 +20,20 @@ use App\Http\Controllers\AccountAccessController;
 use App\Http\Controllers\WishlistController;
 use App\Http\Controllers\Admin\AmenityCatalogController;
 use App\Http\Controllers\Admin\IdentityReviewController;
+use App\Http\Controllers\Admin\OversightDashboardController;
+use App\Http\Controllers\BookingController as LegacyBookingController;
+use App\Http\Controllers\CoHostController;
+use App\Http\Controllers\HostEarningsController;
 use App\Http\Controllers\Messaging\ConversationController;
 use App\Http\Controllers\Messaging\HostSearchController;
 use App\Http\Controllers\Messaging\InboxController;
+
 use App\Http\Controllers\Messaging\MessageController;
+# it Import a class name so the file can refer to it simply as MessageController, 
+# instead of using the full namespace path every time it is referenced in the code. 
+#This makes the code cleaner and easier to read.
+
+
 use App\Http\Controllers\Messaging\ReadReceiptController;
 use App\Http\Controllers\Notifications\NotificationController;
 use App\Http\Controllers\Promotions\HostPromotionController;
@@ -31,16 +41,21 @@ use App\Http\Controllers\Promotions\ApplyPromotionController;
 use App\Http\Controllers\Promotions\GuestPromotionPreviewController;
 use App\Http\Controllers\PropertyController;
 use App\Http\Controllers\PropertyCalendarController;
+use App\Http\Controllers\SecurityDepositController;
+use App\Http\Controllers\WishlistCollectionController;
 use App\Http\Middleware\PrivateMessagingResponse;
 use App\Http\Middleware\RequireCsrfToken;
 use App\Http\Middleware\EnsureVerifiedAccount;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
+Route::get('/', function () { 
+# when When the browser sends a GET request to /
+# Laravel runs this anonymous function
+
     return auth()->check()
-        ? redirect()->route('dashboard')
-        : redirect()->route('login');
-})->name('home');
+        ? redirect()->route('dashboard') #if true
+        : redirect()->route('login'); #else
+})->name('home');# home is the name of the route
 
 Route::middleware(['guest', PrivateMessagingResponse::class])->group(function () {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
@@ -168,6 +183,8 @@ Route::middleware(['auth', EnsureVerifiedAccount::class])->group(function () {
             Route::patch('/{notification}/read', 'markAsRead')->whereUuid('notification')->name('read');
         });
     });
+    Route::post('/bookings', [LegacyBookingController::class, 'store'])->middleware([RequireCsrfToken::class, 'throttle:20,1'])->name('bookings.legacy-store');
+    Route::delete('/bookings/{booking}', [LegacyBookingController::class, 'destroy'])->whereNumber('booking')->name('bookings.destroy');
 
     Route::get('/properties/create', [PropertyController::class, 'create'])->name('properties.create');
     Route::post('/properties', [PropertyController::class, 'store'])->name('properties.store');
@@ -241,11 +258,89 @@ Route::middleware(['auth', EnsureVerifiedAccount::class])->group(function () {
             ->whereNumber('conversation')
             ->middleware([RequireCsrfToken::class, 'throttle:messaging-send'])
             ->name('messages.store');
+        Route::patch('/messages/conversations/{conversation}/items/{message}', [MessageController::class, 'update'])
+            ->whereNumber(['conversation', 'message'])->scopeBindings()
+            ->middleware([RequireCsrfToken::class, 'throttle:messaging-send'])->name('messages.update');
+        Route::delete('/messages/conversations/{conversation}/items/{message}', [MessageController::class, 'destroy'])
+            ->whereNumber(['conversation', 'message'])->scopeBindings()
+            ->middleware([RequireCsrfToken::class, 'throttle:messaging-send'])->name('messages.delete');
         Route::post('/messages/conversations/{conversation}/read', ReadReceiptController::class)
             ->whereNumber('conversation')
             ->middleware(RequireCsrfToken::class)
             ->name('messages.read');
     });
 
+    Route::prefix('deposits')
+        ->name('deposits.')
+        ->controller(SecurityDepositController::class)
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'store')->name('store');
+            Route::get('/{deposit}', 'show')->whereNumber('deposit')->name('show');
+            Route::post('/{deposit}/release', 'release')->whereNumber('deposit')->name('release');
+            Route::post('/{deposit}/claim', 'claim')->whereNumber('deposit')->name('claim');
+            Route::post('/{deposit}/dispute', 'dispute')->whereNumber('deposit')->name('dispute');
+            Route::post('/{deposit}/resolve', 'resolve')->whereNumber('deposit')->name('resolve');
+            Route::delete('/{deposit}', 'destroy')->whereNumber('deposit')->name('destroy');
+        });
+
+    Route::prefix('earnings')
+        ->name('earnings.')
+        ->controller(HostEarningsController::class)
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/accounts', 'storeAccount')->name('accounts.store');
+            Route::delete('/accounts/{account}', 'destroyAccount')->whereNumber('account')->name('accounts.destroy');
+            Route::post('/payouts', 'requestPayout')->name('payouts.store');
+            Route::delete('/payouts/{batch}', 'destroyPayout')->whereNumber('batch')->name('payouts.destroy');
+            Route::get('/export', 'exportCsv')->name('export');
+        });
+
+    Route::prefix('wishlists')
+        ->name('wishlists.')
+        ->controller(WishlistCollectionController::class)
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'store')->name('store');
+            Route::get('/{collection}', 'show')->whereNumber('collection')->name('show');
+            Route::put('/{collection}', 'update')->whereNumber('collection')->name('update');
+            Route::delete('/{collection}', 'destroy')->whereNumber('collection')->name('destroy');
+            Route::post('/{collection}/items', 'addProperty')->whereNumber('collection')->name('items.store');
+            Route::delete('/{collection}/items/{property}', 'removeProperty')->whereNumber(['collection', 'property'])->name('items.destroy');
+            Route::post('/quick-save/{property}', 'toggleQuickSave')->whereNumber('property')->name('quick-save');
+        });
+
+    Route::prefix('co-hosts')
+        ->name('cohosts.')
+        ->controller(CoHostController::class)
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/invite', 'invite')->name('invite');
+            Route::patch('/{coHost}/permissions', 'updatePermissions')->whereNumber('coHost')->name('permissions.update');
+            Route::post('/{coHost}/accept', 'accept')->whereNumber('coHost')->name('accept');
+            Route::post('/{coHost}/decline', 'decline')->whereNumber('coHost')->name('decline');
+            Route::delete('/{coHost}', 'revoke')->whereNumber('coHost')->name('revoke');
+            Route::delete('/{coHost}/remove', 'destroy')->whereNumber('coHost')->name('destroy');
+        });
+
+    Route::prefix('admin/oversight')
+        ->name('admin.oversight.')
+        ->middleware('can:access-admin-oversight')
+        ->controller(OversightDashboardController::class)
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::patch('/properties/{property}/toggle', 'togglePropertyStatus')->whereNumber('property')->name('properties.toggle');
+            Route::patch('/users/{user}/toggle', 'toggleUserSuspension')->whereNumber('user')->name('users.toggle');
+            Route::delete('/users/{user}', 'destroyUser')->whereNumber('user')->name('users.destroy');
+            Route::patch('/co-hosts/{coHost}/toggle', 'toggleCoHostSuspension')->whereNumber('coHost')->name('cohosts.toggle');
+            Route::delete('/co-hosts/{coHost}', 'destroyCoHost')->whereNumber('coHost')->name('cohosts.destroy');
+            Route::patch('/payouts/{batch}/paid', 'markPayoutPaid')->whereNumber('batch')->name('payouts.paid');
+            Route::post('/logs/{action}/undo', 'undoModerationAction')->whereNumber('action')->name('logs.undo');
+            Route::delete('/logs/{action}', 'destroyLog')->whereNumber('action')->name('logs.destroy');
+        });
+
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 });
+
+Route::get('/wishlists/shared/{token}', [WishlistCollectionController::class, 'shared'])
+    ->name('wishlists.shared');

@@ -14,6 +14,15 @@ if (messagesApp) {
     const failureState = messagesApp.querySelector('[data-messages-failure]');
     const newMessagesButton = messagesApp.querySelector('[data-new-messages]');
     const readForm = messagesApp.querySelector('[data-read-form]');
+    const editForm = messagesApp.querySelector('[data-message-edit-form]');
+    const editBody = editForm?.querySelector('[name="body"]');
+    const editStatus = messagesApp.querySelector('[data-edit-status]');
+    const deleteDialog = messagesApp.querySelector('[data-delete-message-dialog]');
+    const deleteStatus = messagesApp.querySelector('[data-delete-status]');
+    const composer = messagesApp.querySelector('.message-composer');
+    let editingRow = null;
+    let deletingRow = null;
+    let mutationInFlight = false;
     const renderedMessageIds = new Set(
         [...messagesApp.querySelectorAll('[data-message-id]')]
             .map((node) => Number(node.dataset.messageId))
@@ -46,6 +55,7 @@ if (messagesApp) {
         if (status === 401) return 'Your session has expired. Sign in again to continue.';
         if (status === 419) return 'This page has expired. Refresh it before sending again.';
         if (status === 403) return 'You no longer have access to this conversation.';
+        if (status === 404) return 'This message or conversation is no longer available. Refresh the page.';
         if (status === 429) return 'Too many requests. Wait a moment and try again.';
         if (status === 422 && payload.errors) {
             return Object.values(payload.errors).flat().join(' ');
@@ -114,11 +124,15 @@ if (messagesApp) {
         article.className = `message-row ${message.is_mine ? 'is-mine' : 'is-theirs'}`;
         article.dataset.messageId = String(message.id);
         article.dataset.messageDirection = message.is_mine ? 'outgoing' : 'incoming';
+        article.dataset.updateUrl = message.update_url || '';
+        article.dataset.deleteUrl = message.delete_url || '';
+        article.classList.toggle('is-deleted', Boolean(message.deleted_at));
 
         const bubble = document.createElement('div');
         bubble.className = 'message-bubble';
 
         const body = document.createElement('p');
+        body.dataset.messageBody = '';
         body.textContent = message.body;
 
         const footer = document.createElement('footer');
@@ -127,18 +141,57 @@ if (messagesApp) {
         time.textContent = formatTime(message.created_at);
         footer.append(time);
 
+        const edited = document.createElement('span');
+        edited.dataset.messageEdited = '';
+        edited.textContent = 'Edited';
+        edited.hidden = !message.edited_at || Boolean(message.deleted_at);
+        footer.append(edited);
+
         if (message.is_mine) {
             const receipt = document.createElement('span');
             receipt.dataset.messageReceipt = '';
             receipt.textContent = 'Read';
-            receipt.hidden = true;
+            receipt.hidden = !message.read_at || Boolean(message.deleted_at);
             footer.append(receipt);
         }
 
         bubble.append(body, footer);
         article.append(bubble);
 
+        if (message.is_mine && !message.deleted_at) {
+            const template = messagesApp.querySelector('[data-message-actions-template]');
+            if (template) {
+                article.append(template.content.cloneNode(true));
+                article.querySelector('[data-message-actions]').hidden = false;
+            }
+        }
+
         return article;
+    };
+
+    const closeEditor = () => {
+        const previousRow = editingRow;
+        editingRow = null;
+        if (editForm) editForm.hidden = true;
+        if (composer) composer.hidden = false;
+        previousRow?.querySelector('[data-message-actions] summary')?.focus();
+    };
+
+    const applyMessageUpdate = (message) => {
+        const row = history?.querySelector(`[data-message-id="${Number(message.id)}"]`);
+        if (!row) return;
+        row.querySelector('[data-message-body]').textContent = message.body;
+        row.dataset.updateUrl = message.update_url || '';
+        row.dataset.deleteUrl = message.delete_url || '';
+        row.classList.toggle('is-deleted', Boolean(message.deleted_at));
+        const edited = row.querySelector('[data-message-edited]');
+        if (edited) edited.hidden = !message.edited_at || Boolean(message.deleted_at);
+        if (message.deleted_at) {
+            row.querySelector('[data-message-actions]')?.remove();
+            const receipt = row.querySelector('[data-message-receipt]');
+            if (receipt) receipt.hidden = true;
+            if (editingRow === row) closeEditor();
+        }
     };
 
     const appendMessage = (message, forceScroll = false) => {
@@ -164,7 +217,7 @@ if (messagesApp) {
 
         messagesApp.querySelectorAll('[data-message-direction="outgoing"][data-message-id]').forEach((row) => {
             const receipt = row.querySelector('[data-message-receipt]');
-            if (receipt) receipt.hidden = Number(row.dataset.messageId) > watermark;
+            if (receipt) receipt.hidden = row.classList.contains('is-deleted') || Number(row.dataset.messageId) > watermark;
         });
     };
 
@@ -254,18 +307,25 @@ if (messagesApp) {
         if (!itemsUrl || !history) return;
 
         let cursor = newestRenderedId();
-        let hasMore;
-
-        do {
-            const url = new URL(itemsUrl, window.location.origin);
-            url.searchParams.set('after_id', String(cursor));
-            const payload = await fetchJson(url, { signal });
-
-            payload.data.forEach((message) => appendMessage(message));
-            updateReadReceipts(payload.partner_read_through_id);
-            hasMore = Boolean(payload.has_more);
-            cursor = Number(payload.after_id || cursor);
-        } while (hasMore && !signal.aborted);
+        const ids = [...renderedMessageIds];
+        // Sync every loaded message in bounded batches, including older pages.
+        for (let offset = 0; offset < Math.max(ids.length, 1); offset += 100) {
+            let hasMore;
+            let syncIds = ids.slice(offset, offset + 100);
+            do {
+                const url = new URL(itemsUrl, window.location.origin);
+                url.searchParams.set('after_id', String(cursor));
+                syncIds.forEach((id) => url.searchParams.append('sync_ids[]', String(id)));
+                const payload = await fetchJson(url, { signal });
+                if (signal.aborted) return;
+                payload.data.forEach((message) => appendMessage(message));
+                (payload.updates || []).forEach(applyMessageUpdate);
+                updateReadReceipts(payload.partner_read_through_id);
+                hasMore = Boolean(payload.has_more);
+                cursor = Number(payload.after_id || cursor);
+                syncIds = [];
+            } while (hasMore && !signal.aborted);
+        }
     };
 
     const showPollingFailure = (error) => {
@@ -281,7 +341,7 @@ if (messagesApp) {
     };
 
     const runPollingCycle = async () => {
-        if (document.hidden) return;
+        if (document.hidden || mutationInFlight) return;
 
         pollingController?.abort();
         pollingController = new AbortController();
@@ -308,6 +368,120 @@ if (messagesApp) {
             }
         }
     };
+
+    const mutateMessage = async (url, method, data = null) => {
+        if (mutationInFlight) return null;
+        mutationInFlight = true;
+        window.clearTimeout(pollingTimer);
+        pollingController?.abort();
+        pollingGeneration++;
+        try {
+            const payload = await fetchJson(url, {
+                method,
+                headers: { 'Content-Type': 'application/json' },
+                body: data === null ? undefined : JSON.stringify(data),
+            });
+            applyMessageUpdate(payload.message);
+            return payload;
+        } finally {
+            mutationInFlight = false;
+            schedulePoll(0);
+        }
+    };
+
+    messagesApp.querySelectorAll('[data-message-actions]').forEach((actions) => {
+        if (!actions.closest('template')) actions.hidden = false;
+    });
+
+    history?.addEventListener('toggle', (event) => {
+        const opened = event.target;
+        if (!opened.matches('[data-message-actions]') || !opened.open) return;
+        history.querySelectorAll('[data-message-actions][open]').forEach((actions) => {
+            if (actions !== opened) actions.open = false;
+        });
+    }, true);
+
+    document.addEventListener('click', (event) => {
+        history?.querySelectorAll('[data-message-actions][open]').forEach((actions) => {
+            if (!actions.contains(event.target)) actions.open = false;
+        });
+    });
+
+    history?.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-message-action]');
+        if (!button || mutationInFlight) return;
+        const row = button.closest('[data-message-id]');
+        if (!row || row.dataset.messageDirection !== 'outgoing' || row.classList.contains('is-deleted')) return;
+        row.querySelector('[data-message-actions]').open = false;
+        if (button.dataset.messageAction === 'edit' && editForm) {
+            if (!row.dataset.updateUrl) return;
+            if (editingRow && editingRow !== row && editBody.value !== editingRow.querySelector('[data-message-body]').textContent
+                && !window.confirm('Discard your unsaved message changes?')) return;
+            editingRow = row;
+            editBody.value = row.querySelector('[data-message-body]').textContent;
+            editForm.hidden = false;
+            composer.hidden = true;
+            editStatus.hidden = true;
+            editBody.focus();
+        } else if (button.dataset.messageAction === 'delete' && row.dataset.deleteUrl && deleteDialog) {
+            deletingRow = row;
+            deleteStatus.hidden = true;
+            deleteDialog.showModal();
+        }
+    });
+
+    messagesApp.querySelector('[data-cancel-edit]')?.addEventListener('click', () => {
+        if (!mutationInFlight) closeEditor();
+    });
+    editForm?.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !mutationInFlight) closeEditor();
+    });
+    editForm?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (!editingRow || mutationInFlight) return;
+        const button = editForm.querySelector('[type="submit"]');
+        const row = editingRow;
+        button.disabled = true;
+        editBody.disabled = true;
+        editStatus.hidden = true;
+        try {
+            await mutateMessage(row.dataset.updateUrl, 'PATCH', { body: editBody.value });
+            closeEditor();
+        } catch (error) {
+            editStatus.textContent = error.message;
+            editStatus.hidden = false;
+        } finally {
+            button.disabled = false;
+            editBody.disabled = false;
+            if (!editForm.hidden) editBody.focus();
+        }
+    });
+
+    messagesApp.querySelector('[data-cancel-delete]')?.addEventListener('click', () => {
+        if (!mutationInFlight) deleteDialog.close();
+    });
+    deleteDialog?.addEventListener('cancel', (event) => {
+        if (mutationInFlight) event.preventDefault();
+    });
+    deleteDialog?.addEventListener('close', () => {
+        deletingRow?.querySelector('[data-message-actions] summary')?.focus();
+        deletingRow = null;
+    });
+    messagesApp.querySelector('[data-confirm-delete]')?.addEventListener('click', async (event) => {
+        if (!deletingRow || mutationInFlight) return;
+        const button = event.currentTarget;
+        button.disabled = true;
+        deleteStatus.hidden = true;
+        try {
+            await mutateMessage(deletingRow.dataset.deleteUrl, 'DELETE');
+            deleteDialog.close();
+        } catch (error) {
+            deleteStatus.textContent = error.message;
+            deleteStatus.hidden = false;
+        } finally {
+            button.disabled = false;
+        }
+    });
 
     const submitMessageForm = async (form) => {
         const submitButton = form.querySelector('[type="submit"]');

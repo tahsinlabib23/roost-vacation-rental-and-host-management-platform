@@ -20,6 +20,8 @@ class MessageHistoryRequest extends FormRequest
             'before_id' => ['nullable', 'integer', 'min:0', 'prohibits:after_id'],
             'after_id' => ['nullable', 'integer', 'min:0', 'prohibits:before_id'],
             'per_page' => ['prohibited'],
+            'sync_ids' => ['sometimes', 'array', 'max:100'],
+            'sync_ids.*' => ['integer', 'min:1', 'distinct'],
         ];
     }
 }

@@ -19,6 +19,8 @@ class EnsureVerifiedAccount
 
         if ($request->routeIs('admin.*')) {
             abort_unless($user->role === 'admin', 403);
+        } elseif ($user->role === 'admin' && $request->routeIs('deposits.*')) {
+            // Deposit resolution has its own admin policy checks.
         } elseif (! $request->routeIs('dashboard', 'verification.*', 'account.show', 'help.index', 'logout')) {
             abort_unless(in_array($user->role, ['guest', 'host'], true), 403);
             if (! $user->isFullyVerified()) {

@@ -10,6 +10,15 @@ class Message extends Model
 {
     use HasFactory;
 
+    protected $hidden = ['original_body_hash'];
+
+    protected static function booted(): void
+    {
+        static::creating(function (Message $message): void {
+            $message->original_body_hash = hash('sha256', $message->body);
+        });
+    }
+
     protected $fillable = [
         'body',
         'client_message_id',
@@ -20,6 +29,8 @@ class Message extends Model
     {
         return [
             'read_at' => 'datetime',
+            'edited_at' => 'datetime',
+            'deleted_at' => 'datetime',
         ];
     }
 

@@ -6,11 +6,14 @@ use App\Exceptions\MessageConflictException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Messaging\MessageHistoryRequest;
 use App\Http\Requests\Messaging\SendMessageRequest;
+use App\Http\Requests\Messaging\UpdateMessageRequest;
 use App\Models\Conversation;
+use App\Models\Message;
 use App\Services\MessagingQueryService;
 use App\Services\MessagingService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
 class MessageController extends Controller
@@ -28,6 +31,7 @@ class MessageController extends Controller
             $request->user(),
             isset($validated['before_id']) ? (int) $validated['before_id'] : null,
             isset($validated['after_id']) ? (int) $validated['after_id'] : null,
+            $validated['sync_ids'] ?? [],
         ));
     }
 
@@ -35,6 +39,7 @@ class MessageController extends Controller
         SendMessageRequest $request,
         Conversation $conversation,
         MessagingService $messaging,
+        MessagingQueryService $queries,
     ): JsonResponse|RedirectResponse {
         Gate::authorize('send', $conversation);
         $validated = $request->validated();
@@ -56,20 +61,37 @@ class MessageController extends Controller
 
         if ($request->expectsJson()) {
             return response()->json([
-                'message' => [
-                    'id' => $message->id,
-                    'conversation_id' => $message->conversation_id,
-                    'sender_id' => $message->sender_id,
-                    'body' => $message->body,
-                    'read_at' => $message->read_at?->toISOString(),
-                    'created_at' => $message->created_at->toISOString(),
-                    'is_mine' => true,
-                ],
+                'message' => $queries->messagePayload($message, $request->user()),
             ], 201);
         }
 
         return redirect()
             ->route('messages.show', $conversation)
             ->with('status', 'Message sent.');
+    }
+
+    public function update(
+        UpdateMessageRequest $request,
+        Conversation $conversation,
+        Message $message,
+        MessagingService $messaging,
+        MessagingQueryService $queries,
+    ): JsonResponse {
+        $message = $messaging->updateMessage($request->user(), $conversation, $message, $request->validated('body'));
+
+        return response()->json(['message' => $queries->messagePayload($message, $request->user())]);
+    }
+
+    public function destroy(
+        Request $request,
+        Conversation $conversation,
+        Message $message,
+        MessagingService $messaging,
+        MessagingQueryService $queries,
+    ): JsonResponse {
+        Gate::authorize('delete', $message);
+        $message = $messaging->deleteMessage($request->user(), $conversation, $message);
+
+        return response()->json(['message' => $queries->messagePayload($message, $request->user())]);
     }
 }

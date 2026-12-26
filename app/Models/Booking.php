@@ -207,4 +207,14 @@ class Booking extends Model
             && $this->expires_at !== null
             && $this->updated_at->gte($this->expires_at);
     }
+
+    public function securityDeposit(): HasOne
+    {
+        return $this->hasOne(SecurityDeposit::class);
+    }
+
+    public function ledgerEntries(): HasMany
+    {
+        return $this->hasMany(HostLedgerEntry::class);
+    }
 }
