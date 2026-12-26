@@ -30,13 +30,13 @@ class AuthenticationBaselineTest extends TestCase
         Mail::fake();
         $this->post(route('register.email.send'), ['email' => "{$role}@example.test"])
             ->assertRedirect(route('register'))->assertSessionHasNoErrors();
-        $verificationUrl = null;
-        Mail::assertSent(RegistrationVerificationMail::class, function ($mail) use (&$verificationUrl): bool {
-            $verificationUrl = $mail->verificationUrl;
+        $verificationCode = null;
+        Mail::assertSent(RegistrationVerificationMail::class, function ($mail) use (&$verificationCode): bool {
+            $verificationCode = $mail->verificationCode;
 
             return true;
         });
-        $this->get($verificationUrl)->assertRedirect(route('register.details'));
+        $this->post(route('register.email.verify'), ['email_verification_code' => $verificationCode])->assertRedirect(route('register.details'));
         $this->post('/register', [
             'name' => 'Baseline User', 'email' => "{$role}@example.test", 'role' => $role,
             'password' => 'Baseline-password-123', 'password_confirmation' => 'Baseline-password-123',

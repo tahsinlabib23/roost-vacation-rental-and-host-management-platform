@@ -12,7 +12,7 @@ class RegistrationEmailVerification extends Model
 
     protected function casts(): array
     {
-        return ['sent_at' => 'datetime', 'expires_at' => 'datetime', 'verified_at' => 'datetime', 'consumed_at' => 'datetime'];
+        return ['attempts' => 'integer', 'sent_at' => 'datetime', 'expires_at' => 'datetime', 'verified_at' => 'datetime', 'consumed_at' => 'datetime'];
     }
 
     public function canCompleteRegistration(): bool

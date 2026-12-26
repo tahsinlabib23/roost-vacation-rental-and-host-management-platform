@@ -40,15 +40,16 @@ storage/app/private/identity-documents/demo-upload-samples/national-id-back.png
 
 Select these files from the upload picker for a demonstration. They are private generated data, not committed images. Uploading them does not approve an account automatically.
 
-## 1. Email-first registration
+## 1. Email OTP before registration
 
-1. Sign out. Open `/register`: only email verification should appear.
-2. Enter an unused email you control. Request a link.
-3. Open the link: the full form should appear at `/register/details`, with the email fixed as text.
-4. Submit a name, Guest/Host role, matching password and confirmation. Expect automatic sign-in and 1 of 3 checks complete.
-5. Check missing fields, password mismatch, an altered link, reuse, resend cooldown, and the 30-minute expiry. No account should be created by the email request alone.
+1. Sign out and open `/register`; enter an unused email you control.
+2. Request a verification code. The email contains a six-digit OTP, not a link.
+3. Enter the code on the same Roost page in the same browser session. It expires after five minutes.
+4. Successful verification opens `/register/details` with the verified email fixed. Finish registration within 30 minutes of verifying.
+5. Check incorrect codes, five failed attempts, expired codes, replay, missing browser session, and the 60-second resend cooldown. A successfully sent replacement invalidates previous codes.
+6. Only completing the full form creates an account. Account creation consumes the verified proof; email/role/verification metadata cannot be forged by the client.
 
-The default local mailer is `log`. Messages are written to `storage/logs/laravel.log`, not delivered to an inbox. The MIME message may use quoted-printable line wrapping: decode the logged email before copying the full verification URL. For a real inbox test, configure `MAIL_MAILER=smtp`, your provider's host/port/username/password, and a valid sender address, then run `php artisan config:clear`. No SMTP credentials are committed.
+Configure SMTP for real inbox delivery. The local `log` mailer is only for development. Do not expose OTPs or SMTP passwords in recordings or commit `.env`. Existing accounts must sign in; use an unused address for signup testing.
 
 ## 2. Real phone verification
 
@@ -88,7 +89,7 @@ Live SMS receipt cannot be confirmed while the Android gateway is unavailable. S
 
 ## Verification method
 
-F11 uses automatic email-link validation, SMS code verification, and **manual admin ID review followed by automatic role-based access**. It is not an automated government database/background check. Update the SRS's original automated-background-verification wording to match this agreed implementation. Host verification is also included in the agreed scope.
+F11 uses automatic email-OTP validation, SMS code verification, and **manual admin ID review followed by automatic role-based access**. It is not an automated government database/background check. Update the SRS's original automated-background-verification wording to match this agreed implementation. Host verification is also included in the agreed scope.
 
 ## Final automated validation
 
@@ -98,3 +99,9 @@ F11 uses automatic email-link validation, SMS code verification, and **manual ad
 - Tests used the separate `roost_testing` database, simulated email/SMS clients, and temporary private storage. The temporary F11 test class and its images were removed afterward, as requested. Application verification rules were not bypassed.
 - The local `roost` demo contains two pending requests, one rejected request, and two approved requests. The 21 existing local exemptions were preserved.
 - Desktop/mobile manual testing was deferred at the user's request. Real inbox delivery and carrier SMS receipt remain unconfirmed until SMTP and the Android gateway are configured. No real government ID was used.
+
+## Email OTP update
+
+Email verification now uses a six-digit code entered on `/register`, not a signed link. Codes last five minutes, are stored as keyed hashes bound to the proof/email, allow five attempts, and cannot be replayed. A sent replacement invalidates previous proofs. After verification, the signup proof remains valid for 30 minutes. OTP input is excluded from flashed form data. The former GET link route is no longer available.
+
+After this update, 197 tests passed with 1,515 assertions (concurrency group excluded), including four temporary OTP checks removed after execution. The permanent authentication tests were updated to use OTP confirmation. Chrome showed the OTP form and accepted a real SMTP code request; actual inbox receipt and the user's entered code still require confirmation.

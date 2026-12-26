@@ -6,11 +6,10 @@
         <p style="color:#35422d;font-size:24px;font-weight:bold">roost</p>
         <h1 style="font-family:Georgia,serif">A good place to begin.</h1>
         <p>Verify your email before completing your Roost registration.</p>
-        <p><a href="{{ $verificationUrl }}" style="display:inline-block;padding:12px 24px;background:#35422d;color:#ffffff;border-radius:24px">Verify email</a></p>
-        <p>This single-use link expires in {{ $expiresInMinutes }} minutes. Finish registration before it expires.</p>
-        <p>If you did not request this email, you can ignore it. No account has been created.</p>
-        <p>If the button does not work, copy this link into your browser:</p>
-        <p style="overflow-wrap:anywhere">{{ $verificationUrl }}</p>
+        <p>Enter this six-digit code on the Roost registration page:</p>
+        <p style="font-size:32px;font-weight:bold;letter-spacing:6px">{{ $verificationCode }}</p>
+        <p>This single-use code expires in {{ $expiresInMinutes }} minutes. Do not share it.</p>
+        <p>If you did not request this email, ignore it. No account has been created.</p>
     </div>
 </body>
 </html>

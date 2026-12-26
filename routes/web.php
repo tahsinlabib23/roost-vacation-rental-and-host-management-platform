@@ -51,9 +51,8 @@ Route::middleware(['guest', PrivateMessagingResponse::class])->group(function ()
     Route::get('/register', [RegistrationEmailController::class, 'create'])->name('register');
     Route::post('/register/email', [RegistrationEmailController::class, 'send'])
         ->middleware([RequireCsrfToken::class, 'throttle:6,10'])->name('register.email.send');
-    Route::get('/register/email/verify/{verification}/{token}', [RegistrationEmailController::class, 'verify'])
-        ->whereNumber('verification')->where('token', '[A-Za-z0-9]{64}')
-        ->middleware('throttle:20,1')->name('register.email.verify');
+    Route::post('/register/email/verify', [RegistrationEmailController::class, 'verify'])
+        ->middleware([RequireCsrfToken::class, 'throttle:10,1'])->name('register.email.verify');
     Route::get('/register/details', [RegisteredUserController::class, 'create'])->name('register.details');
     Route::post('/register', [RegisteredUserController::class, 'store'])
         ->middleware([RequireCsrfToken::class, 'throttle:6,1'])

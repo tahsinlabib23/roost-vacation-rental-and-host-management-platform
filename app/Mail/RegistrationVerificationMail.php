@@ -8,7 +8,7 @@ use Illuminate\Mail\Mailables\Envelope;
 
 class RegistrationVerificationMail extends Mailable
 {
-    public function __construct(public string $verificationUrl, public int $expiresInMinutes)
+    public function __construct(public string $verificationCode, public int $expiresInMinutes)
     {
     }
 
