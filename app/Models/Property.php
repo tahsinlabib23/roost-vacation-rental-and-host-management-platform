@@ -74,4 +74,24 @@ class Property extends Model
     {
         return $this->hasMany(Review::class);
     }
+
+    public function coHosts(): HasMany
+    {
+        return $this->hasMany(PropertyCoHost::class);
+    }
+
+    public function activeCoHosts(): HasMany
+    {
+        return $this->hasMany(PropertyCoHost::class)->where('status', PropertyCoHost::STATUS_ACTIVE);
+    }
+
+    public function securityDeposits(): HasMany
+    {
+        return $this->hasMany(SecurityDeposit::class);
+    }
+
+    public function wishlistItems(): HasMany
+    {
+        return $this->hasMany(WishlistItem::class);
+    }
 }

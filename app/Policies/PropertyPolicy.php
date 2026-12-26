@@ -14,7 +14,11 @@ class PropertyPolicy
 
     public function update(User $user, Property $property): bool
     {
-        return $user->role === 'host' && $property->host_id === $user->id;
+        if ($user->role === 'host' && (int) $property->host_id === (int) $user->id) {
+            return true;
+        }
+
+        return $user->hasPropertyPermission($property, 'can_manage_listing');
     }
 
     public function viewCalendar(User $user, Property $property): bool

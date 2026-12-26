@@ -29,6 +29,16 @@ class AuthenticatedSessionController extends Controller
             ]);
         }
 
+        if (Auth::user()?->is_suspended) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            throw ValidationException::withMessages([
+                'email' => 'This account has been suspended by a platform administrator.',
+            ]);
+        }
+
         $request->session()->regenerate();
 
         return redirect()->intended(route('dashboard'));

@@ -16,6 +16,8 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
+        'is_suspended',
+        'suspended_reason',
     ];
 
     protected $hidden = [
@@ -28,6 +30,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_suspended' => 'boolean',
         ];
     }
 
@@ -74,5 +77,58 @@ class User extends Authenticatable
     public function receivedReviews(): HasMany
     {
         return $this->hasMany(Review::class, 'reviewee_id');
+    }
+
+    public function wishlistCollections(): HasMany
+    {
+        return $this->hasMany(WishlistCollection::class);
+    }
+
+    public function payoutAccounts(): HasMany
+    {
+        return $this->hasMany(PayoutAccount::class, 'host_id');
+    }
+
+    public function payoutBatches(): HasMany
+    {
+        return $this->hasMany(PayoutBatch::class, 'host_id');
+    }
+
+    public function ledgerEntries(): HasMany
+    {
+        return $this->hasMany(HostLedgerEntry::class, 'host_id');
+    }
+
+    public function coHostAssignments(): HasMany
+    {
+        return $this->hasMany(PropertyCoHost::class, 'co_host_id');
+    }
+
+    public function hostSecurityDeposits(): HasMany
+    {
+        return $this->hasMany(SecurityDeposit::class, 'host_id');
+    }
+
+    public function guestSecurityDeposits(): HasMany
+    {
+        return $this->hasMany(SecurityDeposit::class, 'guest_id');
+    }
+
+    public function hasPropertyPermission(Property $property, string $permission): bool
+    {
+        if ((int) $property->host_id === (int) $this->id) {
+            return true;
+        }
+
+        if (! array_key_exists($permission, PropertyCoHost::PERMISSION_FIELDS)) {
+            return false;
+        }
+
+        return PropertyCoHost::query()
+            ->where('property_id', $property->id)
+            ->where('co_host_id', $this->id)
+            ->where('status', PropertyCoHost::STATUS_ACTIVE)
+            ->where($permission, true)
+            ->exists();
     }
 }

@@ -93,6 +93,7 @@
                                     @if ($isHost)<th scope="col">Place</th>@endif
                                     <th scope="col">Total</th>
                                     <th scope="col">Status</th>
+                                    <th scope="col">Action</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -111,6 +112,12 @@
                                         @if ($isHost)<td data-label="Place" class="property-cell">{{ $reservation->property?->title ?? 'Place removed' }}</td>@endif
                                         <td data-label="Total" class="amount-cell">৳{{ number_format((float) $reservation->total_amount) }}</td>
                                         <td data-label="Status"><span class="status-pill status-{{ str($reservation->status)->slug() }}">{{ ucfirst($reservation->status) }}</span></td>
+                                        <td data-label="Action">
+                                            <form method="POST" action="{{ route('bookings.destroy', $reservation) }}">
+                                                @csrf @method('DELETE')
+                                                <button type="submit" class="btn-danger-outline">Remove</button>
+                                            </form>
+                                        </td>
                                     </tr>
                                 @endforeach
                             </tbody>

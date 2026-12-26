@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Booking extends Model
 {
@@ -44,5 +45,15 @@ class Booking extends Model
     public function reviews(): HasMany
     {
         return $this->hasMany(Review::class);
+    }
+
+    public function securityDeposit(): HasOne
+    {
+        return $this->hasOne(SecurityDeposit::class);
+    }
+
+    public function ledgerEntries(): HasMany
+    {
+        return $this->hasMany(HostLedgerEntry::class);
     }
 }
