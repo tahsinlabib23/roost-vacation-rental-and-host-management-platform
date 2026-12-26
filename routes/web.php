@@ -47,12 +47,13 @@ use App\Http\Middleware\PrivateMessagingResponse;
 use App\Http\Middleware\RequireCsrfToken;
 use App\Http\Middleware\EnsureVerifiedAccount;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Auth;
 
 Route::get('/', function () { 
 # when When the browser sends a GET request to /
 # Laravel runs this anonymous function
 
-    return auth()->check()
+    return Auth::check()
         ? redirect()->route('dashboard') #if true
         : redirect()->route('login'); #else
 })->name('home');# home is the name of the route

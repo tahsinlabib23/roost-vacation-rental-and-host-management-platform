@@ -8,9 +8,9 @@
         <time class="booking-note" datetime="{{ $notification->created_at->toIso8601String() }}">{{ $notification->created_at->format('M j, g:i A') }}</time>
     </div>
     <h2 id="notification-{{ $notification->id }}">{{ $data['property_title'] ?? $data['title'] ?? 'Roost' }}</h2>
-    @isset($data['check_in'], $data['check_out'])
+    @if (isset($data['check_in']) && isset($data['check_out']))
         <p class="booking-note">{{ \Carbon\CarbonImmutable::parse($data['check_in'])->format('M j') }} – {{ \Carbon\CarbonImmutable::parse($data['check_out'])->format('M j, Y') }}</p>
-    @endisset
+    @endif
 
     @if ($canOpen)
         @php($property = $booking->property)
