@@ -30,6 +30,18 @@ class ReviewEligibility
 
     public function unavailableReason(Booking $booking, User $user): ?string
     {
+        if ($reason = $this->windowUnavailableReason($booking, $user)) {
+            return $reason;
+        }
+        if ($booking->reviews()->where('reviewer_id', $user->id)->exists()) {
+            return 'You have already reviewed this stay.';
+        }
+
+        return null;
+    }
+
+    public function windowUnavailableReason(Booking $booking, User $user): ?string
+    {
         if (! $this->isParticipant($booking, $user)) {
             return 'Only the guest and host of this booking may review it.';
         }
@@ -38,9 +50,6 @@ class ReviewEligibility
         }
         if (now()->gt($this->deadline($booking))) {
             return 'The one-month review period has ended.';
-        }
-        if ($booking->reviews()->where('reviewer_id', $user->id)->exists()) {
-            return 'You have already reviewed this stay.';
         }
 
         return null;

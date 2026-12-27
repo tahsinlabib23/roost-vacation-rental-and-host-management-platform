@@ -72,13 +72,24 @@ document.querySelectorAll('[data-review-form]').forEach((form) => {
     form.addEventListener('submit', () => {
         const button = form.querySelector('[data-review-submit]');
         button.disabled = true;
-        button.textContent = 'Publishing…';
+        button.textContent = form.querySelector('[name="_method"][value="PATCH"]') ? 'Saving…' : 'Publishing…';
     });
 });
 
 window.addEventListener('pageshow', () => {
     document.querySelectorAll('[data-review-submit]').forEach((button) => {
         button.disabled = false;
-        button.textContent = button.form.querySelector('[name="host_rating"]') ? 'Submit reviews' : 'Submit review';
+        button.textContent = button.dataset.submitLabel || (button.form.querySelector('[name="host_rating"]') ? 'Submit reviews' : 'Submit review');
+    });
+    document.querySelectorAll('[data-review-delete] button').forEach((button) => { button.disabled = false; });
+});
+
+document.querySelectorAll('[data-review-delete]').forEach((form) => {
+    form.addEventListener('submit', (event) => {
+        if (!window.confirm(form.dataset.confirmMessage)) {
+            event.preventDefault();
+            return;
+        }
+        form.querySelector('button').disabled = true;
     });
 });

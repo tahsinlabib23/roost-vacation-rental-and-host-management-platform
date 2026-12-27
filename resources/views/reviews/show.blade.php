@@ -1,6 +1,7 @@
 @extends('layouts.app')
 @section('title', 'Published review')
 @push('styles')<link rel="stylesheet" href="{{ asset('css/reviews.css') }}">@endpush
+@push('scripts')<script src="{{ asset('js/reviews.js') }}" defer></script>@endpush
 @section('content')
 <div class="dashboard-content review-page review-detail-page">
     <header class="page-header review-page-header">
@@ -43,6 +44,7 @@
             </section>
         @endforeach
     </div>
+    @include('reviews.partials.manage')
     <footer class="review-detail-footer">
         <p>Host, property and guest ratings are recorded separately.</p>
         <a class="button" href="{{ route((int) auth()->id() === (int) $review->reviewer_id ? 'reviews.written' : 'reviews.received') }}">{{ (int) auth()->id() === (int) $review->reviewer_id ? 'View reviews written' : 'View reviews received' }} →</a>

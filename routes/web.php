@@ -118,6 +118,12 @@ Route::middleware(['auth', EnsureVerifiedAccount::class])->group(function () {
         ->whereNumber('booking')->middleware([RequireCsrfToken::class, 'throttle:20,1'])->name('reviews.store');
     Route::get('/reviews/{review}', [\App\Http\Controllers\ReviewController::class, 'show'])
         ->whereNumber('review')->name('reviews.show');
+    Route::get('/reviews/{review}/edit', [\App\Http\Controllers\ReviewController::class, 'edit'])
+        ->whereNumber('review')->name('reviews.edit');
+    Route::patch('/reviews/{review}', [\App\Http\Controllers\ReviewController::class, 'update'])
+        ->whereNumber('review')->middleware([RequireCsrfToken::class, 'throttle:20,1'])->name('reviews.update');
+    Route::delete('/reviews/{review}', [\App\Http\Controllers\ReviewController::class, 'destroy'])
+        ->whereNumber('review')->middleware([RequireCsrfToken::class, 'throttle:20,1'])->name('reviews.destroy');
 
     // F4: guest booking request and Instant Book
     Route::get('/bookings/{booking}/cancellation', [BookingCancellationController::class, 'show'])

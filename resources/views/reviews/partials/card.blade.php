@@ -27,4 +27,7 @@
         </section>
     @endif
     </div>
+    @if ($mode === 'written')
+        @include('reviews.partials.manage')
+    @endif
 </article>

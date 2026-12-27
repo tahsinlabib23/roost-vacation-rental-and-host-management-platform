@@ -649,6 +649,37 @@
     line-height: 1.6;
     color: #625b4e;
 }
+.review-manage {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--review-border);
+}
+.review-manage p {
+    margin: 0;
+    color: #625b4e;
+    font-size: 12px;
+}
+.review-manage-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.review-manage-actions form {
+    margin: 0;
+}
+.review-page .review-manage .review-delete-button {
+    color: #8b352b;
+    border-color: #d9b9b1;
+    background: #fff8f4;
+}
+.review-page .review-manage .review-delete-button:hover {
+    background: #f6e8e2;
+}
 .review-rating-status {
     display: flex;
     align-items: flex-start;

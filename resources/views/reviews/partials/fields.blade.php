@@ -7,7 +7,7 @@
         <legend>Overall rating <span aria-hidden="true">*</span></legend>
         <div class="review-stars">
             @for ($star = 1; $star <= 5; $star++)
-                <label><input type="radio" name="{{ $target }}_rating" value="{{ $star }}" required @checked((string) old($target.'_rating') === (string) $star)><span aria-hidden="true">★</span><span class="review-sr-only">{{ $star }} {{ $star === 1 ? 'star' : 'stars' }} out of 5</span></label>
+                <label><input type="radio" name="{{ $target }}_rating" value="{{ $star }}" required @checked((string) old($target.'_rating', isset($editingReview) ? $editingReview->{$target.'_rating'} : null) === (string) $star)><span aria-hidden="true">★</span><span class="review-sr-only">{{ $star }} {{ $star === 1 ? 'star' : 'stars' }} out of 5</span></label>
             @endfor
         </div>
     </fieldset>
@@ -15,8 +15,8 @@
     @error($target.'_rating')<p class="review-field-error" id="{{ $target }}-rating-error">{{ $message }}</p>@enderror
     </div><div class="review-form-text">
     <label class="review-text-label" for="{{ $target }}-review">Written review <span aria-hidden="true">*</span></label>
-    <textarea id="{{ $target }}-review" name="{{ $target }}_review" rows="4" maxlength="500" required data-review-text aria-describedby="{{ $target }}-count{{ $errors->has($target.'_review') ? ' '.$target.'-text-error' : '' }}" @if($errors->has($target.'_review')) aria-invalid="true" @endif placeholder="{{ $target === 'guest' ? 'Share your experience with communication, care and house rules…' : ($target === 'host' ? 'Share your experience with communication and hospitality…' : 'Share your experience with comfort, cleanliness and the location…') }}">{{ old($target.'_review') }}</textarea>
-    <p class="review-counter" id="{{ $target }}-count"><span data-review-count>{{ mb_strlen((string) old($target.'_review', '')) }}</span> / 500 characters</p>
+    <textarea id="{{ $target }}-review" name="{{ $target }}_review" rows="4" maxlength="500" required data-review-text aria-describedby="{{ $target }}-count{{ $errors->has($target.'_review') ? ' '.$target.'-text-error' : '' }}" @if($errors->has($target.'_review')) aria-invalid="true" @endif placeholder="{{ $target === 'guest' ? 'Share your experience with communication, care and house rules…' : ($target === 'host' ? 'Share your experience with communication and hospitality…' : 'Share your experience with comfort, cleanliness and the location…') }}">{{ old($target.'_review', isset($editingReview) ? $editingReview->{$target.'_review'} : '') }}</textarea>
+    <p class="review-counter" id="{{ $target }}-count"><span data-review-count>{{ mb_strlen((string) old($target.'_review', isset($editingReview) ? $editingReview->{$target.'_review'} : '')) }}</span> / 500 characters</p>
     @error($target.'_review')<p class="review-field-error" id="{{ $target }}-text-error">{{ $message }}</p>@enderror
     </div></div>
 </section>

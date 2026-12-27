@@ -4,6 +4,9 @@
 @push('scripts')<script src="{{ asset('js/reviews.js') }}" defer></script>@endpush
 @section('content')
 <div class="dashboard-content review-page">
+    @if (session('status'))
+        <div class="review-publication-notice" role="status"><span aria-hidden="true">✓</span>{{ session('status') }}</div>
+    @endif
     @php
         $pageTitle = match ($section) { 'written' => 'Reviews written', 'pending' => 'Pending reviews', 'received' => 'Reviews received', 'property' => $property->title.' reviews', default => 'Your reviews' };
         $summaryCount = $section === 'property' ? $property->property_review_count : $personalCount;

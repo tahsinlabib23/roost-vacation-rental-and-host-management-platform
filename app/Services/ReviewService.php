@@ -42,4 +42,37 @@ class ReviewService
             throw ValidationException::withMessages(['review' => 'You have already reviewed this stay.']);
         }
     }
+
+    public function update(Review $review, User $reviewer, array $data): Review
+    {
+        return DB::transaction(function () use ($review, $reviewer, $data): Review {
+            $review = $this->lockReview($review);
+            Gate::forUser($reviewer)->authorize('update', $review);
+            $review->update(Arr::only($data, $review->reviewer_role === Review::ROLE_GUEST
+                ? ['host_rating', 'host_review', 'property_rating', 'property_review']
+                : ['guest_rating', 'guest_review']));
+
+            return $review;
+        });
+    }
+
+    public function delete(Review $review, User $reviewer): void
+    {
+        DB::transaction(function () use ($review, $reviewer): void {
+            $review = $this->lockReview($review);
+            Gate::forUser($reviewer)->authorize('delete', $review);
+            $review->delete();
+        });
+    }
+
+    private function lockReview(Review $review): Review
+    {
+        // Use the submission lock order so deleting and re-submitting cannot race.
+        $booking = Booking::query()->lockForUpdate()->findOrFail($review->booking_id);
+        $booking->load('property');
+        $review = Review::query()->lockForUpdate()->findOrFail($review->id);
+        $review->setRelation('booking', $booking);
+
+        return $review;
+    }
 }
