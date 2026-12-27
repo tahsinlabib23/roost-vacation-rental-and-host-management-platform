@@ -126,7 +126,9 @@
     background: #35422d;
     color: #fffaf2;
 }
-.cancellation-booked-card .cancellation-booked-action .cancellation-start:hover {
+.cancellation-booked-card
+    .cancellation-booked-action
+    .cancellation-start:hover {
     background: #46553a;
     color: #fffaf2;
 }
@@ -519,5 +521,180 @@
     .cancellation-actions > * {
         width: 100%;
         text-align: center;
+    }
+}
+
+/* Saved cancellation record, shared by guest and host booking pages. */
+.booking-card.cancellation-record {
+    padding: 28px;
+    border-radius: 16px;
+}
+.cancellation-record-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid #ded5c5;
+}
+.booking-card.cancellation-record h2 {
+    margin: 0;
+    font-family: inherit;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+}
+.cancellation-record-header .cancellation-badge {
+    margin: 0;
+    border-radius: 20px;
+}
+.cancellation-record-icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    background: #e9eddd;
+    color: #35422d;
+}
+.cancellation-record-icon svg {
+    width: 26px;
+    height: 26px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.cancellation-record-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 32px;
+    padding: 24px 0;
+}
+.cancellation-record-meta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin: 0;
+}
+.cancellation-record-meta > div {
+    padding: 16px;
+    border: 1px solid #e1d9ca;
+    border-radius: 10px;
+    background: #f8f5ed;
+}
+.cancellation-record-meta dt {
+    margin-bottom: 10px;
+    color: #726958;
+    font-size: 12px;
+}
+.cancellation-record-meta dd {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+.cancellation-record-meta small {
+    display: block;
+    margin-top: 6px;
+    color: #726958;
+    font-size: 11px;
+    font-weight: 400;
+}
+.cancellation-record-reason {
+    padding: 18px;
+    margin-top: 16px;
+    border: 1px solid #e1d9ca;
+    border-radius: 10px;
+}
+.booking-card .cancellation-record-reason h3 {
+    margin: 0 0 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #726958;
+}
+.cancellation-record-reason .booking-prose {
+    font-size: 14px;
+    line-height: 1.8;
+}
+.cancellation-record-refund {
+    display: grid;
+    gap: 12px;
+    padding: 24px;
+    border-radius: 12px;
+    background: #35422d;
+    color: #fffaf2;
+}
+.cancellation-record-refund > span {
+    font-size: 13px;
+}
+.cancellation-record-refund > strong {
+    font-size: clamp(29px, 3.5vw, 38px);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.04em;
+    line-height: 1.2;
+}
+.cancellation-record-refund > small {
+    color: #d4d9c5;
+    font-size: 11px;
+    line-height: 1.7;
+}
+.cancellation-record-breakdown {
+    margin: 8px 0 0;
+}
+.cancellation-record-breakdown > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid #e1d9ca;
+    font-size: 13px;
+}
+.cancellation-record-breakdown dt {
+    color: #726958;
+}
+.cancellation-record-breakdown dd {
+    margin: 0;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+.cancellation-record-footer {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 16px 18px;
+    border: 1px solid #e1d9ca;
+    border-radius: 8px;
+    background: #f5f1e7;
+    color: #625b4e;
+}
+.cancellation-record-footer p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.7;
+}
+@media (max-width: 800px) {
+    .cancellation-record-body {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 20px;
+    }
+}
+@media (max-width: 480px) {
+    .booking-card.cancellation-record {
+        padding: 20px;
+    }
+    .cancellation-record-header {
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+    .cancellation-record-meta {
+        grid-template-columns: minmax(0, 1fr);
     }
 }
