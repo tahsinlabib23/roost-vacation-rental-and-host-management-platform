@@ -10,7 +10,7 @@
 <div class="dashboard-content booking-page cancellation-page">
     <header class="page-header cancellation-header">
         <div class="cancellation-heading"><span class="cancellation-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3v4m10-4v4M3 10h18M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"/><path d="m9 14 6 4m0-4-6 4"/></svg></span>
-        <div><p class="eyebrow">Manage your stay</p><h1>{{ $booking->cancellation ? 'Cancellation details' : ($booking->status === 'pending' ? 'Withdraw your request' : 'Booking cancellation') }}</h1>
+        <div><p class="eyebrow">Manage your stay</p><h1>{{ $booking->cancellation ? 'Cancellation details' : ($booking->status === 'pending' ? 'Withdraw your request' : 'Review your cancellation') }}</h1>
         <p class="page-intro">{{ $booking->cancellation ? 'Your saved cancellation record and refund breakdown.' : 'Review your booked terms and refund before making a decision.' }}</p></div></div>
         <a class="booking-back cancellation-back" href="{{ route('bookings.show', $booking) }}">← Back to your stay</a>
     </header>
@@ -24,14 +24,17 @@
     @if ($booking->cancellation)
         @include('cancellations.partials.summary')
     @else
+        @if ($cancellationQuote)
+            <nav class="cancellation-progress" aria-label="On this page"><a href="#cancellation-policy-preview"><span>01</span> Review terms &amp; refund</a><span class="cancellation-progress-line" aria-hidden="true"></span><a href="#cancellation-confirm-heading"><span>02</span> Confirm your decision</a></nav>
+        @endif
         <div class="cancellation-layout">
-            <section class="booking-card cancellation-card">
+            <section class="booking-card cancellation-card" id="cancellation-policy-preview">
                 <div class="cancellation-section-heading"><span class="cancellation-step">01</span><div><p class="eyebrow">Understand your terms</p><h2>Your booked policy</h2></div></div>
                 @include('cancellations.partials.policy')
             </section>
-            <section class="booking-card cancellation-card">
+            <section class="booking-card cancellation-card cancellation-quote-card">
                 @if ($cancellationQuote)
-                    <p class="eyebrow">Calculated for this booking</p><h2>{{ $booking->status === 'pending' ? 'Withdrawal summary' : 'Your refund estimate' }}</h2>
+                    <div class="cancellation-quote-heading"><div><p class="eyebrow">Calculated for this booking</p><h2>{{ $booking->status === 'pending' ? 'Withdrawal summary' : 'Your refund estimate' }}</h2></div><span class="cancellation-estimate-badge">Estimate</span></div>
                     @if ($booking->status === 'pending')
                         <p>Your request has not been confirmed. Withdrawing it has no cancellation charge.</p>
                     @endif

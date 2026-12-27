@@ -10,7 +10,7 @@
                         </div>
                         <label class="cancellation-confirm">
                             <input type="checkbox" name="confirm_cancellation" value="1" required>
-                            <span>I have reviewed the amounts above and confirm {{ $booking->status === 'pending' ? 'withdrawal of this request' : 'cancellation of this booking' }}. *</span>
+                            <span><strong>Confirm my decision</strong>I have reviewed the amounts above and confirm {{ $booking->status === 'pending' ? 'withdrawal of this request' : 'cancellation of this booking' }}. *</span>
                         </label>
                         <p class="booking-note">Amounts are checked again when you confirm. If they change, you will be asked to review them again.</p>
                         <div class="cancellation-actions">

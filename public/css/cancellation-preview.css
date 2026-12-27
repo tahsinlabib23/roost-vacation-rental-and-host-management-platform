@@ -12,8 +12,8 @@
     min-width: 0;
 }
 .cancellation-page .cancellation-property-image {
-    width: 106px;
-    height: 90px;
+    width: 130px;
+    height: 100px;
     border-radius: 10px;
     overflow: hidden;
     flex-shrink: 0;
@@ -25,6 +25,89 @@
 }
 .cancellation-page .cancellation-layout {
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+}
+.cancellation-progress {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin: 28px 0 22px;
+    font-size: 12px;
+    font-weight: 600;
+}
+.cancellation-progress a {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: #35422d;
+    text-decoration: none;
+}
+.cancellation-progress a > span {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #35422d;
+    color: #fffaf2;
+    font-size: 10px;
+}
+.cancellation-progress-line {
+    height: 1px;
+    width: 55px;
+    background: #cfc5b4;
+}
+.cancellation-page .cancellation-card {
+    padding: 28px;
+    border-radius: 16px;
+}
+.cancellation-quote-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+.cancellation-estimate-badge {
+    padding: 6px 9px;
+    border: 1px solid #d8cebe;
+    border-radius: 6px;
+    color: #625b4e;
+    font-size: 10px;
+}
+.cancellation-page .cancellation-quote-card .cancellation-amounts .cancellation-refund {
+    border-color: #35422d;
+    background: #35422d;
+    padding: 26px;
+}
+.cancellation-page .cancellation-quote-card .cancellation-amounts .cancellation-refund dt,
+.cancellation-page .cancellation-quote-card .cancellation-amounts .cancellation-refund dd {
+    color: #fffaf2;
+}
+.cancellation-page .cancellation-quote-card .cancellation-amounts .cancellation-refund small {
+    color: #d4d9c5;
+}
+.cancellation-page .cancellation-quote-card .cancellation-amounts .cancellation-refund dd {
+    font-size: clamp(32px, 3.5vw, 44px);
+}
+.cancellation-page .cancellation-confirm-card {
+    margin-top: 28px;
+}
+.cancellation-page .cancellation-confirm-card .cancellation-confirm {
+    background: #f3f1e7;
+    border-color: #d3d6c4;
+    padding: 18px;
+}
+.cancellation-confirm > span > strong {
+    display: block;
+    margin-bottom: 6px;
+    color: #35422d;
+    font-size: 13px;
+}
+.cancellation-page .cancellation-confirm-card .cancellation-actions {
+    padding-top: 8px;
+}
+.cancellation-progress a:focus-visible {
+    outline: 2px solid #65704b;
+    outline-offset: 4px;
 }
 .cancellation-page .cancellation-card h2 {
     font-family: inherit;
@@ -136,6 +219,20 @@
     }
 }
 @media (max-width: 480px) {
+    .cancellation-progress {
+        gap: 10px;
+        align-items: flex-start;
+        font-size: 11px;
+    }
+    .cancellation-progress a {
+        flex: 1;
+    }
+    .cancellation-progress a > span {
+        flex-shrink: 0;
+    }
+    .cancellation-progress-line {
+        display: none;
+    }
     .cancellation-page .cancellation-property-image {
         width: 72px;
         height: 80px;
