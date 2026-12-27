@@ -66,11 +66,6 @@
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 13.5 13.5 20.5 3.5 10.5V3.5h7l10 10Z"/><circle cx="8" cy="8" r="1.5"/></svg>
                         <span>Discounts</span>
                     </a>
-                @else
-                    <a class="nav-link{{ request()->routeIs('discount-preview.*') ? ' is-active' : '' }}" href="{{ route('discount-preview.index') }}" @if (request()->routeIs('discount-preview.*')) aria-current="page" @endif>
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 13.5 13.5 20.5 3.5 10.5V3.5h7l10 10Z"/><circle cx="8" cy="8" r="1.5"/></svg>
-                        <span>Price preview</span>
-                    </a>
                 @endif
                 @if ($user->role === 'guest')
                     <a class="nav-link{{ request()->routeIs('properties.index', 'properties.show') ? ' is-active' : '' }}" href="{{ route('properties.index') }}" @if (request()->routeIs('properties.index', 'properties.show')) aria-current="page" @endif>

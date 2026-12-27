@@ -37,8 +37,6 @@ use App\Http\Controllers\Messaging\MessageController;
 use App\Http\Controllers\Messaging\ReadReceiptController;
 use App\Http\Controllers\Notifications\NotificationController;
 use App\Http\Controllers\Promotions\HostPromotionController;
-use App\Http\Controllers\Promotions\ApplyPromotionController;
-use App\Http\Controllers\Promotions\GuestPromotionPreviewController;
 use App\Http\Controllers\PropertyController;
 use App\Http\Controllers\PropertyCalendarController;
 use App\Http\Controllers\SecurityDepositController;
@@ -225,10 +223,6 @@ Route::middleware(['auth', EnsureVerifiedAccount::class])->group(function () {
             Route::patch('/items/{amenity}/toggle', 'toggleAmenity')->whereNumber('amenity')->name('items.toggle');
         });
 
-    Route::get('/discount-preview', GuestPromotionPreviewController::class)
-        ->name('discount-preview.index');
-    Route::post('/discount-preview', ApplyPromotionController::class)
-        ->name('discount-preview.apply');
 
     Route::controller(HostPromotionController::class)->prefix('promotions')->name('promotions.')->group(function () {
         Route::get('/', 'index')->name('index');

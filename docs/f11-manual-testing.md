@@ -80,7 +80,7 @@ Live SMS receipt cannot be confirmed while the Android gateway is unavailable. S
 
 ## 5. Access and role checks
 
-1. An email-only or pending user must be redirected from `/properties`, `/messages`, `/reviews`, `/discount-preview`, and `/wishlist` to verification. JSON requests should return 403 with `verification_required`.
+1. An email-only or pending user must be redirected from `/properties`, `/messages`, `/reviews`, `/bookings`, and `/wishlist` to verification. JSON requests should return 403 with `verification_required`.
 2. `/dashboard`, `/verification`, `/account`, `/help`, own documents, and sign-out remain available.
 3. Approved Guest can browse guest features but cannot create a host property or access admin review.
 4. Approved Host can create/manage their own property but cannot review admin identity requests.

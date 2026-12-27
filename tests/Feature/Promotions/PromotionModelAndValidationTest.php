@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Promotions;
 
-use App\Http\Requests\Promotions\ApplyPromotionRequest;
+use App\Http\Requests\StoreBookingRequest;
 use App\Http\Requests\Promotions\StorePromotionRequest;
 use App\Http\Requests\Promotions\UpdatePromotionRequest;
 use App\Models\Promotion;
@@ -30,7 +30,7 @@ class PromotionModelAndValidationTest extends TestCase
                 '/promotions/{promotion}',
                 fn (UpdatePromotionRequest $request, Promotion $promotion) => response()->json($request->validated())
             );
-            Route::post('/apply', fn (ApplyPromotionRequest $request) => response()->json($request->validated()));
+            Route::post('/apply/{property}', fn (StoreBookingRequest $request, Property $property) => response()->json($request->validated()));
         });
     }
 
@@ -193,12 +193,12 @@ class PromotionModelAndValidationTest extends TestCase
             'property_id' => $property->id,
             'check_in' => now()->addWeek()->toDateString(),
             'check_out' => now()->addDays(10)->toDateString(),
-            'coupon_code' => ' save10 ',
+            'coupon_code' => ' save10 ', 'guest_count' => 2,
         ];
 
-        $this->actingAs($guest)->postJson('/_f15-validation/apply', $apply)
+        $this->actingAs($guest)->postJson("/_f15-validation/apply/{$property->id}", $apply)
             ->assertOk()->assertJsonPath('coupon_code', 'SAVE10');
-        $this->actingAs($owner)->postJson('/_f15-validation/apply', $apply)->assertForbidden();
+        $this->actingAs($owner)->postJson("/_f15-validation/apply/{$property->id}", $apply)->assertForbidden();
     }
 
     private function createUser(string $name, string $role): User
