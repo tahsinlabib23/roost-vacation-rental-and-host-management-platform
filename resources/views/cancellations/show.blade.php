@@ -3,6 +3,7 @@
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/bookings.css') }}">
     <link rel="stylesheet" href="{{ asset('css/cancellations.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/cancellation-preview.css') }}">
 @endpush
 @push('scripts')<script src="{{ asset('js/cancellations.js') }}" defer></script>@endpush
 @section('content')
@@ -14,7 +15,7 @@
         <a class="booking-back cancellation-back" href="{{ route('bookings.show', $booking) }}">← Back to your stay</a>
     </header>
     <section class="booking-card cancellation-stay" aria-label="Stay details">
-        <div><p class="eyebrow">Booking #{{ $booking->id }}</p><h2>{{ $booking->property->title }}</h2><p>{{ $booking->property->location }} · Hosted by {{ $booking->property->host->name }}</p></div>
+        <div class="cancellation-property-summary"><div class="property-art cancellation-property-image">@include('bookings.partials.property-art', ['property' => $booking->property])</div><div><p class="eyebrow">Booking #{{ $booking->id }}</p><h2>{{ $booking->property->title }}</h2><p>{{ $booking->property->location }} · Hosted by {{ $booking->property->host->name }}</p></div></div>
         <div class="cancellation-stay-dates"><span>Stay dates</span><strong>{{ $booking->check_in->format('M j, Y') }} – {{ $booking->check_out->format('M j, Y') }}</strong><span class="status-pill status-{{ $booking->status }}">{{ $booking->status_label }}</span></div>
     </section>
     @if ($errors->any())
@@ -25,34 +26,17 @@
     @else
         <div class="cancellation-layout">
             <section class="booking-card cancellation-card">
-                <p class="eyebrow">Your protection</p><h2>Your booked policy</h2>
+                <div class="cancellation-section-heading"><span class="cancellation-step">01</span><div><p class="eyebrow">Understand your terms</p><h2>Your booked policy</h2></div></div>
                 @include('cancellations.partials.policy')
             </section>
             <section class="booking-card cancellation-card">
                 @if ($cancellationQuote)
-                    <p class="eyebrow">Before you confirm</p><h2>{{ $booking->status === 'pending' ? 'Withdrawal summary' : 'Your refund estimate' }}</h2>
+                    <p class="eyebrow">Calculated for this booking</p><h2>{{ $booking->status === 'pending' ? 'Withdrawal summary' : 'Your refund estimate' }}</h2>
                     @if ($booking->status === 'pending')
                         <p>Your request has not been confirmed. Withdrawing it has no cancellation charge.</p>
                     @endif
                     @include('cancellations.partials.amounts', ['amounts' => $cancellationQuote])
-                    <form method="POST" action="{{ route('bookings.cancellation.store', $booking) }}" class="cancellation-form" data-cancellation-form>
-                        @csrf
-                        <input type="hidden" name="quote_reference" value="{{ $quoteReference }}">
-                        <div class="booking-field">
-                            <label for="cancellation-reason">Reason for {{ $booking->status === 'pending' ? 'withdrawal' : 'cancellation' }} <span>(optional)</span></label>
-                            <textarea id="cancellation-reason" name="reason" maxlength="500" rows="3" aria-describedby="cancellation-reason-count" placeholder="Tell us what changed…" @error('reason') aria-invalid="true" @enderror>{{ old('reason') }}</textarea>
-                            <p class="cancellation-counter" id="cancellation-reason-count"><span data-cancellation-count>{{ mb_strlen((string) old('reason', '')) }}</span> / 500 characters</p>
-                        </div>
-                        <label class="cancellation-confirm">
-                            <input type="checkbox" name="confirm_cancellation" value="1" required>
-                            <span>I have reviewed the amounts above and confirm {{ $booking->status === 'pending' ? 'withdrawal of this request' : 'cancellation of this booking' }}. *</span>
-                        </label>
-                        <p class="booking-note">Amounts are checked again when you confirm. If they change, you will be asked to review them again.</p>
-                        <div class="cancellation-actions">
-                            <a class="button button-secondary" href="{{ route('bookings.show', $booking) }}">Keep my {{ $booking->status === 'pending' ? 'request' : 'booking' }}</a>
-                            <button type="submit" class="button cancellation-danger" data-cancellation-submit>{{ $booking->status === 'pending' ? 'Confirm withdrawal' : 'Confirm cancellation' }}</button>
-                        </div>
-                    </form>
+
                 @else
                     <span class="cancellation-badge">Unavailable</span><h2>Cancellation unavailable</h2>
                     <p role="status">
@@ -67,6 +51,7 @@
                 @endif
             </section>
         </div>
+        @if ($cancellationQuote) @include('cancellations.partials.confirmation') @endif
     @endif
 </div>
 @endsection
