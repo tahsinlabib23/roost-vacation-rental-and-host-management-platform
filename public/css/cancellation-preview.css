@@ -73,19 +73,38 @@
     color: #625b4e;
     font-size: 10px;
 }
-.cancellation-page .cancellation-quote-card .cancellation-amounts .cancellation-refund {
+.cancellation-page
+    .cancellation-quote-card
+    .cancellation-amounts
+    .cancellation-refund {
     border-color: #35422d;
     background: #35422d;
     padding: 26px;
 }
-.cancellation-page .cancellation-quote-card .cancellation-amounts .cancellation-refund dt,
-.cancellation-page .cancellation-quote-card .cancellation-amounts .cancellation-refund dd {
+.cancellation-page
+    .cancellation-quote-card
+    .cancellation-amounts
+    .cancellation-refund
+    dt,
+.cancellation-page
+    .cancellation-quote-card
+    .cancellation-amounts
+    .cancellation-refund
+    dd {
     color: #fffaf2;
 }
-.cancellation-page .cancellation-quote-card .cancellation-amounts .cancellation-refund small {
+.cancellation-page
+    .cancellation-quote-card
+    .cancellation-amounts
+    .cancellation-refund
+    small {
     color: #d4d9c5;
 }
-.cancellation-page .cancellation-quote-card .cancellation-amounts .cancellation-refund dd {
+.cancellation-page
+    .cancellation-quote-card
+    .cancellation-amounts
+    .cancellation-refund
+    dd {
     font-size: clamp(32px, 3.5vw, 44px);
 }
 .cancellation-page .cancellation-confirm-card {
@@ -173,14 +192,52 @@
 }
 .cancellation-page .cancellation-form > .booking-field {
     grid-column: 1;
-    grid-row: 1 / 4;
+    grid-row: 1;
     align-content: start;
 }
-.cancellation-page .cancellation-form > .cancellation-confirm,
-.cancellation-page .cancellation-form > .booking-note,
-.cancellation-page .cancellation-form > .cancellation-actions {
+.cancellation-page .cancellation-form > .cancellation-confirm-field {
     grid-column: 2;
+    grid-row: 1;
     margin: 0;
+}
+.cancellation-confirm-field {
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    min-width: 0;
+}
+.cancellation-confirm-label {
+    margin: 0;
+    font-size: var(--dp-typography-control);
+    font-weight: 700;
+}
+.cancellation-confirm-label > span {
+    color: var(--muted);
+    font-weight: 500;
+}
+.cancellation-page .cancellation-confirm-field .cancellation-confirm {
+    min-height: 140px;
+    margin: 0;
+    align-items: center;
+}
+.cancellation-page .cancellation-confirm-footer {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 18px;
+    padding-top: 20px;
+    border-top: 1px solid #ded5c5;
+}
+.cancellation-confirm-footer > .booking-note {
+    flex: 1 1 250px;
+    max-width: 500px;
+    margin: 0;
+}
+.cancellation-page .cancellation-confirm-footer .cancellation-actions {
+    margin: 0;
+    padding: 0;
 }
 .cancellation-page .cancellation-form textarea {
     min-height: 140px;
@@ -211,11 +268,13 @@
         grid-template-columns: minmax(0, 1fr);
     }
     .cancellation-page .cancellation-form > .booking-field,
-    .cancellation-page .cancellation-form > .cancellation-confirm,
-    .cancellation-page .cancellation-form > .booking-note,
-    .cancellation-page .cancellation-form > .cancellation-actions {
+    .cancellation-page .cancellation-form > .cancellation-confirm-field,
+    .cancellation-page .cancellation-form > .cancellation-confirm-footer {
         grid-column: auto;
         grid-row: auto;
+    }
+    .cancellation-confirm-footer .cancellation-actions {
+        width: 100%;
     }
 }
 @media (max-width: 480px) {
