@@ -54,6 +54,18 @@ document.querySelectorAll('[data-review-text]').forEach((input) => {
     update();
 });
 
+document.querySelectorAll('.review-form-section').forEach((section) => {
+    const selection = section.querySelector('[data-rating-selection]');
+    const updateRating = () => {
+        const checked = section.querySelector('.review-stars input:checked');
+        if (selection) selection.textContent = checked
+            ? `${checked.value} of 5 stars selected`
+            : 'Choose a rating from 1 to 5';
+    };
+    section.querySelectorAll('.review-stars input').forEach((input) => input.addEventListener('change', updateRating));
+    updateRating();
+});
+
 document.querySelectorAll('[data-review-form]').forEach((form) => {
     form.addEventListener('submit', () => {
         const button = form.querySelector('[data-review-submit]');
