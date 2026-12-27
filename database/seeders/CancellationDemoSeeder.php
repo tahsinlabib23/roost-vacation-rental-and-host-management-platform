@@ -15,6 +15,17 @@ use RuntimeException;
 
 class CancellationDemoSeeder extends Seeder
 {
+    public const SCENARIOS = [
+        1 => 'Flexible / full refund', 2 => 'Flexible / no refund',
+        3 => 'Moderate / full refund', 4 => 'Moderate / half refund',
+        5 => 'Strict / half refund', 6 => 'Strict / no refund',
+        7 => 'Pending / withdraw request', 8 => 'Saved cancellation history',
+        9 => 'Completed / cancellation blocked', 10 => 'Rejected / cancellation blocked',
+        11 => 'Expired request / cancellation blocked',
+        12 => 'Backup flexible booking', 13 => 'Backup moderate booking', 14 => 'Backup strict booking',
+        15 => 'Check-in passed / cancellation blocked', 16 => 'Pending request expired / cancellation blocked',
+    ];
+
     public function run(): void
     {
         if (! app()->environment(['local', 'testing'])) {
@@ -48,6 +59,11 @@ class CancellationDemoSeeder extends Seeder
             $this->stay(12, $flexible, $otherGuest, 22);
             $this->stay(13, $moderate, $otherGuest, 24);
             $this->stay(14, $strict, $otherGuest, 26);
+            $this->stay(15, $flexible, $guest, -1);
+            $expired = $this->stay(16, $flexible, $guest, 60, 'pending');
+            if ($expired->wasRecentlyCreated) {
+                $expired->update(['expires_at' => now()->subHour()]);
+            }
         });
     }
 
@@ -58,6 +74,11 @@ class CancellationDemoSeeder extends Seeder
         ]);
         if ($user->role !== $role) {
             throw new RuntimeException('A cancellation demo account has a conflicting role.');
+        }
+        // Keep only these synthetic local demo accounts usable while testing F13.
+        // This exemption is ignored outside local development by the User model.
+        if (app()->environment('local') && ! $user->isFullyVerified()) {
+            $user->forceFill(['verification_exempted_at' => now()])->save();
         }
 
         return $user;
@@ -86,7 +107,9 @@ class CancellationDemoSeeder extends Seeder
     private function stay(int $scenario, Property $property, User $guest, int $startsIn, string $status = 'confirmed'): Booking
     {
         $booking = $property->bookings()->firstOrCreate([
-            'guest_id' => $guest->id, 'created_at' => sprintf('2026-03-%02d 09:00:00', $scenario),
+            'guest_id' => $guest->id,
+            // A fresh dated batch avoids stale refund tiers without rewriting earlier test outcomes.
+            'guest_message' => 'Cancellation demo '.today()->toDateString().' / '.self::SCENARIOS[$scenario],
         ], [
             'check_in' => today()->addDays($startsIn), 'check_out' => today()->addDays($startsIn + 3),
             'guest_count' => 2, 'subtotal' => 15000, 'discount_amount' => 1500, 'total_amount' => 13500,

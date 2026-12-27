@@ -1,5 +1,5 @@
 <div class="cancellation-policy">
-    <h3>{{ $policyDetails['label'] }} cancellation policy</h3>
+    <span class="cancellation-badge">{{ $policyDetails['label'] }} policy</span>
     <ul>
         @foreach ($policyDetails['rules'] as $rule)
             <li>{{ $rule['text'] }}
@@ -10,7 +10,7 @@
     @if ($policyDetails['check_in_at'])
         <p class="booking-note">Booked check-in time {{ $policyDetails['check_in_at'] }}.</p>
     @endif
-    <p class="booking-note">Refunds use the booking total after discounts. Cancellation is available before check-in.</p>
+    <p class="booking-note cancellation-policy-note">Refunds use the booking total after discounts. Cancellation is available before check-in. Your booked terms stay the same if the property’s policy changes later.</p>
     @if ($policyDetails['legacy'])
         <p class="booking-note">This older booking was assigned the initial Flexible policy when cancellation policies were introduced.</p>
     @endif
