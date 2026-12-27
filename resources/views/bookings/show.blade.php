@@ -6,6 +6,7 @@
     <link rel="stylesheet" href="{{ asset('css/bookings.css') }}">
     <link rel="stylesheet" href="{{ asset('css/cancellations.css') }}">
     <link rel="stylesheet" href="{{ asset('css/check-in.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/stay-details.css') }}">
 @endpush
 
 @push('scripts')
@@ -13,16 +14,21 @@
 @endpush
 
 @section('content')
-    <div class="dashboard-content booking-page">
-        <a class="booking-back" href="{{ route('bookings.index') }}">← My stays</a>
-        <header class="page-header">
+    <div class="dashboard-content booking-page stay-details-page">
+        <header class="page-header stay-details-header">
             <div>
-                <p class="eyebrow">Booking #{{ $booking->id }}</p>
-                <h1>{{ $booking->property->title }}</h1>
-                <p class="page-intro">{{ $booking->property->location }} · Hosted by {{ $booking->property->host->name }}</p>
+                <p class="eyebrow">Your travel plans</p>
+                <h1>Your booking</h1>
+                <p class="page-intro">Stay details, booked terms and everything you need for arrival.</p>
             </div>
-            <span class="status-pill status-{{ $booking->status }}">{{ $booking->status_label }}</span>
+            <a class="booking-back stay-back" href="{{ route('bookings.index') }}">← My stays</a>
         </header>
+
+        <section class="stay-property" aria-label="Booked property">
+            <div class="property-art stay-property-image">@include('bookings.partials.property-art', ['property' => $booking->property])</div>
+            <div class="stay-property-info"><p class="eyebrow">Booking #{{ $booking->id }}</p><h2>{{ $booking->property->title }}</h2><p>{{ $booking->property->location }}</p><span>Hosted by <strong>{{ $booking->property->host->name }}</strong></span></div>
+            <div class="stay-property-status"><span class="status-pill status-{{ $booking->status }}">{{ $booking->status_label }}</span><span>{{ $booking->nights }} {{ str('night')->plural($booking->nights) }} · {{ $booking->guest_count }} {{ str('guest')->plural($booking->guest_count) }}</span></div>
+        </section>
 
         @if (session('status'))
             <div class="notice notice-success" role="status">{{ session('status') }}</div>
@@ -41,29 +47,31 @@
 
         <div class="booking-layout">
             <section class="booking-card" aria-labelledby="stay-heading">
-                <h2 id="stay-heading">Your stay</h2>
-                <dl class="booking-facts">
+                <p class="eyebrow">The essentials</p><h2 id="stay-heading">Your stay</h2>
+                <dl class="booking-facts stay-facts">
                     <div><dt>Check-in</dt><dd>{{ $booking->check_in->format('l, M j, Y') }}</dd></div>
                     <div><dt>Check-out</dt><dd>{{ $booking->check_out->format('l, M j, Y') }}</dd></div>
                     <div><dt>Guests</dt><dd>{{ $booking->guest_count }}</dd></div>
                     @if ($booking->confirmed_at)<div><dt>Confirmed</dt><dd>{{ $booking->confirmed_at->format('M j, Y, g:i A') }}</dd></div>@endif
                 </dl>
                 @if ($booking->guest_message)
-                    <h3>Your message to the host</h3>
+                    <h3 class="stay-message-heading">Your message to the host</h3>
                     <p class="booking-prose">{{ $booking->guest_message }}</p>
                 @endif
             </section>
 
             <section class="booking-card" aria-labelledby="price-heading">
-                <h2 id="price-heading">Price</h2>
+                <p class="eyebrow">Booking total</p><h2 id="price-heading">Price breakdown</h2>
                 @include('bookings.partials.price')
+                <p class="booking-note stay-price-note">Cancellation refunds are calculated from this total after discounts.</p>
             </section>
         </div>
 
         @include('cancellations.partials.booking', ['allowCancellation' => true])
 
         @if ($canWriteReview)
-            <section class="section-block">
+            <section class="section-block stay-review-prompt">
+                <div><p class="eyebrow">Share your experience</p><h2>How was your stay?</h2><p class="booking-note">Review your host and the place you stayed.</p></div>
                 <a class="button button-primary" href="{{ route('reviews.create', $booking) }}">Review your host and stay</a>
             </section>
         @endif

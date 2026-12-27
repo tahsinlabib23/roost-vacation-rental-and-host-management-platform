@@ -37,6 +37,72 @@
 .cancellation-start {
     margin-top: 20px;
 }
+.cancellation-booked-heading {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    padding-bottom: 18px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--line);
+}
+.cancellation-booked-heading h2 {
+    margin-bottom: 0;
+}
+.cancellation-policy-symbol {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    border: 1px solid #d5d8c7;
+    border-radius: 10px;
+    background: #edeee0;
+    color: #35422d;
+}
+.cancellation-policy-symbol svg {
+    width: 23px;
+    height: 23px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+}
+.cancellation-booked-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: 28px;
+}
+.cancellation-booked-action {
+    padding: 20px;
+    border: 1px solid #e1d8c9;
+    border-radius: 10px;
+    background: #f7f3e9;
+    align-self: start;
+}
+.cancellation-booked-action h3 {
+    margin: 0 0 10px;
+    font-size: 16px;
+}
+.cancellation-booked-action .booking-note {
+    line-height: 1.8;
+    font-size: 13px;
+}
+.cancellation-booked-action .cancellation-start {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 16px;
+    border: 1px solid #baa998;
+    border-radius: 8px;
+    color: #713d30;
+    background: #fffaf2;
+    font-size: 13px;
+    text-decoration: none;
+}
+.cancellation-booked-action .cancellation-start:hover {
+    background: #f1e5dc;
+}
 .cancellation-amounts {
     margin: 20px 0;
 }
@@ -268,6 +334,10 @@
     flex-wrap: wrap;
 }
 @media (max-width: 800px) {
+    .cancellation-booked-body {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 18px;
+    }
     .cancellation-page .cancellation-header,
     .cancellation-page .cancellation-stay {
         flex-direction: column;

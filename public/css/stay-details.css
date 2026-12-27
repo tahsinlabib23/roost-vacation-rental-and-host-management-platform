@@ -1,0 +1,210 @@
+/* Booking detail presentation. Booking rules remain in controllers and services. */
+.stay-details-page {
+    --stay-border: #d8cebe;
+}
+.stay-details-page .stay-details-header {
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--stay-border);
+}
+.stay-details-page .eyebrow {
+    margin: 0 0 8px;
+    color: #65704b;
+    font-size: 11px;
+}
+.stay-details-page .stay-details-header h1 {
+    margin: 0 0 10px;
+    font-size: clamp(28px, 3vw, 36px);
+    line-height: 1.2;
+}
+.stay-details-page .page-intro {
+    margin: 0;
+    font-size: 14px;
+}
+.stay-details-page .stay-back {
+    margin: 0;
+    padding: 10px 14px;
+    border: 1px solid var(--stay-border);
+    border-radius: 8px;
+    background: #fffaf2;
+    font-size: 13px;
+    text-decoration: none;
+}
+.stay-property {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    margin: 24px 0;
+    padding: 20px;
+    border: 1px solid var(--stay-border);
+    border-radius: 14px;
+    background: #fffaf2;
+}
+.stay-property .stay-property-image {
+    width: 160px;
+    height: 120px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    overflow: hidden;
+}
+.stay-property-info {
+    min-width: 0;
+    flex: 1;
+}
+.stay-property-info h2 {
+    margin: 0 0 8px;
+    font-family: var(--serif);
+    font-size: 28px;
+    font-weight: 400;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+.stay-property-info p:not(.eyebrow),
+.stay-property-info > span {
+    margin: 0 0 8px;
+    color: #625b4e;
+    font-size: 13px;
+    line-height: 1.6;
+}
+.stay-property-info strong {
+    color: #35422d;
+}
+.stay-property-status {
+    display: grid;
+    justify-items: end;
+    gap: 14px;
+    font-size: 12px;
+    color: #625b4e;
+}
+.stay-details-page .booking-layout {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 24px;
+}
+.stay-details-page .booking-card {
+    border-color: var(--stay-border);
+    border-radius: 14px;
+    background: #fffaf2;
+    box-shadow: 0 4px 18px rgb(41 37 29 / 3%);
+    min-width: 0;
+}
+.stay-details-page .booking-card h2,
+.stay-details-page .section-heading h2,
+.stay-details-page .stay-review-prompt h2 {
+    font-size: 25px;
+    margin: 0 0 20px;
+}
+.stay-details-page .stay-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+.stay-details-page .stay-facts > div {
+    display: grid;
+    gap: 8px;
+    padding: 14px;
+    border: 1px solid #e4dccd;
+    border-radius: 8px;
+    background: #f8f4eb;
+}
+.stay-details-page .booking-facts dt {
+    color: #625b4e;
+    font-size: 12px;
+}
+.stay-details-page .booking-facts dd {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+.stay-details-page .stay-message-heading {
+    padding-top: 16px;
+    border-top: 1px solid var(--stay-border);
+    font-size: 13px;
+}
+.stay-details-page .booking-prose {
+    color: #625b4e;
+    font-size: 14px;
+    line-height: 1.7;
+}
+.stay-details-page .booking-price > div {
+    padding: 14px 0;
+    font-size: 14px;
+}
+.stay-details-page .booking-price .booking-price-total {
+    margin-top: 12px;
+    padding: 18px 14px;
+    border: 1px solid #d5d8c7;
+    border-radius: 10px;
+    background: #edeee0;
+    font-size: 18px;
+}
+.stay-price-note {
+    margin-top: 16px;
+    line-height: 1.7;
+}
+.stay-details-page .section-block {
+    margin-top: 28px;
+}
+.stay-details-page .check-in-grid {
+    gap: 16px;
+}
+.stay-details-page .check-in-grid h3 {
+    margin: 0 0 14px;
+    font-size: 16px;
+}
+.stay-details-page .stay-review-prompt {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 24px;
+    border: 1px solid var(--stay-border);
+    border-radius: 14px;
+    background: #fffaf2;
+}
+.stay-details-page .stay-review-prompt h2 {
+    margin-bottom: 8px;
+}
+.stay-details-page a:focus-visible {
+    outline: 2px solid #65704b;
+    outline-offset: 4px;
+}
+@media (max-width: 800px) {
+    .stay-details-page .booking-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .stay-property {
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+    .stay-property .stay-property-image {
+        width: 100px;
+        height: 100px;
+    }
+    .stay-property-status {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+        padding-top: 16px;
+        border-top: 1px solid var(--stay-border);
+    }
+    .stay-property-info h2 {
+        font-size: 23px;
+    }
+}
+@media (max-width: 480px) {
+    .stay-details-page .stay-details-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .stay-details-page .stay-facts {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .stay-details-page .booking-card {
+        padding: 20px;
+    }
+}
