@@ -8,10 +8,11 @@
 @endpush
 @section('content')
 <div class="dashboard-content review-page review-write-page">
-    <header class="page-header review-page-header">
-        <div><p class="eyebrow">Reviews &amp; ratings</p><h1>{{ $isGuestReviewer ? 'Write your reviews' : 'Review your guest' }}</h1>
-        <p class="page-intro">{{ $isGuestReviewer ? 'Share separate feedback about your host and the place you stayed.' : 'Share your experience hosting this guest.' }}</p></div>
-        <a href="{{ route('reviews.index') }}" class="review-back">← Back to reviews</a>
+    <header class="page-header review-page-header review-write-header">
+        <div class="review-compose-heading"><span class="review-compose-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m16 3 5 5-12 12-6 1 1-6Z"/><path d="m13 6 5 5"/></svg></span>
+        <div><p class="eyebrow">Share your experience</p><h1>{{ $isGuestReviewer ? 'Write your reviews' : 'Review your guest' }}</h1>
+        <p class="page-intro">{{ $isGuestReviewer ? 'Tell us about your host and the place you stayed.' : 'Share your feedback about hosting '.$booking->guest->name.'.' }}</p></div></div>
+        <a href="{{ route('reviews.index') }}" class="review-back review-write-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5-7 7 7 7M3 12h18"/></svg>Back to reviews</a>
     </header>
     <section class="review-detail-context review-write-context" aria-label="Stay details">
         <div class="review-detail-stay">

@@ -56,8 +56,10 @@ document.querySelectorAll('[data-review-text]').forEach((input) => {
 
 document.querySelectorAll('.review-form-section').forEach((section) => {
     const selection = section.querySelector('[data-rating-selection]');
+    const score = section.querySelector('[data-rating-score]');
     const updateRating = () => {
         const checked = section.querySelector('.review-stars input:checked');
+        if (score) score.textContent = checked ? `${checked.value} / 5` : '— / 5';
         if (selection) selection.textContent = checked
             ? `${checked.value} of 5 stars selected`
             : 'Choose a rating from 1 to 5';

@@ -11,7 +11,7 @@
             @endfor
         </div>
     </fieldset>
-    <p class="review-rating-selection" data-rating-selection role="status">Choose a rating from 1 to 5</p>
+    <div class="review-rating-status"><span class="review-rating-value" data-rating-score aria-hidden="true">— / 5</span><p class="review-rating-selection" data-rating-selection role="status">Choose a rating from 1 to 5</p></div>
     @error($target.'_rating')<p class="review-field-error" id="{{ $target }}-rating-error">{{ $message }}</p>@enderror
     </div><div class="review-form-text">
     <label class="review-text-label" for="{{ $target }}-review">Written review <span aria-hidden="true">*</span></label>
