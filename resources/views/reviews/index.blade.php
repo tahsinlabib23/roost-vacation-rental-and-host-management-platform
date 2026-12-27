@@ -1,35 +1,48 @@
 @extends('layouts.app')
-@section('title', 'Your reviews')
+@section('title', $section === 'property' ? $property->title.' reviews' : 'Your reviews')
 @push('styles')<link rel="stylesheet" href="{{ asset('css/reviews.css') }}">@endpush
 @push('scripts')<script src="{{ asset('js/reviews.js') }}" defer></script>@endpush
 @section('content')
 <div class="dashboard-content review-page">
-    <header class="page-header"><div><p class="eyebrow">Experiences worth sharing</p><h1>{{ match ($section) { 'written' => 'Reviews written', 'pending' => 'Pending reviews', 'received' => 'Reviews received', 'property' => $property->title.' reviews', default => 'Your reviews' } }}</h1><p class="page-intro">Feedback received, feedback shared, and stays ready to review.</p></div></header>
-    @if ($section === 'property')
-    <section class="review-personal-score" aria-label="Property average rating">
-        <div><p class="eyebrow">{{ $property->title }} — Average property rating</p>
-        <strong>{{ $property->property_review_count ? number_format($property->property_average, 1).' / 5' : 'No ratings yet' }}</strong></div>
-        <p>Based on {{ $property->property_review_count }} {{ $property->property_review_count === 1 ? 'property review' : 'property reviews' }}</p>
-    </section>
-    @else
-    <section class="review-personal-score" aria-label="Your personal rating">
-        <div><p class="eyebrow">{{ $isHostReviewer ? 'Your host rating' : 'Your guest rating' }}</p>
-        <strong>{{ $personalCount ? number_format($personalAverage, 1).' / 5' : 'No ratings yet' }}</strong></div>
-        <p>{{ $personalCount }} {{ $personalCount === 1 ? 'review' : 'reviews' }} received</p>
-    </section>
-    @endif
-    <nav class="review-actions review-navigation" aria-label="Review sections">
-        <a class="button" href="{{ route('reviews.index') }}">Review overview</a>
-        <a class="button" href="{{ route('reviews.received') }}">Reviews received</a>
-        <a class="button" href="{{ route('reviews.written') }}">Reviews written</a>
-        <a class="button" href="{{ route('reviews.pending') }}">Pending reviews</a>
+    @php
+        $pageTitle = match ($section) { 'written' => 'Reviews written', 'pending' => 'Pending reviews', 'received' => 'Reviews received', 'property' => $property->title.' reviews', default => 'Your reviews' };
+        $summaryCount = $section === 'property' ? $property->property_review_count : $personalCount;
+        $summaryAverage = $section === 'property' ? $property->property_average : $personalAverage;
+    @endphp
+    <header class="page-header review-page-header">
+        <div><p class="eyebrow">Reviews &amp; ratings</p><h1>{{ $pageTitle }}</h1>
+        <p class="page-intro">{{ $section === 'property' ? $property->location.' · Guest feedback about this place.' : 'Your reputation, shared experiences and stays ready for feedback.' }}</p></div>
+        @if ($section !== 'overview')<a class="review-back" href="{{ route('reviews.index') }}">← Back to Reviews</a>@endif
+    </header>
+    <nav class="review-navigation" aria-label="Review sections">
+        @foreach (['overview' => ['reviews.index', 'Review overview'], 'received' => ['reviews.received', 'Reviews received'], 'written' => ['reviews.written', 'Reviews written'], 'pending' => ['reviews.pending', 'Pending reviews']] as $key => [$routeName, $label])
+            <a href="{{ route($routeName) }}" @if ($section === $key) aria-current="page" @endif>{{ $label }}</a>
+        @endforeach
     </nav>
-    @if ($section !== 'overview')<a class="review-back" href="{{ route('reviews.index') }}">← Back to Reviews</a>@endif
-    @if ($section !== 'overview')
-        <form method="GET" class="review-search">
-            <label for="review-filter">Search {{ $section === 'pending' ? 'stays' : 'reviews' }}</label>
-            <input id="review-filter" name="q" type="search" value="{{ $search }}" placeholder="Search by property or person">
-            <div class="review-actions"><button class="button button-primary" type="submit">Search</button><a class="button" href="{{ url()->current() }}">Clear</a></div>
+    <section class="review-personal-score" aria-label="{{ $section === 'property' ? 'Property average rating' : 'Your personal rating' }}">
+        <div class="review-summary-label"><span class="review-summary-symbol" aria-hidden="true">★</span><div>
+            <p class="eyebrow">{{ $section === 'property' ? 'Average property rating' : ($isHostReviewer ? 'Your host rating' : 'Your guest rating') }}</p>
+            <p>{{ $section === 'property' ? $property->title : 'Feedback from completed stays' }}</p>
+        </div></div>
+        <div class="review-summary-value"><strong>{{ $summaryCount ? number_format($summaryAverage, 1).' / 5' : 'No ratings yet' }}</strong>
+            @if ($summaryCount) @include('reviews.partials.stars', ['rating' => $summaryAverage]) @endif
+        </div>
+        <div class="review-summary-count"><strong>{{ $summaryCount }}</strong><span>{{ $section === 'property' ? ($summaryCount === 1 ? 'property review' : 'property reviews') : ($summaryCount === 1 ? 'review received' : 'reviews received') }}</span>
+            @if ($section === 'property')<small>All published property reviews</small>@endif
+        </div>
+    </section>
+    @if ($section === 'overview')
+        <div class="review-overview-grid">
+            @foreach ([['reviews.received', 'Reviews received', $received->total(), 'Read the feedback shared about you.'], ['reviews.written', 'Reviews written', $written->total(), 'Revisit the experiences you have shared.'], ['reviews.pending', 'Pending reviews', $pending->total(), 'Completed stays ready for your feedback.']] as [$routeName, $label, $count, $description])
+                <a class="review-overview-card" href="{{ route($routeName) }}"><span>{{ $label }}</span><strong>{{ $count }}</strong><p>{{ $description }}</p><span class="review-overview-link">View {{ strtolower($label) }} →</span></a>
+            @endforeach
+        </div>
+    @else
+        <form method="GET" class="review-search review-filter-bar" role="search">
+            <div class="review-filter-field"><label for="review-filter">{{ $section === 'property' ? 'Search by guest name' : ($section === 'pending' ? 'Search stays' : 'Search reviews') }}</label>
+            <input id="review-filter" name="q" type="search" value="{{ $search }}" placeholder="{{ $section === 'property' ? 'Enter a guest’s name' : 'Search by property or person' }}" @if ($section === 'property') aria-describedby="review-filter-help" @endif>
+            @if ($section === 'property')<p id="review-filter-help" class="review-help">Find feedback from a guest who reviewed this property.</p>@endif</div>
+            <div class="review-filter-buttons"><button class="button button-primary" type="submit">Search</button><a class="button" href="{{ url()->current() }}">Clear</a></div>
         </form>
     @endif
     @if ($isHostReviewer && $section === 'overview')
@@ -63,8 +76,7 @@
     </section>
     @endif
     @if ($section === 'property')
-        <section class="review-section" aria-labelledby="property-feedback"><h2 id="property-feedback">{{ $property->title }} — Reviews</h2>
-            <p>{{ $property->location }}</p>
+        <section class="review-section" aria-labelledby="property-feedback"><div class="review-section-heading"><div><p class="eyebrow">Guest experiences</p><h2 id="property-feedback">{{ $property->title }} — Reviews</h2></div><span class="review-result-count">{{ $propertyFeedback->total() }} {{ $propertyFeedback->total() === 1 ? 'review' : 'reviews' }}{{ $search !== '' ? ' found' : '' }}</span></div>
             @forelse ($propertyFeedback as $review)
                 @include('reviews.partials.card', ['mode' => 'property'])
             @empty<p class="review-empty">{{ $search !== '' ? 'No reviews for '.$property->title.' match “'.$search.'”. Try another guest name or clear your search.' : 'No reviews have been published for '.$property->title.' yet.' }}</p>@endforelse

@@ -1,4 +1,5 @@
-<section class="review-section" aria-labelledby="{{ $target }}-heading">
+<section class="review-section review-form-section" aria-labelledby="{{ $target }}-heading">
+    <p class="eyebrow">{{ $target === 'property' ? 'The place' : ($target === 'host' ? 'Your host' : 'Your guest') }}</p>
     <h2 id="{{ $target }}-heading">{{ $heading }}</h2><p>{{ $description }}</p>
     <fieldset class="review-rating" @error($target.'_rating') aria-describedby="{{ $target }}-rating-error" @enderror>
         <legend>Rating <span aria-hidden="true">*</span></legend>

@@ -27,7 +27,7 @@ class ReviewController extends Controller
                 ->findOrFail($request->route('property'));
         }
 
-        $search = $request->validate(['q' => ['nullable', 'string', 'max:150']])['q'] ?? '';
+        $search = trim($request->validate(['q' => ['nullable', 'string', 'max:150']])['q'] ?? '');
 
         return view('reviews.index', $dashboard->forUser($request->user(), $property?->id, $search) + compact('section', 'property', 'search'));
     }
