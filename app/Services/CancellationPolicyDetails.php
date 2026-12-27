@@ -22,6 +22,8 @@ class CancellationPolicyDetails
                 ? ($hours / 24).' '.($hours === 24 ? 'day' : 'days')
                 : $hours.' hours';
             $rules[] = [
+                'percentage' => $tier['refund_percentage'],
+                'condition' => $hours > 0 ? 'At least '.$period.' before check-in' : 'Before check-in',
                 'text' => $tier['refund_percentage'].'% refund '.($hours > 0
                     ? 'at least '.$period.' before check-in.'
                     : 'before check-in.'),
@@ -31,6 +33,8 @@ class CancellationPolicyDetails
             ];
         }
         $rules[] = [
+            'percentage' => $terms['otherwise_refund_percentage'],
+            'condition' => 'Later cancellations, before check-in',
             'text' => $terms['otherwise_refund_percentage'].'% refund for later cancellations.',
             'deadline' => null,
         ];
