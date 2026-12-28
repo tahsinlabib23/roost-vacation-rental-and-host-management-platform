@@ -10,6 +10,17 @@ use Illuminate\View\View;
 
 class PublishedReviewController extends Controller
 {
+    public function guest(Request $request, User $guest, PublishedReviewReader $reader): View
+    {
+        abort_unless(in_array($request->user()->role, ['guest', 'host'], true), 403);
+        abort_unless($guest->role === 'guest', 404);
+
+        return view('reviews.published', $reader->page($reader->guestQuery($guest), 'guest_rating') + [
+            'targetName' => $guest->name, 'targetDescription' => 'Host feedback about stays and communication',
+            'kind' => 'guest', 'ratingColumn' => 'guest_rating', 'commentColumn' => 'guest_review',
+            'backUrl' => route('reviews.search'), 'backLabel' => 'Back to review search',
+        ]);
+    }
     public function property(Request $request, Property $property, PublishedReviewReader $reader): View
     {
         abort_unless(in_array($request->user()->role, ['guest', 'host'], true), 403);

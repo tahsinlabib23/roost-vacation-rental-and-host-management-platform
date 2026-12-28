@@ -18,6 +18,7 @@
         @if ($section !== 'overview')<a class="review-back" href="{{ route('reviews.index') }}">← Back to Reviews</a>@endif
     </header>
     <nav class="review-navigation" aria-label="Review sections">
+        <a href="{{ route('reviews.search') }}">Explore reviews</a>
         @foreach (['overview' => ['reviews.index', 'Review overview'], 'received' => ['reviews.received', 'Reviews received'], 'written' => ['reviews.written', 'Reviews written'], 'pending' => ['reviews.pending', 'Pending reviews']] as $key => [$routeName, $label])
             <a href="{{ route($routeName) }}" @if ($section === $key) aria-current="page" @endif>{{ $label }}</a>
         @endforeach

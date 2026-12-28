@@ -105,6 +105,10 @@ Route::middleware(['auth', EnsureVerifiedAccount::class])->group(function () {
         ->middleware(PrivateMessagingResponse::class)->name('verification.index');
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
     Route::get('/reviews', [\App\Http\Controllers\ReviewController::class, 'index'])->name('reviews.index');
+    Route::get('/reviews/search', \App\Http\Controllers\ReviewSearchController::class)
+        ->middleware('throttle:30,1')->name('reviews.search');
+    Route::get('/guests/{guest}/reviews', [\App\Http\Controllers\PublishedReviewController::class, 'guest'])
+        ->whereNumber('guest')->name('published-reviews.guest');
     Route::get('/reviews/written', [\App\Http\Controllers\ReviewController::class, 'index'])->defaults('section', 'written')->name('reviews.written');
     Route::get('/reviews/pending', [\App\Http\Controllers\ReviewController::class, 'index'])->defaults('section', 'pending')->name('reviews.pending');
     Route::get('/reviews/received', [\App\Http\Controllers\ReviewController::class, 'index'])->defaults('section', 'received')->name('reviews.received');

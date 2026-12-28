@@ -19,6 +19,13 @@ class PublishedReviewReader
         return $this->query()->where('reviewee_id', $host->id);
     }
 
+    public function guestQuery(User $guest): Builder
+    {
+        return Review::query()->where('reviewer_role', Review::ROLE_HOST)
+            ->where('reviewee_id', $guest->id)
+            ->whereHas('property', fn ($query) => $query->where('status', 'published'));
+    }
+
     private function query(): Builder
     {
         return Review::query()->where('reviewer_role', Review::ROLE_GUEST)
