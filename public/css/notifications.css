@@ -96,7 +96,8 @@
     background: #efe0d8;
 }
 
-.reminder-missed {
+.reminder-missed,
+.reminder-cancelled {
     color: #5e5142;
     background: #e6ddcd;
 }

@@ -20,4 +20,16 @@ class ReviewPolicy
     {
         return in_array((int) $user->id, [(int) $review->reviewer_id, (int) $review->reviewee_id], true);
     }
+
+    public function update(User $user, Review $review): bool
+    {
+        return (int) $user->id === (int) $review->reviewer_id
+            && $user->role === $review->reviewer_role
+            && $this->eligibility->windowUnavailableReason($review->booking, $user) === null;
+    }
+
+    public function delete(User $user, Review $review): bool
+    {
+        return $this->update($user, $review);
+    }
 }

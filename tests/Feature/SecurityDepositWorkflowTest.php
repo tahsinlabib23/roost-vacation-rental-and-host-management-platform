@@ -43,7 +43,7 @@ class SecurityDepositWorkflowTest extends TestCase
     public function test_claim_dispute_and_admin_resolution_updates_host_ledger(): void
     {
         [$host, $guest, $property, $booking] = $this->createBookingFixture();
-        $admin = User::create([
+        $admin = $this->verifiedUser([
             'name' => 'Admin User',
             'email' => 'admin-deposit@example.test',
             'role' => 'admin',
@@ -114,13 +114,13 @@ class SecurityDepositWorkflowTest extends TestCase
 
     private function createBookingFixture(): array
     {
-        $host = User::create([
+        $host = $this->verifiedUser([
             'name' => 'Deposit Host',
             'email' => 'deposit-host@example.test',
             'role' => 'host',
             'password' => Hash::make('Password123!'),
         ]);
-        $guest = User::create([
+        $guest = $this->verifiedUser([
             'name' => 'Deposit Guest',
             'email' => 'deposit-guest@example.test',
             'role' => 'guest',

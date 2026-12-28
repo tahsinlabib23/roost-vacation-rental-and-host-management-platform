@@ -45,6 +45,7 @@ class AppLayoutComposer
         $view->with([
             'user' => $user,
             'isHost' => $isHost,
+            'featuresUnlocked' => $user && in_array($user->role, ['guest', 'host'], true) && $user->isFullyVerified(),
             'isAdmin' => $isAdmin,
             'isActiveCoHost' => $isActiveCoHost,
             'hasCoHostAccess' => $hasCoHostAccess,

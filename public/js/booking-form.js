@@ -7,6 +7,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const find = (name) => form.querySelector(`[data-${name}]`);
     const { check_in: checkIn, check_out: checkOut, guest_count: guests, coupon_code: coupon } = form.elements;
     const message = find('quote-message');
+    const empty = find('quote-empty');
+    const help = find('quote-help');
     const price = find('quote-price');
     const discountRow = find('quote-discount-row');
     const submit = find('booking-submit');
@@ -18,6 +20,11 @@ document.addEventListener('DOMContentLoaded', () => {
         message.textContent = text;
         message.hidden = text === '';
         message.classList.toggle('is-problem', isProblem);
+        if (empty) {
+            empty.hidden = text === '';
+            empty.classList.toggle('is-problem', isProblem);
+        }
+        if (help) help.hidden = isProblem || Boolean(checkIn.value && checkOut.value);
     };
 
     const showPrice = (quote) => {

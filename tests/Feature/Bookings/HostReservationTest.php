@@ -212,6 +212,7 @@ class HostReservationTest extends TestCase
 
         $this->assertSame($count, Booking::query()->count());
         $host = User::query()->where('email', 'f4.host1@example.test')->sole();
+        $this->verifyUserFixture($host);
         $this->actingAs($host)->get(route('host.reservations.index'))->assertOk()
             ->assertViewHas('stats', ['pending' => 2, 'upcoming' => 1, 'to_complete' => 1, 'completed' => 2]);
         foreach ($host->properties()->with('bookings')->get()->pluck('bookings')->flatten() as $booking) {

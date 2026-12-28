@@ -15,19 +15,19 @@ class WishlistCollectionTest extends TestCase
 
     public function test_guest_can_create_neighborhood_collection_save_properties_and_share(): void
     {
-        $host = User::create([
+        $host = $this->verifiedUser([
             'name' => 'Wishlist Host',
             'email' => 'wishlist-host@example.test',
             'role' => 'host',
             'password' => Hash::make('Password123!'),
         ]);
-        $guest = User::create([
+        $guest = $this->verifiedUser([
             'name' => 'Wishlist Guest',
             'email' => 'wishlist-guest@example.test',
             'role' => 'guest',
             'password' => Hash::make('Password123!'),
         ]);
-        $otherGuest = User::create([
+        $otherGuest = $this->verifiedUser([
             'name' => 'Other Guest',
             'email' => 'other-guest@example.test',
             'role' => 'guest',
@@ -82,13 +82,13 @@ class WishlistCollectionTest extends TestCase
 
     public function test_quick_save_creates_neighborhood_collection_automatically(): void
     {
-        $host = User::create([
+        $host = $this->verifiedUser([
             'name' => 'Host Two',
             'email' => 'host2@example.test',
             'role' => 'host',
             'password' => Hash::make('Password123!'),
         ]);
-        $guest = User::create([
+        $guest = $this->verifiedUser([
             'name' => 'Guest Two',
             'email' => 'guest2@example.test',
             'role' => 'guest',

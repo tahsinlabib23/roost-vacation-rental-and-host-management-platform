@@ -4,6 +4,7 @@
 
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/bookings.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/cancellations.css') }}">
     <link rel="stylesheet" href="{{ asset('css/reservations.css') }}">
     <link rel="stylesheet" href="{{ asset('css/check-in.css') }}">
     <link rel="stylesheet" href="{{ asset('css/cleaning.css') }}">
@@ -23,7 +24,7 @@
                 <h1>{{ $booking->guest->name }}</h1>
                 <p class="page-intro">{{ $booking->property->title }} · {{ $booking->check_in->format('M j') }} – {{ $booking->check_out->format('M j, Y') }}</p>
             </div>
-            <span class="status-pill status-{{ $booking->status }}">{{ ucfirst($booking->status) }}</span>
+            <span class="status-pill status-{{ $booking->status }}">{{ $booking->status_label }}</span>
         </header>
 
         @if (session('status'))
@@ -36,6 +37,12 @@
         <div class="booking-layout">
             <div class="reservation-stack">
                 @include('reservations.partials.actions')
+                @include('cancellations.partials.booking', ['allowCancellation' => false])
+                @if ($canWriteReview)
+                    <section class="booking-card">
+                        <a class="button button-primary" href="{{ route('reviews.create', $booking) }}">Review your guest</a>
+                    </section>
+                @endif
                 @include('check-in.partials.host-code')
                 @include('cleaning.partials.reservation-card')
                 @include('notifications.partials.reservation-card')

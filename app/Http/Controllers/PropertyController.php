@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\PropertyListingRequest;
 use App\Models\AmenityCategory;
 use App\Models\Property;
+use App\Services\CancellationPolicyDetails;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
@@ -71,6 +72,8 @@ class PropertyController extends Controller
             'roomTypes' => config('property_setup.room_types'),
             'bedTypes' => config('property_setup.bed_types'),
             'maxPhotos' => config('property_setup.max_photos'),
+            'cancellationPolicies' => collect(config('cancellation.policies'))
+                ->map(fn ($terms) => app(CancellationPolicyDetails::class)->describe($terms)),
         ];
     }
 
@@ -110,6 +113,7 @@ class PropertyController extends Controller
                     'nightly_rate',
                     'guest_capacity',
                     'instant_book',
+                    'cancellation_policy',
                 ]));
 
                 if ($intent === 'publish') {

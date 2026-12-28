@@ -92,7 +92,7 @@
                         <h2 id="book-stay-heading">Book a stay</h2>
                     </div>
                 </div>
-                <form method="POST" action="{{ route('bookings.store') }}" class="feature-form-row">
+                <form method="POST" action="{{ route('bookings.legacy-store') }}" class="feature-form-row">
                     @csrf
                     <div class="feature-field">
                         <label for="booking-property-id">Property</label>

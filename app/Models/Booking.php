@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use App\Services\CancellationPolicySnapshot;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use LogicException;
 
 class Booking extends Model
 {
@@ -18,6 +20,11 @@ class Booking extends Model
     public const STATUS_COMPLETED = 'completed';
     public const STATUS_CANCELLED = 'cancelled';
     public const STATUS_REJECTED = 'rejected';
+
+    public const CANCELLATION_GUEST = 'guest_cancelled';
+    public const CANCELLATION_WITHDRAWN = 'guest_withdrawn';
+    public const CANCELLATION_EXPIRED = 'request_expired';
+    public const CANCELLATION_LEGACY = 'legacy_cancelled';
 
     public const STATUSES = [
         self::STATUS_PENDING,
@@ -42,6 +49,7 @@ class Booking extends Model
         'decided_at',
         'decline_reason',
         'expires_at',
+        'cancellation_type',
     ];
 
     protected function casts(): array
@@ -56,7 +64,28 @@ class Booking extends Model
             'confirmed_at' => 'datetime',
             'decided_at' => 'datetime',
             'expires_at' => 'datetime',
+            'cancellation_policy_snapshot' => 'array',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (Booking $booking): void {
+            $property = $booking->property;
+            $booking->cancellation_policy_snapshot = app(CancellationPolicySnapshot::class)
+                ->forProperty($property, $booking->check_in);
+        });
+
+        static::updating(function (Booking $booking): void {
+            if ($booking->isDirty('cancellation_policy_snapshot')) {
+                throw new LogicException('A booked cancellation policy cannot be changed.');
+            }
+        });
+    }
+
+    public function cancellation(): HasOne
+    {
+        return $this->hasOne(BookingCancellation::class);
     }
 
     public function property(): BelongsTo
@@ -151,9 +180,28 @@ class Booking extends Model
         return (int) $this->check_in->diffInDays($this->check_out);
     }
 
+    public function getStatusLabelAttribute(): string
+    {
+        if ($this->status !== self::STATUS_CANCELLED) {
+            return ucfirst($this->status);
+        }
+
+        return match ($this->cancellation_type) {
+            self::CANCELLATION_GUEST => 'Cancelled by guest',
+            self::CANCELLATION_WITHDRAWN => 'Request withdrawn',
+            self::CANCELLATION_EXPIRED => 'Request expired',
+            default => 'Cancelled',
+        };
+    }
+
     /** True when the request was cancelled because its answer deadline passed. */
     public function getRequestExpiredAttribute(): bool
     {
+        if ($this->cancellation_type !== null) {
+            return $this->status === self::STATUS_CANCELLED
+                && $this->cancellation_type === self::CANCELLATION_EXPIRED;
+        }
+
         return $this->status === self::STATUS_CANCELLED
             && $this->confirmed_at === null
             && $this->expires_at !== null

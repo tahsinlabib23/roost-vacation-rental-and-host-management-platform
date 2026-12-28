@@ -7,17 +7,35 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Messaging\InboxRequest;
 use App\Http\Requests\Messaging\StartConversationRequest;
 use App\Models\Conversation;
-use App\Models\Message;
 use App\Models\Property;
 use App\Services\MessagingQueryService;
 use App\Services\MessagingService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class ConversationController extends Controller
 {
+    public static function unavailable(Request $request): JsonResponse|RedirectResponse
+    {
+        // A missing nested message must not imply that its existing chat vanished.
+        abort_if($request->route('conversation') instanceof Conversation, 404);
+        $notice = 'This conversation is no longer available. It may have been deleted.';
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => $notice,
+                'code' => 'conversation_unavailable',
+                'redirect_url' => route('messages.index', ['conversation_unavailable' => 1]),
+            ], 410)->header('Cache-Control', 'private, no-store');
+        }
+
+        return redirect()->route('messages.index')->with('status', $notice)
+            ->header('Cache-Control', 'private, no-store');
+    }
+
     public function store(
         StartConversationRequest $request,
         MessagingService $messaging,
@@ -43,7 +61,7 @@ class ConversationController extends Controller
         if ($request->expectsJson()) {
             return response()->json([
                 'conversation' => $queries->conversation($message->conversation, $request->user()),
-                'message' => $this->messagePayload($message, $request->user()->id),
+                'message' => $queries->messagePayload($message, $request->user()),
             ], 201);
         }
 
@@ -77,18 +95,5 @@ class ConversationController extends Controller
         return redirect()
             ->route('messages.index')
             ->with('status', 'The conversation and its messages were deleted.');
-    }
-
-    private function messagePayload(Message $message, int $userId): array
-    {
-        return [
-            'id' => $message->id,
-            'conversation_id' => $message->conversation_id,
-            'sender_id' => $message->sender_id,
-            'body' => $message->body,
-            'read_at' => $message->read_at?->toISOString(),
-            'created_at' => $message->created_at->toISOString(),
-            'is_mine' => $message->sender_id === $userId,
-        ];
     }
 }

@@ -23,6 +23,11 @@ class BookingPolicy
         return $user->role === 'guest' && $property->status === 'published';
     }
 
+    public function cancel(User $user, Booking $booking): bool
+    {
+        return $this->view($user, $booking);
+    }
+
     public function viewAnyAsHost(User $user): bool
     {
         return $user->role === 'host';

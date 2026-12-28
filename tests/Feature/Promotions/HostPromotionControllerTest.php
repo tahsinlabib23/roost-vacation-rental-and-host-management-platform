@@ -353,7 +353,7 @@ class HostPromotionControllerTest extends TestCase
 
     private function user(string $name, string $role): User
     {
-        return User::create([
+        return $this->verifiedUser([
             'name' => $name,
             'email' => Str::slug($name).'-'.Str::uuid().'@example.test',
             'password' => 'Promotion-password-123',

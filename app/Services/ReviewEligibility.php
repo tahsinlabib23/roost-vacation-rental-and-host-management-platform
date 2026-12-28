@@ -12,7 +12,7 @@ class ReviewEligibility
     public function openWindow(Builder $query): Builder
     {
         // MySQL DATE_ADD clamps month-end dates, matching addMonthNoOverflow().
-        return $query->where('status', 'completed')
+        return $query->where('status', Booking::STATUS_COMPLETED)
             ->whereDate('check_out', '<', today()->toDateString())
             ->whereRaw('DATE_ADD(check_out, INTERVAL 1 MONTH) >= ?', [today()->toDateString()]);
     }
@@ -30,6 +30,18 @@ class ReviewEligibility
 
     public function unavailableReason(Booking $booking, User $user): ?string
     {
+        if ($reason = $this->windowUnavailableReason($booking, $user)) {
+            return $reason;
+        }
+        if ($booking->reviews()->where('reviewer_id', $user->id)->exists()) {
+            return 'You have already reviewed this stay.';
+        }
+
+        return null;
+    }
+
+    public function windowUnavailableReason(Booking $booking, User $user): ?string
+    {
         if (! $this->isParticipant($booking, $user)) {
             return 'Only the guest and host of this booking may review it.';
         }
@@ -39,17 +51,13 @@ class ReviewEligibility
         if (now()->gt($this->deadline($booking))) {
             return 'The one-month review period has ended.';
         }
-        if ($booking->reviews()->where('reviewer_id', $user->id)->exists()) {
-            return 'You have already reviewed this stay.';
-        }
 
         return null;
     }
 
     public function isCompletedStay(Booking $booking): bool
     {
-        // Matches the existing dashboard's booking status convention.
-        return $booking->status === 'completed'
+        return $booking->status === Booking::STATUS_COMPLETED
             && $booking->check_out !== null
             && $booking->check_out->lt(today());
     }

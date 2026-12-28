@@ -25,6 +25,7 @@ class Property extends Model
         'cover_image_url',
         'guest_capacity',
         'instant_book',
+        'cancellation_policy',
     ];
     protected function casts(): array
     {

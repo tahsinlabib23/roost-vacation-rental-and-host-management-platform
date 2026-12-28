@@ -31,6 +31,7 @@ class MessagingSchemaRollbackTest extends TestCase
 
             if (! Schema::hasTable('messages')) {
                 $messageMigration->up();
+                (require database_path('migrations/2026_12_27_000001_add_message_editing_and_deletion.php'))->up();
             }
 
             $pairMigration->up();

@@ -5,49 +5,22 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Bookings\StoreBookingRequest;
 use App\Models\Booking;
 use App\Models\Property;
-use Carbon\Carbon;
+use App\Services\BookingService;
 use Illuminate\Http\RedirectResponse;
 
 class BookingController extends Controller
 {
-    public function store(StoreBookingRequest $request): RedirectResponse
+    public function store(StoreBookingRequest $request, BookingService $service): RedirectResponse
     {
-        $user = $request->user();
         $property = Property::findOrFail($request->integer('property_id'));
+        // The deposit-page form uses the same availability, discounts,
+        // approval and check-in workflow as the main booking page.
+        $booking = $service->book($request->user(), $property, $request->validated());
 
-        if ($property->status !== 'published') {
-            return back()->withErrors(['property_id' => 'Only published properties can be booked.'])->withInput();
-        }
-
-        if ((int) $property->host_id === (int) $user->id) {
-            return back()->withErrors(['property_id' => 'You cannot book your own property.'])->withInput();
-        }
-
-        $guestCount = $request->integer('guest_count');
-        if ($guestCount > (int) $property->guest_capacity) {
-            return back()->withErrors([
-                'guest_count' => "This property accommodates up to {$property->guest_capacity} guests.",
-            ])->withInput();
-        }
-
-        $checkIn = Carbon::parse($request->string('check_in')->toString())->startOfDay();
-        $checkOut = Carbon::parse($request->string('check_out')->toString())->startOfDay();
-        $nights = max(1, $checkIn->diffInDays($checkOut));
-        $totalAmount = round($nights * (float) $property->nightly_rate, 2);
-
-        $booking = Booking::create([
-            'property_id' => $property->id,
-            'guest_id' => $user->id,
-            'check_in' => $checkIn->toDateString(),
-            'check_out' => $checkOut->toDateString(),
-            'guest_count' => $guestCount,
-            'total_amount' => $totalAmount,
-            'status' => 'confirmed',
-        ]);
-
-        return redirect()
-            ->route('deposits.index')
-            ->with('status', "Booking #{$booking->id} confirmed at {$property->title} for {$nights} night(s) (৳" . number_format($totalAmount, 2) . ').');
+        return redirect()->route('deposits.index')->with('status',
+            $booking->status === Booking::STATUS_CONFIRMED
+                ? "Booking #{$booking->id} confirmed at {$property->title}."
+                : "Booking #{$booking->id} requested at {$property->title}; awaiting host approval.");
     }
 
     public function destroy(Booking $booking): RedirectResponse

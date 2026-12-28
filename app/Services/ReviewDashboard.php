@@ -53,7 +53,8 @@ class ReviewDashboard
                 ->withCount(['reviews as property_review_count' => fn ($q) => $q->where('reviewer_role', 'guest')])
                 ->orderBy('title')->get() : null,
             'propertyFeedback' => $host ? Review::query()->where('reviewer_role', 'guest')
-                ->where($filter)
+                ->when($search !== '', fn ($query) => $query->whereHas('reviewer', fn ($reviewer) => $reviewer
+                    ->whereRaw("name LIKE ? ESCAPE '!'", ['%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $search).'%'])))
                 ->when($propertyId, fn ($query) => $query->where('property_id', $propertyId))
                 ->whereHas('property', fn ($query) => $query->where('host_id', $user->id))
                 ->with(['booking', 'property', 'reviewer', 'reviewee'])

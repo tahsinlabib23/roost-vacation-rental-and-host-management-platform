@@ -75,7 +75,7 @@ class MessagingViewsTest extends TestCase
 
     private function createUser(string $name, string $role): User
     {
-        return User::create([
+        return $this->verifiedUser([
             'name' => $name,
             'email' => str($name)->slug().'-'.Str::uuid().'@example.test',
             'role' => $role,

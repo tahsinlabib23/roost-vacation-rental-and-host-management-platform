@@ -17,13 +17,13 @@ class HostEarningsLedgerTest extends TestCase
 
     public function test_host_ledger_syncs_bookings_and_processes_valid_payout(): void
     {
-        $host = User::create([
+        $host = $this->verifiedUser([
             'name' => 'Ledger Host',
             'email' => 'ledger-host@example.test',
             'role' => 'host',
             'password' => Hash::make('Password123!'),
         ]);
-        $guest = User::create([
+        $guest = $this->verifiedUser([
             'name' => 'Ledger Guest',
             'email' => 'ledger-guest@example.test',
             'role' => 'guest',
@@ -91,7 +91,7 @@ class HostEarningsLedgerTest extends TestCase
 
     public function test_guest_cannot_access_host_earnings(): void
     {
-        $guest = User::create([
+        $guest = $this->verifiedUser([
             'name' => 'Plain Guest',
             'email' => 'plain-guest@example.test',
             'role' => 'guest',

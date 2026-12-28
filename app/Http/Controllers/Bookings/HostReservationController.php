@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\RejectBookingRequest;
 use App\Models\Booking;
 use App\Services\ReservationService;
+use App\Services\BookingCancellationService;
+use App\Services\ReviewEligibility;
 use App\Services\StayReminderService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -35,14 +37,16 @@ class HostReservationController extends Controller
         ]);
     }
 
-    public function show(Booking $booking, ReservationService $service, StayReminderService $reminders): View
+    public function show(Request $request, Booking $booking, ReservationService $service, StayReminderService $reminders, ReviewEligibility $reviews, BookingCancellationService $cancellations): View
     {
         Gate::authorize('viewAsHost', $booking);
 
-        $booking->load(['property.checkInGuide', 'guest', 'promotionRedemption.promotion', 'accessCodes.issuer', 'cleaningTask.cleaner', 'cleaningTask.nextBooking.guest', 'stayReminders']);
+        $booking->load(['property.checkInGuide', 'guest', 'promotionRedemption.promotion', 'accessCodes.issuer', 'cleaningTask.cleaner', 'cleaningTask.nextBooking.guest', 'stayReminders', 'cancellation.cancelledBy']);
 
         return view('reservations.show', [
+            ...$cancellations->details($booking),
             'booking' => $booking,
+            'canWriteReview' => $reviews->unavailableReason($booking, $request->user()) === null,
             'guestProfile' => $service->guestProfile($booking->guest),
             'reminders' => $reminders->statusFor($booking),
             'approvalProblem' => $booking->awaits_answer ? $service->approvalProblem($booking) : null,

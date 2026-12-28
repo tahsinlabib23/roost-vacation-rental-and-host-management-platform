@@ -11,7 +11,7 @@ trait BuildsBookingFixtures
 {
     private function user(string $role, string $name = 'Test'): User
     {
-        return User::query()->create([
+        return $this->verifiedUser([
             'name' => "$name $role",
             'email' => str($name)->slug()."-$role@example.test",
             'role' => $role,

@@ -19,9 +19,9 @@ class PromotionSecurityAndRegressionTest extends TestCase
     {
         $host = $this->user('Security Host', 'host');
         $guest = $this->user('Security Guest', 'guest');
-        $this->property($host);
+        $property = $this->property($host);
 
-        foreach (['promotions.store', 'promotions.update', 'promotions.activate', 'promotions.pause', 'promotions.destroy', 'discount-preview.apply'] as $routeName) {
+        foreach (['promotions.store', 'promotions.update', 'promotions.activate', 'promotions.pause', 'promotions.destroy', 'properties.bookings.store'] as $routeName) {
             $middleware = Route::getRoutes()->getByName($routeName)->gatherMiddleware();
 
             $this->assertContains('web', $middleware, "{$routeName} must use web middleware for CSRF protection.");
@@ -34,20 +34,20 @@ class PromotionSecurityAndRegressionTest extends TestCase
             ->assertSee('name="_token"', false);
 
         $this->actingAs($guest)
-            ->get(route('discount-preview.index'))
+            ->get(route('properties.show', $property))
             ->assertOk()
             ->assertSee('name="_token"', false);
 
         $this->app['auth']->guard()->logout();
         $this->post(route('promotions.store'))->assertRedirect(route('login'));
-        $this->post(route('discount-preview.apply'))->assertRedirect(route('login'));
+        $this->post(route('properties.bookings.store', $property))->assertRedirect(route('login'));
     }
 
     public function test_f6_guest_host_messaging_still_works_with_promotions_present(): void
     {
         $host = $this->user('Regression Host', 'host');
         $guest = $this->user('Regression Guest', 'guest');
-        $property = $this->property($host);
+        $property = $property = $this->property($host);
         Promotion::create([
             'host_id' => $host->id,
             'property_id' => $property->id,
@@ -79,7 +79,7 @@ class PromotionSecurityAndRegressionTest extends TestCase
 
     private function user(string $name, string $role): User
     {
-        return User::create([
+        return $this->verifiedUser([
             'name' => $name,
             'email' => Str::slug($name).'-'.Str::uuid().'@example.test',
             'password' => 'Promotion-password-123',

@@ -11,29 +11,50 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/workspace-navigation.css') }}">
     @stack('styles')
     <script src="{{ asset('js/app.js') }}" defer></script>
+    <script src="{{ asset('js/workspace-navigation.js') }}" defer></script>
     @stack('scripts')
 </head>
 <body class="dashboard-page">
     <a class="skip-link" href="#main-content">Skip to content</a>
+    <div class="mobile-navigation-bar"><span>Roost · {{ $isHost ? 'Hosting' : ($isAdmin ? 'Administration' : 'Travel') }}</span><button type="button" data-navigation-open aria-controls="workspace-sidebar" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Menu</button></div>
+    <button class="navigation-backdrop" data-navigation-backdrop aria-label="Close navigation" hidden tabindex="-1"></button>
     <div class="workspace">
-        <aside class="sidebar">
+        <aside class="sidebar" id="workspace-sidebar" aria-label="Account navigation">
+            <button class="navigation-close" type="button" data-navigation-close aria-label="Close navigation">✕</button>
             @include('components.brand', ['href' => route('dashboard'), 'variant' => 'sidebar-brand'])
 
-            <div class="sidebar-context"><span class="context-label">Your space</span><span class="context-name">{{ $isHost ? 'Hosting' : 'Travel' }}</span></div>
+            <div class="sidebar-context"><span class="context-label">Your space</span><span class="context-name">{{ $isAdmin ? 'Administration' : ($isHost ? 'Hosting' : 'Travel') }}</span></div>
 
             <nav class="side-nav" aria-label="Main navigation">
-                @if (in_array($user->role, ['guest', 'host'], true))
+                <a class="nav-link{{ request()->routeIs('dashboard') ? ' is-active' : '' }}" href="{{ route('dashboard') }}" @if (request()->routeIs('dashboard')) aria-current="page" @endif>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>
+                    <span>Overview</span>
+                </a>
+                @if ($featuresUnlocked)
                     <a class="nav-link{{ request()->routeIs('reviews.*') ? ' is-active' : '' }}" href="{{ route('reviews.index') }}" @if(request()->routeIs('reviews.*')) aria-current="page" @endif>
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9Z"/></svg>
                         <span>Reviews</span>
                     </a>
                 @endif
-                <a class="nav-link{{ request()->routeIs('dashboard') ? ' is-active' : '' }}" href="{{ route('dashboard') }}" @if (request()->routeIs('dashboard')) aria-current="page" @endif>
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>
-                    <span>Overview</span>
+                @if (in_array($user->role, ['guest', 'host'], true))
+                    <a class="nav-link{{ request()->routeIs('verification.*') ? ' is-active' : '' }}" href="{{ route('verification.index') }}" @if (request()->routeIs('verification.*')) aria-current="page" @endif>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 3v6c0 4-4 7-8 9-4-2-8-5-8-9V6l8-3Z"/><path d="m8 12 3 3 5-6"/></svg>
+                        <span>Verification</span>
+                    </a>
+                @endif
+                <a class="nav-link{{ request()->routeIs('account.show') ? ' is-active' : '' }}" href="{{ route('account.show') }}" @if (request()->routeIs('account.show')) aria-current="page" @endif>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><span>Account details</span>
                 </a>
+                <a class="nav-link{{ request()->routeIs('help.index') ? ' is-active' : '' }}" href="{{ route('help.index') }}" @if (request()->routeIs('help.index')) aria-current="page" @endif>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-1 .4-1 1.2-1 2.2M12 17h.01"/></svg><span>Help</span>
+                </a>
+                @if (! $isAdmin && ! $featuresUnlocked)
+                    <span class="nav-link verification-nav-locked" aria-disabled="true"><span>{{ $isHost ? 'Hosting features locked' : 'Stay-planning features locked' }}</span></span>
+                @endif
+                @if ($featuresUnlocked)
                 @if ($isHost)
                     <a class="nav-link" href="{{ route('dashboard') }}#properties">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 10 8.5-6 8.5 6v9.5a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1V10Z"/><path d="M9 20.5v-7h6v7"/></svg>
@@ -49,11 +70,6 @@
                     <a class="nav-link{{ request()->routeIs('promotions.*') ? ' is-active' : '' }}" href="{{ route('promotions.index') }}" @if (request()->routeIs('promotions.*')) aria-current="page" @endif>
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 13.5 13.5 20.5 3.5 10.5V3.5h7l10 10Z"/><circle cx="8" cy="8" r="1.5"/></svg>
                         <span>Discounts</span>
-                    </a>
-                @else
-                    <a class="nav-link{{ request()->routeIs('discount-preview.*') ? ' is-active' : '' }}" href="{{ route('discount-preview.index') }}" @if (request()->routeIs('discount-preview.*')) aria-current="page" @endif>
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 13.5 13.5 20.5 3.5 10.5V3.5h7l10 10Z"/><circle cx="8" cy="8" r="1.5"/></svg>
-                        <span>Price preview</span>
                     </a>
                 @endif
                 @if ($user->role === 'guest')
@@ -85,7 +101,8 @@
                         <span>Reservations</span>
                     </a>
                 @endif
-                @if ($user->role === 'admin')
+                @endif
+                @if ($isAdmin)
                     <a class="nav-link{{ request()->routeIs('admin.oversight.*') ? ' is-active' : '' }}" href="{{ route('admin.oversight.index') }}" @if (request()->routeIs('admin.oversight.*')) aria-current="page" @endif>
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M7 15V9M12 15V5M17 15v-3"/></svg>
                         <span>Platform oversight</span>
@@ -94,7 +111,12 @@
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v17M3.5 12h17M5.7 5.7l12.6 12.6M18.3 5.7 5.7 18.3"/></svg>
                         <span>Amenity catalog</span>
                     </a>
+                    <a class="nav-link{{ request()->routeIs('admin.identity.*') ? ' is-active' : '' }}" href="{{ route('admin.identity.index') }}" @if (request()->routeIs('admin.identity.*')) aria-current="page" @endif>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 3v6c0 4-4 7-8 9-4-2-8-5-8-9V6l8-3Z"/><path d="m8 12 3 3 5-6"/></svg>
+                        <span>Identity requests</span>
+                    </a>
                 @endif
+                @if ($featuresUnlocked || $isAdmin)
                 <a class="nav-link{{ request()->routeIs('deposits.*') ? ' is-active' : '' }}" href="{{ route('deposits.index') }}" @if (request()->routeIs('deposits.*')) aria-current="page" @endif>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 5 6.5v5.5c0 4.5 3 7.8 7 9 4-1.2 7-4.5 7-9V6.5l-7-3Z"/><path d="M9.5 12.5 11.5 14.5 15 10.5"/></svg>
                     <span>Security deposits</span>
@@ -115,9 +137,10 @@
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10Z"/></svg>
                     <span>Wishlists</span>
                 </a>
+                @endif
             </nav>
 
-            <div class="sidebar-note"><span class="note-rule" aria-hidden="true"></span><p>{{ $isHost ? 'The small details make a stay feel like home.' : 'Good trips begin with a place that feels right.' }}</p></div>
+            <div class="sidebar-note"><span class="note-rule" aria-hidden="true"></span><p>{{ $isAdmin ? 'Careful checks build trust.' : ($isHost ? 'The small details make a stay feel like home.' : 'Good trips begin with a place that feels right.') }}</p></div>
 
             <div class="sidebar-bottom">
                 <div class="sidebar-user">

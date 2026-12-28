@@ -40,6 +40,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::policy(Conversation::class, ConversationPolicy::class);
+        Gate::policy(\App\Models\Message::class, \App\Policies\MessagePolicy::class);
         Gate::policy(Property::class, PropertyPolicy::class);
         Gate::policy(Promotion::class, PromotionPolicy::class);
         Gate::policy(Booking::class, BookingPolicy::class);
@@ -47,6 +48,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(CleaningTask::class, CleaningTaskPolicy::class);
         Gate::policy(DatabaseNotification::class, NotificationPolicy::class);
         Gate::policy(\App\Models\Review::class, \App\Policies\ReviewPolicy::class);
+        Gate::policy(\App\Models\IdentityVerification::class, \App\Policies\IdentityVerificationPolicy::class);
         Gate::policy(SecurityDeposit::class, SecurityDepositPolicy::class);
         Gate::policy(WishlistCollection::class, WishlistCollectionPolicy::class);
         Gate::policy(PropertyCoHost::class, PropertyCoHostPolicy::class);
@@ -62,5 +64,9 @@ class AppServiceProvider extends ServiceProvider
         });
 
         View::composer('layouts.app', AppLayoutComposer::class);
+        RateLimiter::for('phone-verification-send', fn (Request $request) => Limit::perMinute(6)->by($request->user()->id));
+        RateLimiter::for('phone-verification-confirm', fn (Request $request) => Limit::perMinute(10)->by($request->user()->id));
+        RateLimiter::for('identity-submissions', fn (Request $request) => Limit::perHour(10)->by($request->user()->id));
+        RateLimiter::for('identity-reviews', fn (Request $request) => Limit::perMinute(30)->by($request->user()->id));
     }
 }

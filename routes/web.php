@@ -2,7 +2,12 @@
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\Auth\RegistrationEmailController;
+use App\Http\Controllers\Verification\VerificationController;
+use App\Http\Controllers\Verification\PhoneVerificationController;
+use App\Http\Controllers\Verification\IdentityVerificationController;
 use App\Http\Controllers\Bookings\BookingController;
+use App\Http\Controllers\Bookings\BookingCancellationController;
 use App\Http\Controllers\Bookings\GuestPropertyController;
 use App\Http\Controllers\Bookings\HostReservationController;
 use App\Http\Controllers\CheckIn\AccessCodeController;
@@ -11,19 +16,26 @@ use App\Http\Controllers\CheckIn\HostCheckInGuideController;
 use App\Http\Controllers\Cleaning\CleanerController;
 use App\Http\Controllers\Cleaning\CleaningScheduleController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\AccountAccessController;
+use App\Http\Controllers\WishlistController;
 use App\Http\Controllers\Admin\AmenityCatalogController;
+use App\Http\Controllers\Admin\IdentityReviewController;
 use App\Http\Controllers\Admin\OversightDashboardController;
-use App\Http\Controllers\BookingController as DepositBookingController;
+use App\Http\Controllers\BookingController as LegacyBookingController;
 use App\Http\Controllers\CoHostController;
 use App\Http\Controllers\HostEarningsController;
 use App\Http\Controllers\Messaging\ConversationController;
 use App\Http\Controllers\Messaging\HostSearchController;
 use App\Http\Controllers\Messaging\InboxController;
+
 use App\Http\Controllers\Messaging\MessageController;
+# it Import a class name so the file can refer to it simply as MessageController, 
+# instead of using the full namespace path every time it is referenced in the code. 
+#This makes the code cleaner and easier to read.
+
+
 use App\Http\Controllers\Messaging\ReadReceiptController;
 use App\Http\Controllers\Notifications\NotificationController;
-use App\Http\Controllers\Promotions\ApplyPromotionController;
-use App\Http\Controllers\Promotions\GuestPromotionPreviewController;
 use App\Http\Controllers\Promotions\HostPromotionController;
 use App\Http\Controllers\PropertyController;
 use App\Http\Controllers\PropertyCalendarController;
@@ -31,29 +43,72 @@ use App\Http\Controllers\SecurityDepositController;
 use App\Http\Controllers\WishlistCollectionController;
 use App\Http\Middleware\PrivateMessagingResponse;
 use App\Http\Middleware\RequireCsrfToken;
+use App\Http\Middleware\EnsureVerifiedAccount;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Auth;
 
-Route::get('/', function () {
-    return auth()->check()
-        ? redirect()->route('dashboard')
-        : redirect()->route('login');
-})->name('home');
+Route::get('/', function () { 
+# when When the browser sends a GET request to /
+# Laravel runs this anonymous function
 
-Route::middleware('guest')->group(function () {
+    return Auth::check()
+        ? redirect()->route('dashboard') #if true
+        : redirect()->route('login'); #else
+})->name('home');# home is the name of the route
+
+Route::middleware(['guest', PrivateMessagingResponse::class])->group(function () {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
     Route::post('/login', [AuthenticatedSessionController::class, 'store'])
         ->middleware('throttle:6,1')
         ->name('login.store');
 
-    Route::get('/register', [RegisteredUserController::class, 'create'])->name('register');
+    Route::get('/register', [RegistrationEmailController::class, 'create'])->name('register');
+    Route::post('/register/email', [RegistrationEmailController::class, 'send'])
+        ->middleware([RequireCsrfToken::class, 'throttle:6,10'])->name('register.email.send');
+    Route::post('/register/email/verify', [RegistrationEmailController::class, 'verify'])
+        ->middleware([RequireCsrfToken::class, 'throttle:10,1'])->name('register.email.verify');
+    Route::get('/register/details', [RegisteredUserController::class, 'create'])->name('register.details');
     Route::post('/register', [RegisteredUserController::class, 'store'])
-        ->middleware('throttle:6,1')
+        ->middleware([RequireCsrfToken::class, 'throttle:6,1'])
         ->name('register.store');
 });
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', EnsureVerifiedAccount::class])->group(function () {
+    Route::get('/account', [AccountAccessController::class, 'account'])->name('account.show');
+    Route::get('/help', [AccountAccessController::class, 'help'])->name('help.index');
+    Route::get('/wishlist', [WishlistController::class, 'index'])->name('wishlist.index');
+    Route::post('/wishlist/{propertyId}', [WishlistController::class, 'toggle'])
+        ->whereNumber('propertyId')->middleware(RequireCsrfToken::class)->name('wishlist.toggle');
+    Route::prefix('admin/identity-requests')->name('admin.identity.')
+        ->middleware([PrivateMessagingResponse::class, 'can:viewAny,App\Models\IdentityVerification'])
+        ->group(function () {
+            Route::get('/', [IdentityReviewController::class, 'index'])->name('index');
+            Route::get('/{identityVerification}', [IdentityReviewController::class, 'show'])->whereNumber('identityVerification')->name('show');
+            Route::patch('/{identityVerification}/decision', [IdentityReviewController::class, 'decide'])
+                ->whereNumber('identityVerification')->middleware([RequireCsrfToken::class, 'throttle:identity-reviews'])->name('decide');
+        });
+    Route::prefix('verification/identity')->name('verification.identity.')->middleware(PrivateMessagingResponse::class)->group(function () {
+        Route::get('/', [IdentityVerificationController::class, 'show'])->name('show');
+        Route::post('/', [IdentityVerificationController::class, 'store'])
+            ->middleware([RequireCsrfToken::class, 'throttle:identity-submissions'])->name('store');
+        Route::get('/{identityVerification}/document/{side}', [IdentityVerificationController::class, 'document'])
+            ->whereNumber('identityVerification')->where('side', 'front|back')->name('document');
+    });
+    Route::prefix('verification/phone')->name('verification.phone.')->middleware(PrivateMessagingResponse::class)->group(function () {
+        Route::get('/', [PhoneVerificationController::class, 'show'])->name('show');
+        Route::post('/send', [PhoneVerificationController::class, 'send'])
+            ->middleware([RequireCsrfToken::class, 'throttle:phone-verification-send'])->name('send');
+        Route::post('/confirm', [PhoneVerificationController::class, 'confirm'])
+            ->middleware([RequireCsrfToken::class, 'throttle:phone-verification-confirm'])->name('confirm');
+    });
+    Route::get('/verification', VerificationController::class)
+        ->middleware(PrivateMessagingResponse::class)->name('verification.index');
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
     Route::get('/reviews', [\App\Http\Controllers\ReviewController::class, 'index'])->name('reviews.index');
+    Route::get('/reviews/search', \App\Http\Controllers\ReviewSearchController::class)
+        ->middleware('throttle:30,1')->name('reviews.search');
+    Route::get('/guests/{guest}/reviews', [\App\Http\Controllers\PublishedReviewController::class, 'guest'])
+        ->whereNumber('guest')->name('published-reviews.guest');
     Route::get('/reviews/written', [\App\Http\Controllers\ReviewController::class, 'index'])->defaults('section', 'written')->name('reviews.written');
     Route::get('/reviews/pending', [\App\Http\Controllers\ReviewController::class, 'index'])->defaults('section', 'pending')->name('reviews.pending');
     Route::get('/reviews/received', [\App\Http\Controllers\ReviewController::class, 'index'])->defaults('section', 'received')->name('reviews.received');
@@ -65,12 +120,26 @@ Route::middleware('auth')->group(function () {
         ->whereNumber('booking')->middleware([RequireCsrfToken::class, 'throttle:20,1'])->name('reviews.store');
     Route::get('/reviews/{review}', [\App\Http\Controllers\ReviewController::class, 'show'])
         ->whereNumber('review')->name('reviews.show');
+    Route::get('/reviews/{review}/edit', [\App\Http\Controllers\ReviewController::class, 'edit'])
+        ->whereNumber('review')->name('reviews.edit');
+    Route::patch('/reviews/{review}', [\App\Http\Controllers\ReviewController::class, 'update'])
+        ->whereNumber('review')->middleware([RequireCsrfToken::class, 'throttle:20,1'])->name('reviews.update');
+    Route::delete('/reviews/{review}', [\App\Http\Controllers\ReviewController::class, 'destroy'])
+        ->whereNumber('review')->middleware([RequireCsrfToken::class, 'throttle:20,1'])->name('reviews.destroy');
 
     // F4: guest booking request and Instant Book
+    Route::get('/bookings/{booking}/cancellation', [BookingCancellationController::class, 'show'])
+        ->whereNumber('booking')->middleware(PrivateMessagingResponse::class)->name('bookings.cancellation.show');
+    Route::post('/bookings/{booking}/cancellation', [BookingCancellationController::class, 'store'])
+        ->whereNumber('booking')->middleware([RequireCsrfToken::class, 'throttle:20,1'])->name('bookings.cancellation.store');
     Route::get('/bookings', [BookingController::class, 'index'])->name('bookings.index');
     Route::get('/bookings/{booking}', [BookingController::class, 'show'])
         ->whereNumber('booking')->middleware(PrivateMessagingResponse::class)->name('bookings.show');
     Route::get('/properties', [GuestPropertyController::class, 'index'])->name('properties.index');
+    Route::get('/properties/{property}/reviews', [\App\Http\Controllers\PublishedReviewController::class, 'property'])
+        ->whereNumber('property')->name('published-reviews.property');
+    Route::get('/hosts/{host}/reviews', [\App\Http\Controllers\PublishedReviewController::class, 'host'])
+        ->whereNumber('host')->name('published-reviews.host');
     Route::get('/properties/{property}', [GuestPropertyController::class, 'show'])
         ->whereNumber('property')->name('properties.show');
     Route::get('/properties/{property}/booking-quote', [BookingController::class, 'quote'])
@@ -127,10 +196,8 @@ Route::middleware('auth')->group(function () {
             Route::patch('/{notification}/read', 'markAsRead')->whereUuid('notification')->name('read');
         });
     });
-
-    // Team: direct booking from the deposits page
-    Route::post('/bookings', [DepositBookingController::class, 'store'])->name('bookings.store');
-    Route::delete('/bookings/{booking}', [DepositBookingController::class, 'destroy'])->whereNumber('booking')->name('bookings.destroy');
+    Route::post('/bookings', [LegacyBookingController::class, 'store'])->middleware([RequireCsrfToken::class, 'throttle:20,1'])->name('bookings.legacy-store');
+    Route::delete('/bookings/{booking}', [LegacyBookingController::class, 'destroy'])->whereNumber('booking')->name('bookings.destroy');
 
     Route::get('/properties/create', [PropertyController::class, 'create'])->name('properties.create');
     Route::post('/properties', [PropertyController::class, 'store'])->name('properties.store');
@@ -164,10 +231,6 @@ Route::middleware('auth')->group(function () {
             Route::patch('/items/{amenity}/toggle', 'toggleAmenity')->whereNumber('amenity')->name('items.toggle');
         });
 
-    Route::get('/discount-preview', GuestPromotionPreviewController::class)
-        ->name('discount-preview.index');
-    Route::post('/discount-preview', ApplyPromotionController::class)
-        ->name('discount-preview.apply');
 
     Route::controller(HostPromotionController::class)->prefix('promotions')->name('promotions.')->group(function () {
         Route::get('/', 'index')->name('index');
@@ -191,21 +254,27 @@ Route::middleware('auth')->group(function () {
             ->middleware([RequireCsrfToken::class, 'throttle:messaging-send'])
             ->name('messages.conversations.store');
         Route::get('/messages/conversations/{conversation}', [ConversationController::class, 'show'])
-            ->whereNumber('conversation')
+            ->whereNumber('conversation')->missing([ConversationController::class, 'unavailable'])
             ->name('messages.show');
         Route::delete('/messages/conversations/{conversation}', [ConversationController::class, 'destroy'])
-            ->whereNumber('conversation')
+            ->whereNumber('conversation')->missing([ConversationController::class, 'unavailable'])
             ->middleware(RequireCsrfToken::class)
             ->name('messages.destroy');
         Route::get('/messages/conversations/{conversation}/items', [MessageController::class, 'index'])
-            ->whereNumber('conversation')
+            ->whereNumber('conversation')->missing([ConversationController::class, 'unavailable'])
             ->name('messages.items');
         Route::post('/messages/conversations/{conversation}/items', [MessageController::class, 'store'])
-            ->whereNumber('conversation')
+            ->whereNumber('conversation')->missing([ConversationController::class, 'unavailable'])
             ->middleware([RequireCsrfToken::class, 'throttle:messaging-send'])
             ->name('messages.store');
+        Route::patch('/messages/conversations/{conversation}/items/{message}', [MessageController::class, 'update'])
+            ->whereNumber(['conversation', 'message'])->scopeBindings()->missing([ConversationController::class, 'unavailable'])
+            ->middleware([RequireCsrfToken::class, 'throttle:messaging-send'])->name('messages.update');
+        Route::delete('/messages/conversations/{conversation}/items/{message}', [MessageController::class, 'destroy'])
+            ->whereNumber(['conversation', 'message'])->scopeBindings()->missing([ConversationController::class, 'unavailable'])
+            ->middleware([RequireCsrfToken::class, 'throttle:messaging-send'])->name('messages.delete');
         Route::post('/messages/conversations/{conversation}/read', ReadReceiptController::class)
-            ->whereNumber('conversation')
+            ->whereNumber('conversation')->missing([ConversationController::class, 'unavailable'])
             ->middleware(RequireCsrfToken::class)
             ->name('messages.read');
     });

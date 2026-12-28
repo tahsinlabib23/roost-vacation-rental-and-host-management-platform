@@ -9,7 +9,7 @@
             <h3>No conversations yet</h3>
             <p>{{ $isHost ? 'Guest messages will appear here.' : 'Search for a host and send the first message.' }}</p>
         </div>
-    @else
+    @endif
         <div class="conversation-list" data-conversation-list>
             @foreach ($conversations as $conversation)
                 <a class="conversation-list-item{{ $selectedId === $conversation['id'] ? ' is-selected' : '' }}" href="{{ $conversation['url'] }}" data-conversation-id="{{ $conversation['id'] }}" @if ($selectedId === $conversation['id']) aria-current="page" @endif>
@@ -32,5 +32,4 @@
                 @if ($conversations->hasMorePages())<a href="{{ $conversations->nextPageUrl() }}">Next</a>@else<span>Next</span>@endif
             </nav>
         @endif
-    @endif
 </section>

@@ -15,13 +15,13 @@ class CoHostDelegationTest extends TestCase
 
     public function test_host_can_invite_co_host_and_delegate_listing_and_earnings_permissions(): void
     {
-        $owner = User::create([
+        $owner = $this->verifiedUser([
             'name' => 'Primary Host',
             'email' => 'owner@example.test',
             'role' => 'host',
             'password' => Hash::make('Password123!'),
         ]);
-        $coHostUser = User::create([
+        $coHostUser = $this->verifiedUser([
             'name' => 'Co-Host Helper',
             'email' => 'helper@example.test',
             'role' => 'guest',

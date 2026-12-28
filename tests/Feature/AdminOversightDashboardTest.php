@@ -12,11 +12,25 @@ use Tests\TestCase;
 
 class AdminOversightDashboardTest extends TestCase
 {
+    public function test_account_removal_preserves_identity_records_when_conversation_history_blocks_deletion(): void
+    {
+        $admin = $this->verifiedUser(['name' => 'Removal Admin', 'email' => 'removal-admin@example.test', 'role' => 'admin', 'password' => 'Password123!']);
+        $guest = $this->verifiedUser(['name' => 'Protected Guest', 'email' => 'protected-guest@example.test', 'role' => 'guest', 'password' => 'Password123!']);
+        $host = $this->verifiedUser(['name' => 'Protected Host', 'email' => 'protected-host@example.test', 'role' => 'host', 'password' => 'Password123!']);
+        $property = Property::create(['host_id' => $host->id, 'title' => 'Protected Place', 'location' => 'Dhaka', 'nightly_rate' => 5000, 'guest_capacity' => 2, 'status' => 'published']);
+        $conversation = new \App\Models\Conversation;
+        $conversation->forceFill(['property_id' => $property->id, 'guest_id' => $guest->id, 'host_id' => $host->id])->save();
+        $this->actingAs($admin)->delete("/admin/oversight/users/{$guest->id}")->assertSessionHasErrors('user');
+        $this->assertDatabaseHas('users', ['id' => $guest->id]);
+        $this->assertDatabaseHas('identity_verifications', ['user_id' => $guest->id, 'status' => 'approved']);
+        $this->assertDatabaseHas('conversations', ['id' => $conversation->id]);
+    }
+
     use RefreshDatabase;
 
     public function test_non_admin_cannot_access_oversight_dashboard(): void
     {
-        $host = User::create([
+        $host = $this->verifiedUser([
             'name' => 'Regular Host',
             'email' => 'reg-host@example.test',
             'role' => 'host',
@@ -28,13 +42,13 @@ class AdminOversightDashboardTest extends TestCase
 
     public function test_admin_can_moderate_property_suspend_user_and_approve_payout(): void
     {
-        $admin = User::create([
+        $admin = $this->verifiedUser([
             'name' => 'Platform Admin',
             'email' => 'platform-admin@example.test',
             'role' => 'admin',
             'password' => Hash::make('Password123!'),
         ]);
-        $host = User::create([
+        $host = $this->verifiedUser([
             'name' => 'Target Host',
             'email' => 'target-host@example.test',
             'role' => 'host',
@@ -93,19 +107,19 @@ class AdminOversightDashboardTest extends TestCase
 
     public function test_admin_can_remove_cohost_assignment_and_users(): void
     {
-        $admin = User::create([
+        $admin = $this->verifiedUser([
             'name' => 'Platform Admin',
             'email' => 'admin-remove@example.test',
             'role' => 'admin',
             'password' => Hash::make('Password123!'),
         ]);
-        $host = User::create([
+        $host = $this->verifiedUser([
             'name' => 'Host User',
             'email' => 'host-remove@example.test',
             'role' => 'host',
             'password' => Hash::make('Password123!'),
         ]);
-        $guest = User::create([
+        $guest = $this->verifiedUser([
             'name' => 'Guest User',
             'email' => 'guest-remove@example.test',
             'role' => 'guest',
@@ -162,13 +176,13 @@ class AdminOversightDashboardTest extends TestCase
 
     public function test_admin_can_undo_user_suspension_from_moderation_log(): void
     {
-        $admin = User::create([
+        $admin = $this->verifiedUser([
             'name' => 'Undo Admin',
             'email' => 'undo-admin@example.test',
             'role' => 'admin',
             'password' => Hash::make('Password123!'),
         ]);
-        $guest = User::create([
+        $guest = $this->verifiedUser([
             'name' => 'Undo Guest',
             'email' => 'undo-guest@example.test',
             'role' => 'guest',

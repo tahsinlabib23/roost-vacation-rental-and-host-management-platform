@@ -108,7 +108,7 @@
 .listing-step small {
     overflow: hidden;
     font-size: 11px;
-    opacity: .82;
+    opacity: 0.82;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
@@ -118,7 +118,7 @@
     border: 1px solid var(--line);
     border-radius: 18px 9px 21px 11px;
     background: var(--paper);
-    box-shadow: 0 10px 28px rgba(41, 37, 29, .035);
+    box-shadow: 0 10px 28px rgba(41, 37, 29, 0.035);
 }
 
 .listing-panel[hidden] {
@@ -141,7 +141,7 @@
     font-family: var(--serif);
     font-size: clamp(27px, 3vw, 35px);
     font-weight: 400;
-    letter-spacing: -.025em;
+    letter-spacing: -0.025em;
     line-height: 1.15;
 }
 
@@ -200,7 +200,18 @@
     background: #fbf6ec;
     font: inherit;
     font-size: 15px;
-    transition: border-color var(--dp-motion-interaction), box-shadow var(--dp-motion-interaction);
+    transition:
+        border-color var(--dp-motion-interaction),
+        box-shadow var(--dp-motion-interaction);
+}
+
+.listing-select {
+    padding-right: 40px;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2335422d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    background-size: 16px 16px;
 }
 
 .listing-input:focus,
@@ -208,7 +219,7 @@
 .listing-textarea:focus {
     border-color: var(--sea-deep);
     outline: 0;
-    box-shadow: 0 0 0 3px rgba(53, 66, 45, .12);
+    box-shadow: 0 0 0 3px rgba(53, 66, 45, 0.12);
 }
 
 .listing-input[aria-invalid="true"],
@@ -357,7 +368,7 @@
 .listing-room-kicker {
     color: var(--muted);
     font-size: 11px;
-    letter-spacing: .04em;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
 }
 
@@ -378,7 +389,7 @@
 
 .listing-bed-row {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(100px, .35fr) 38px;
+    grid-template-columns: minmax(0, 1fr) minmax(100px, 0.35fr) 38px;
     align-items: end;
     gap: 12px;
 }
@@ -764,7 +775,7 @@
 }
 
 .catalog-category-card.is-inactive {
-    opacity: .72;
+    opacity: 0.72;
 }
 
 .catalog-item-list {
@@ -790,7 +801,7 @@
 }
 
 .catalog-item-row.is-inactive {
-    opacity: .65;
+    opacity: 0.65;
 }
 
 .catalog-item-actions {

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreReviewRequest;
+use App\Http\Requests\UpdateReviewRequest;
 use App\Models\Booking;
 use App\Models\Review;
 use App\Services\ReviewEligibility;
@@ -27,7 +28,7 @@ class ReviewController extends Controller
                 ->findOrFail($request->route('property'));
         }
 
-        $search = $request->validate(['q' => ['nullable', 'string', 'max:150']])['q'] ?? '';
+        $search = trim($request->validate(['q' => ['nullable', 'string', 'max:150']])['q'] ?? '');
 
         return view('reviews.index', $dashboard->forUser($request->user(), $property?->id, $search) + compact('section', 'property', 'search'));
     }
@@ -59,5 +60,35 @@ class ReviewController extends Controller
         $review->load(['booking', 'property', 'reviewer', 'reviewee']);
 
         return view('reviews.show', ['review' => $review]);
+    }
+
+    public function edit(Review $review, ReviewEligibility $eligibility): View
+    {
+        Gate::authorize('update', $review);
+        $review->load(['booking.property.host', 'booking.guest']);
+
+        return view('reviews.create', [
+            'booking' => $review->booking,
+            'isGuestReviewer' => $review->reviewer_role === Review::ROLE_GUEST,
+            'unavailableReason' => null,
+            'deadline' => $eligibility->deadline($review->booking),
+            'existingReview' => $review,
+            'editingReview' => $review,
+        ]);
+    }
+
+    public function update(UpdateReviewRequest $request, Review $review, ReviewService $service): RedirectResponse
+    {
+        $review = $service->update($review, $request->user(), $request->validated());
+
+        return redirect()->route('reviews.show', $review)->with('status', 'Your review has been updated.');
+    }
+
+    public function destroy(Request $request, Review $review, ReviewService $service): RedirectResponse
+    {
+        $service->delete($review, $request->user());
+
+        return redirect()->route('reviews.pending')
+            ->with('status', 'Your review has been deleted. You can review this stay again before its original deadline.');
     }
 }

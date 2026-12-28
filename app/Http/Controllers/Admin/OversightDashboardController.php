@@ -230,7 +230,7 @@ class OversightDashboardController extends Controller
         return back()->with('status', $message);
     }
 
-    public function destroyUser(ModerationActionRequest $request, User $user): RedirectResponse
+    public function destroyUser(ModerationActionRequest $request, User $user, \App\Services\AdminAccountRemovalService $removal): RedirectResponse
     {
         if ((int) $user->id === (int) Auth::id()) {
             return back()->withErrors(['user' => 'You cannot remove your own administrator account.']);
@@ -239,7 +239,7 @@ class OversightDashboardController extends Controller
         $email = $user->email;
         $role = $user->role;
         $userId = $user->id;
-        $user->delete();
+        $removal->remove($user);
 
         ModerationAction::create([
             'admin_id' => Auth::id(),
