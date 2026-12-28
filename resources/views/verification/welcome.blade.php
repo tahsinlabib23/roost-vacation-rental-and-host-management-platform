@@ -3,9 +3,10 @@
 @section('title', 'Welcome to Roost')
 
 @push('styles')<link rel="stylesheet" href="{{ asset('css/verification.css') }}">@endpush
+@push('styles')<link rel="stylesheet" href="{{ asset('css/core-pages.css') }}">@endpush
 
 @section('content')
-    <div class="dashboard-content verification-overview">
+    <div class="dashboard-content verification-overview core-page welcome-home">
         <header class="page-header"><div><p class="eyebrow">Your Roost account</p><h1>Welcome, {{ $account->name }}.</h1><p class="page-intro">Your account is ready. Complete verification to start {{ $account->role === 'host' ? 'hosting' : 'planning a stay' }}.</p></div></header>
         @include('verification.partials.progress')
         <section class="identity-panel verification-locked-card">

@@ -1,9 +1,10 @@
 @extends('layouts.app')
 
 @section('title', $isHost ? 'Host overview' : 'Your stays')
+@push('styles')<link rel="stylesheet" href="{{ asset('css/core-pages.css') }}">@endpush
 
 @section('content')
-    <div class="dashboard-content" id="overview">
+    <div class="dashboard-content core-page dashboard-home" id="overview">
         <header class="page-header">
             <div>
                 <p class="eyebrow">{{ now()->format('l, F j, Y') }}</p>
