@@ -1,0 +1,133 @@
+.registration-details-page {
+    max-width: 460px;
+}
+.registration-details-page .registration-steps {
+    margin-bottom: 24px;
+}
+.registration-step-complete {
+    color: #65704b;
+}
+.registration-step-complete > span {
+    border-color: #d3d7c2;
+    background: #e9eddd;
+    color: #35422d;
+}
+.registration-details-page .registration-email-proof {
+    padding: 17px 18px;
+    border: 1px solid #d3d7c2;
+    border-radius: 10px;
+    background: #eef0e3;
+}
+.registration-proof-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 12px;
+    color: #626b53;
+}
+.registration-proof-badge {
+    padding: 4px 8px;
+    border: 1px solid #cdd4ba;
+    border-radius: 20px;
+    background: #fafcf1;
+    color: #35422d;
+    font-size: 10px;
+    font-weight: 600;
+}
+.registration-details-page .registration-email-proof p {
+    margin: 7px 0;
+    font-size: 14px;
+}
+.registration-details-page .registration-email-proof small {
+    color: #726958;
+    font-size: 11px;
+}
+.registration-details-page .role-picker {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    min-width: 0;
+}
+.registration-details-page .role-picker legend {
+    margin-bottom: 12px;
+    font-size: 13px;
+    font-weight: 600;
+}
+.registration-details-page .role-option {
+    display: grid;
+    grid-template-columns: 18px 34px minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid #d8cebe;
+    border-radius: 10px;
+    background: #fffdf8;
+}
+.registration-details-page .role-option:has(input:checked) {
+    border-color: #7e8c69;
+    background: #f0f2e5;
+    box-shadow: 0 0 0 1px #7e8c69;
+}
+.registration-details-page .role-option:has(input:focus-visible) {
+    outline: 2px solid #65704b;
+    outline-offset: 3px;
+}
+.registration-details-page .role-option strong {
+    font-size: 14px;
+    line-height: 1.5;
+}
+.registration-details-page .role-option small {
+    font-size: 12px;
+    color: #726958;
+    line-height: 1.6;
+}
+.registration-role-icon {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: #edeede;
+    color: #35422d;
+}
+.registration-role-icon svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.registration-details-page .password-field input {
+    padding-right: 66px;
+}
+.registration-details-page .password-toggle {
+    right: 12px;
+    font-size: 12px;
+    color: #35422d;
+}
+.registration-next-note {
+    padding: 16px;
+    margin: 22px 0;
+    border: 1px solid #ded8c7;
+    border-radius: 9px;
+    background: #f3f1e6;
+    color: #726958;
+    font-size: 12px;
+    line-height: 1.8;
+}
+.registration-next-note strong {
+    display: block;
+    margin-bottom: 5px;
+    color: #35422d;
+    font-size: 12px;
+}
+@media (max-width: 480px) {
+    .registration-details-page .role-option {
+        padding: 14px;
+        gap: 10px;
+    }
+}
