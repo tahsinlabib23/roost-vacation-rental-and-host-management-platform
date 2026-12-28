@@ -4,17 +4,12 @@
 
 @section('content')
     <div class="dashboard-content promotions-page">
-        <header class="page-header promotions-header">
-            <div>
-                <p class="eyebrow">Pricing tools</p>
-                <h1>Coupons &amp; seasonal discounts</h1>
-                <p class="page-intro">Create offers that reward early plans and longer stays.</p>
-            </div>
+        <x-promotions.header :title="'Coupons & seasonal discounts'" eyebrow="Pricing tools" intro="Create offers that reward early plans and longer stays.">
             <a class="button button-primary promotion-create-button" href="{{ route('promotions.create') }}">
                 <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg>
                 <span>New promotion</span>
             </a>
-        </header>
+        </x-promotions.header>
 
         @if (session('status'))
             <div class="notice notice-success" role="status">{{ session('status') }}</div>

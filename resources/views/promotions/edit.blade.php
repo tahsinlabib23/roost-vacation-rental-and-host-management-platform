@@ -7,13 +7,7 @@
         <nav class="promotion-breadcrumbs" aria-label="Breadcrumb">
             <a href="{{ route('promotions.index') }}">Discounts</a><span aria-hidden="true">/</span><a href="{{ route('promotions.show', $promotion) }}">{{ $promotion->code ?: $promotion->name }}</a><span aria-hidden="true">/</span><span>Edit</span>
         </nav>
-        <header class="page-header">
-            <div>
-                <p class="eyebrow">Pricing tools</p>
-                <h1>Edit promotion</h1>
-                <p class="page-intro">Update the offer while keeping every rule clear for guests.</p>
-            </div>
-        </header>
+        <x-promotions.header title="Edit promotion" eyebrow="Pricing tools" intro="Update the offer while keeping every rule clear for guests."><a class="f15-back" href="{{ route('promotions.show', $promotion) }}">← Promotion details</a></x-promotions.header>
 
         @include('promotions.partials.form')
     </div>

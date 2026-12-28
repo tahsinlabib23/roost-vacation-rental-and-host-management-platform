@@ -14,15 +14,10 @@
 
 @section('content')
     <div class="dashboard-content booking-page property-detail-page">
-        @if ($canBook)<a class="booking-back" href="{{ route('properties.index') }}">← All places</a>@endif
-        <header class="page-header">
-            <div>
-                <p class="eyebrow">{{ $property->location }}</p>
-                <h1>{{ $property->title }}</h1>
-                <p class="page-intro">Hosted by {{ $property->host->name }} · Up to {{ $property->guest_capacity }} guests</p>
-            </div>
-            @if ($property->instant_book)<span class="status-pill">Instant Book</span>@endif
-        </header>
+        <x-promotions.header :title="$property->title" :eyebrow="$property->location" :intro="'Hosted by '.$property->host->name.' · Up to '.$property->guest_capacity.' guests'" icon="home">
+            <x-slot:meta>@if ($property->instant_book)<span class="status-pill">Instant Book</span>@endif</x-slot:meta>
+            @if ($canBook)<a class="f15-back" href="{{ route('properties.index') }}">← All places</a>@endif
+        </x-promotions.header>
 
         <div class="booking-layout">
             <div>

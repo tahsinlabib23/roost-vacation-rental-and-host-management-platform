@@ -14,15 +14,8 @@
             <a href="{{ route('promotions.index') }}">Discounts</a><span aria-hidden="true">/</span><span>{{ $promotion->code ?: $promotion->name }}</span>
         </nav>
 
-        <header class="page-header promotion-details-header">
-            <div>
-                <p class="eyebrow">Promotion performance</p>
-                <div class="promotion-heading-line">
-                    <h1>{{ $promotion->name }}</h1>
-                    <span class="promotion-status promotion-status-{{ $promotion->derived_status }}">{{ ucfirst($promotion->derived_status) }}</span>
-                </div>
-                <p class="page-intro">{{ $promotion->property?->title ?? 'Property unavailable' }} · {{ $promotion->code ? 'Coupon code '.$promotion->code : 'Automatic seasonal discount' }}</p>
-            </div>
+        <x-promotions.header :title="$promotion->name" eyebrow="Promotion performance" :intro="($promotion->property?->title ?? 'Property unavailable').' · '.($promotion->code ? 'Coupon code '.$promotion->code : 'Automatic seasonal discount')">
+            <x-slot:meta><span class="promotion-status promotion-status-{{ $promotion->derived_status }}">{{ ucfirst($promotion->derived_status) }}</span></x-slot:meta>
             <div class="promotion-header-actions">
                 <a class="promotion-secondary-button" href="{{ route('promotions.edit', $promotion) }}">Edit</a>
                 @if ($promotion->status === 'active')
@@ -44,7 +37,7 @@
                     <button class="promotion-danger-button" type="submit">Delete promotion</button>
                 </form>
             </div>
-        </header>
+        </x-promotions.header>
 
         @if (session('status'))
             <div class="notice notice-success" role="status">{{ session('status') }}</div>
