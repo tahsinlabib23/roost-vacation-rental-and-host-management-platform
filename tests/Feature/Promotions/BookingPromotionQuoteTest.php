@@ -35,7 +35,7 @@ class BookingPromotionQuoteTest extends TestCase
         $this->promotion($host,$property,['code'=>'BOOK10','discount_value'=>10]);
         $this->actingAs($guest)->getJson(route('bookings.quote',['property'=>$property]+$this->dates()+['coupon_code'=>' book10 ','base_subtotal'=>1]))->assertOk()->assertJsonPath('subtotal',15000)->assertJsonPath('discount_amount',1500)->assertJsonPath('total',13500);
         $this->assertDatabaseCount('bookings',0);$this->assertDatabaseCount('promotion_redemptions',0);
-        $this->post(route('bookings.store',$property),$this->dates()+['coupon_code'=>'BOOK10'])->assertRedirect();
+        $this->post(route('properties.bookings.store',$property),$this->dates()+['coupon_code'=>'BOOK10'])->assertRedirect();
         $this->assertDatabaseHas('bookings',['guest_id'=>$guest->id,'discount_amount'=>'1500.00','total_amount'=>'13500.00']);
         $this->assertDatabaseCount('promotion_redemptions',1);
     }
@@ -47,7 +47,7 @@ class BookingPromotionQuoteTest extends TestCase
         $this->promotion($host,$property,['name'=>'Season saving','code'=>null,'promotion_type'=>Promotion::TYPE_SEASONAL,'application_method'=>Promotion::METHOD_AUTOMATIC,'discount_value'=>20,'starts_at'=>now()->subDay(),'ends_at'=>now()->addMonth()]);
         $this->actingAs($guest)->getJson(route('bookings.quote',['property'=>$property]+$this->dates()))->assertOk()->assertJsonPath('discount_amount',3000)->assertJsonPath('total',12000);
         $this->assertDatabaseCount('promotion_redemptions',0);
-        $this->post(route('bookings.store',$property),$this->dates())->assertRedirect();
+        $this->post(route('properties.bookings.store',$property),$this->dates())->assertRedirect();
         $this->assertDatabaseHas('bookings',['guest_id'=>$guest->id,'discount_amount'=>'3000.00','total_amount'=>'12000.00']);
         $this->assertDatabaseCount('promotion_redemptions',1);
     }

@@ -12,7 +12,7 @@
     </div>
 @endif
 
-<form class="booking-form" method="POST" action="{{ route('bookings.store', $property) }}"
+<form class="booking-form" method="POST" action="{{ route('properties.bookings.store', $property) }}"
       data-booking-form data-quote-url="{{ route('bookings.quote', $property) }}">
     @csrf
     <div class="booking-field-pair">

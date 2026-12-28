@@ -21,7 +21,7 @@ class PromotionSecurityAndRegressionTest extends TestCase
         $guest = $this->user('Security Guest', 'guest');
         $property = $this->property($host);
 
-        foreach (['promotions.store', 'promotions.update', 'promotions.activate', 'promotions.pause', 'promotions.destroy', 'bookings.store'] as $routeName) {
+        foreach (['promotions.store', 'promotions.update', 'promotions.activate', 'promotions.pause', 'promotions.destroy', 'properties.bookings.store'] as $routeName) {
             $middleware = Route::getRoutes()->getByName($routeName)->gatherMiddleware();
 
             $this->assertContains('web', $middleware, "{$routeName} must use web middleware for CSRF protection.");
@@ -40,7 +40,7 @@ class PromotionSecurityAndRegressionTest extends TestCase
 
         $this->app['auth']->guard()->logout();
         $this->post(route('promotions.store'))->assertRedirect(route('login'));
-        $this->post(route('bookings.store', $property))->assertRedirect(route('login'));
+        $this->post(route('properties.bookings.store', $property))->assertRedirect(route('login'));
     }
 
     public function test_f6_guest_host_messaging_still_works_with_promotions_present(): void

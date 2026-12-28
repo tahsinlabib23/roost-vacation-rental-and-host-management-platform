@@ -145,7 +145,7 @@ Route::middleware(['auth', EnsureVerifiedAccount::class])->group(function () {
     Route::get('/properties/{property}/booking-quote', [BookingController::class, 'quote'])
         ->whereNumber('property')->middleware('throttle:60,1')->name('bookings.quote');
     Route::post('/properties/{property}/bookings', [BookingController::class, 'store'])
-        ->whereNumber('property')->middleware([RequireCsrfToken::class, 'throttle:20,1'])->name('bookings.store');
+        ->whereNumber('property')->middleware([RequireCsrfToken::class, 'throttle:20,1'])->name('properties.bookings.store');
 
     // F5: host reservation management
     Route::controller(HostReservationController::class)->prefix('host/reservations')->name('host.reservations.')->group(function () {

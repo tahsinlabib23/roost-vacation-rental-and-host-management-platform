@@ -64,7 +64,7 @@ trait BuildsBookingFixtures
     {
         return $this->actingAs($guest)
             ->from(route('properties.show', $property))
-            ->post(route('bookings.store', $property), $stay);
+            ->post(route('properties.bookings.store', $property), $stay);
     }
 
     private function onlyBooking(): Booking

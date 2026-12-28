@@ -29,7 +29,7 @@ class BookingPagesTest extends TestCase
         $host = $this->user('host');
         $property = $this->property($host);
 
-        $this->post(route('bookings.store', $property), $this->stay())->assertRedirect(route('login'));
+        $this->post(route('properties.bookings.store', $property), $this->stay())->assertRedirect(route('login'));
         $this->book($host, $property, $this->stay())->assertForbidden();
         $this->book($this->user('guest'), $this->property($host, ['status' => 'draft']), $this->stay())->assertForbidden();
         $this->assertDatabaseCount('bookings', 0);
