@@ -11,14 +11,19 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/workspace-navigation.css') }}">
     @stack('styles')
     <script src="{{ asset('js/app.js') }}" defer></script>
+    <script src="{{ asset('js/workspace-navigation.js') }}" defer></script>
     @stack('scripts')
 </head>
 <body class="dashboard-page">
     <a class="skip-link" href="#main-content">Skip to content</a>
+    <div class="mobile-navigation-bar"><span>Roost · {{ $isHost ? 'Hosting' : ($isAdmin ? 'Administration' : 'Travel') }}</span><button type="button" data-navigation-open aria-controls="workspace-sidebar" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Menu</button></div>
+    <button class="navigation-backdrop" data-navigation-backdrop aria-label="Close navigation" hidden tabindex="-1"></button>
     <div class="workspace">
-        <aside class="sidebar">
+        <aside class="sidebar" id="workspace-sidebar" aria-label="Account navigation">
+            <button class="navigation-close" type="button" data-navigation-close aria-label="Close navigation">✕</button>
             @include('components.brand', ['href' => route('dashboard'), 'variant' => 'sidebar-brand'])
 
             <div class="sidebar-context"><span class="context-label">Your space</span><span class="context-name">{{ $isAdmin ? 'Administration' : ($isHost ? 'Hosting' : 'Travel') }}</span></div>

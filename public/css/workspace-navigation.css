@@ -1,0 +1,176 @@
+/* Vertical navigation shared by guest, host and admin workspaces. */
+.dashboard-page .workspace {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+}
+.dashboard-page .workspace > .main-content {
+    grid-column: 2;
+}
+.dashboard-page .sidebar {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    position: sticky;
+    top: 0;
+    width: 250px;
+    height: 100dvh;
+    max-height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+    padding: 26px 20px 18px;
+    gap: 0;
+}
+.dashboard-page .sidebar-brand {
+    margin: 0 0 24px;
+    font-size: 34px;
+    flex-shrink: 0;
+}
+.dashboard-page .sidebar-context {
+    display: grid;
+    flex-shrink: 0;
+    margin-bottom: 20px;
+    padding-bottom: 18px;
+}
+.dashboard-page .sidebar .side-nav {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 6px;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    margin: 0;
+    padding: 0 5px 0 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #89947b #35422d;
+}
+.dashboard-page .side-nav > .nav-link {
+    display: flex;
+    flex: 0 0 auto;
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+    padding: 12px;
+    font-size: 13px;
+    white-space: normal;
+}
+.dashboard-page .nav-link svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+}
+.dashboard-page .sidebar-note {
+    display: none;
+}
+.dashboard-page .sidebar-bottom {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    flex-shrink: 0;
+    gap: 12px;
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid #647057;
+}
+.dashboard-page .sidebar-user,
+.dashboard-page .sidebar-user-copy {
+    display: flex;
+}
+.dashboard-page .sidebar-user-copy {
+    flex-direction: column;
+}
+.dashboard-page .sidebar-bottom form span {
+    display: inline;
+}
+.mobile-navigation-bar,
+.navigation-close,
+.navigation-backdrop {
+    display: none;
+}
+@media (max-width: 999px) {
+    .dashboard-page .workspace > .main-content {
+        grid-column: 1;
+    }
+    .dashboard-page .workspace {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .dashboard-page .sidebar {
+        width: 100%;
+        height: auto;
+        max-height: 65dvh;
+    }
+    .navigation-enhanced .sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: min(290px, 88vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        z-index: 101;
+        visibility: hidden;
+        transform: translateX(-100%);
+    }
+    .navigation-enhanced.navigation-open .sidebar {
+        visibility: visible;
+        transform: none;
+    }
+    .navigation-enhanced .mobile-navigation-bar {
+        position: sticky;
+        top: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 12px 18px;
+        z-index: 50;
+        color: #fffaf2;
+        background: #35422d;
+        font-size: 14px;
+    }
+    .mobile-navigation-bar button,
+    .navigation-enhanced .navigation-close {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 44px;
+        min-width: 44px;
+        border: 1px solid #89947b;
+        border-radius: 8px;
+        background: transparent;
+        color: #fffaf2;
+        font: inherit;
+        cursor: pointer;
+    }
+    .mobile-navigation-bar svg {
+        width: 20px;
+        height: 20px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.7;
+    }
+    .navigation-enhanced .navigation-close {
+        position: absolute;
+        top: 24px;
+        right: 16px;
+    }
+    .navigation-enhanced .sidebar-brand {
+        padding-right: 46px;
+    }
+    .navigation-open .navigation-backdrop:not([hidden]) {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        border: 0;
+        background: rgb(20 27 16 / 45%);
+    }
+    .navigation-open {
+        overflow: hidden;
+    }
+}
