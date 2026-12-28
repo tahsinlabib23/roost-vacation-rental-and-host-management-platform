@@ -14,16 +14,14 @@ class SearchHostsRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $this->merge([
-            'host_name' => is_string($this->host_name) ? trim($this->host_name) : $this->host_name,
-            'property_name' => is_string($this->property_name) ? trim($this->property_name) : $this->property_name,
+            'host_email' => is_string($this->host_email) ? mb_strtolower(trim($this->host_email)) : $this->host_email,
         ]);
     }
 
     public function rules(): array
     {
         return [
-            'host_name' => ['required', 'string', 'min:2', 'max:120'],
-            'property_name' => ['required', 'string', 'min:2', 'max:160'],
+            'host_email' => ['required', 'string', 'email', 'max:255'],
             'page' => ['sometimes', 'integer', 'min:1'],
             'per_page' => ['prohibited'],
         ];

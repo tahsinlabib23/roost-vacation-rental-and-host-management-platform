@@ -22,7 +22,7 @@ class MessagingViewsTest extends TestCase
         $this->actingAs($guest)->get(route('messages.index'))
             ->assertOk()
             ->assertSee('Find a host')
-            ->assertSee('Enter both the host name and property name.')
+            ->assertSee('Enter the host’s full email address, shown on their property page.')
             ->assertSee('href="'.route('messages.index').'"', false)
             ->assertSee('href="'.route('dashboard').'"', false)
             ->assertHeader('Cache-Control', 'no-store, private');
@@ -40,8 +40,7 @@ class MessagingViewsTest extends TestCase
         $property = $this->createProperty($host, 'View Search Cottage');
 
         $this->actingAs($guest)->get(route('messages.search', [
-            'host_name' => 'View Search Host',
-            'property_name' => 'View Search Cottage',
+            'host_email' => $host->email,
         ]))->assertOk()
             ->assertSee('Search results')
             ->assertSee($property->title)

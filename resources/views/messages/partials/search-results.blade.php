@@ -6,8 +6,8 @@
 
     @if ($results->isEmpty())
         <div class="messages-empty-state">
-            <h3>No matching host and property</h3>
-            <p>Check both names and search again.</p>
+            <h3>No available properties for this host email</h3>
+            <p>Check the full email address and try again. Only hosts with published properties appear here.</p>
         </div>
     @else
         <div class="search-result-list">
@@ -21,7 +21,7 @@
                             <strong>{{ $result['property']['title'] }}</strong>
                             <small>{{ $result['property']['location'] }}</small>
                         </span>
-                        <span class="search-result-host">Hosted by {{ $result['host']['name'] }}</span>
+                        <span class="search-result-host">Hosted by {{ $result['host']['name'] }}<small>{{ $result['host']['email'] }}</small></span>
                     </summary>
 
                     @if ($result['existing_conversation_url'])

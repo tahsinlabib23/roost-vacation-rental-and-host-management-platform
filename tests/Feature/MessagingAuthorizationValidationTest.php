@@ -39,7 +39,7 @@ class MessagingAuthorizationValidationTest extends TestCase
 
     public function test_messaging_validation_routes_require_authentication(): void
     {
-        $this->getJson('/_f6-validation/search?host_name=Host&property_name=Place')->assertUnauthorized();
+        $this->getJson('/_f6-validation/search?host_email=host@example.test')->assertUnauthorized();
     }
 
     public function test_only_guests_can_search_and_start_conversations(): void
@@ -48,7 +48,7 @@ class MessagingAuthorizationValidationTest extends TestCase
         $property = $this->createProperty($host, 'Validation Place');
 
         $this->actingAs($host)
-            ->getJson('/_f6-validation/search?host_name=Validation&property_name=Place')
+            ->getJson('/_f6-validation/search?host_email=host@example.test')
             ->assertForbidden();
 
         $this->actingAs($host)->postJson('/_f6-validation/start', [
@@ -58,19 +58,19 @@ class MessagingAuthorizationValidationTest extends TestCase
         ])->assertForbidden();
     }
 
-    public function test_search_trims_both_required_terms_and_rejects_client_page_size(): void
+    public function test_search_normalizes_email_and_rejects_client_page_size(): void
     {
         $guest = $this->createUser('Search Guest', 'guest');
 
         $this->actingAs($guest)
-            ->getJson('/_f6-validation/search?host_name=%20Host%20&property_name=%20Place%20')
+            ->getJson('/_f6-validation/search?host_email=%20HOST%40example.test%20')
             ->assertOk()
-            ->assertJson(['host_name' => 'Host', 'property_name' => 'Place']);
+            ->assertJson(['host_email' => 'host@example.test']);
 
         $this->actingAs($guest)
-            ->getJson('/_f6-validation/search?host_name=H&property_name=Place&page=0&per_page=100')
+            ->getJson('/_f6-validation/search?host_email=invalid&page=0&per_page=100')
             ->assertUnprocessable()
-            ->assertJsonValidationErrors(['host_name', 'page', 'per_page']);
+            ->assertJsonValidationErrors(['host_email', 'page', 'per_page']);
     }
 
     public function test_start_request_rejects_unavailable_properties_bad_messages_and_identity_injection(): void
@@ -166,7 +166,7 @@ class MessagingAuthorizationValidationTest extends TestCase
     {
         $guest = $this->createUser('Rate Limited Guest', 'guest');
         $this->actingAs($guest);
-        $url = '/_f6-validation/search?host_name=Host&property_name=Place';
+        $url = '/_f6-validation/search?host_email=host@example.test';
 
         for ($attempt = 1; $attempt <= 30; $attempt++) {
             $this->getJson($url)->assertOk();

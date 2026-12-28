@@ -111,7 +111,7 @@
 .messages-page .message-search-form {
     display: grid;
     min-width: 0;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: end;
     gap: 13px;
 }
@@ -678,11 +678,11 @@
     }
 
     .messages-page .message-search-form {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1fr) auto;
     }
 
     .messages-page .message-search-button {
-        grid-column: 1 / -1;
+        grid-column: auto;
         justify-self: end;
     }
 
@@ -1071,4 +1071,11 @@
         scroll-behavior: auto !important;
         transition: none !important;
     }
+}
+.messages-page .search-result-host small {
+    display: block;
+    margin-top: 5px;
+    overflow-wrap: anywhere;
+    font-size: 12px;
+    font-weight: 400;
 }

@@ -20,6 +20,13 @@
             @if ($canBook)<a class="f15-back f15-places-back" href="{{ route('properties.index') }}"><span class="f15-back-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m10 6-6 6 6 6M4 12h16"/></svg></span><span>All places</span></a>@endif
         </x-promotions.header>
 
+        <section class="property-host-contact" aria-label="Contact the host">
+            <div><span>Host email</span><strong>{{ $property->host->email }}</strong></div>
+            @if (auth()->user()->role === 'guest' && $property->status === 'published')
+                <a class="button button-secondary" href="{{ route('messages.search', ['host_email' => $property->host->email]) }}">Message host →</a>
+            @endif
+        </section>
+
         <div class="booking-layout">
             <div>
                 <div class="property-art booking-cover">

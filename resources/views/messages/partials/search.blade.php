@@ -6,19 +6,13 @@
         </div>
     </div>
 
-    <p class="field-hint" id="message-search-help">Enter both the host name and property name.</p>
+    <p class="field-hint" id="message-search-help">Enter the host’s full email address, shown on their property page.</p>
 
     <form method="GET" action="{{ route('messages.search') }}" class="message-search-form" aria-describedby="message-search-help">
         <div class="form-field">
-            <label for="host_name">Host name</label>
-            <input id="host_name" name="host_name" type="search" required minlength="2" maxlength="120" value="{{ old('host_name', request('host_name')) }}" autocomplete="off">
-            @error('host_name')<span class="field-error">{{ $message }}</span>@enderror
-        </div>
-
-        <div class="form-field">
-            <label for="property_name">Property name</label>
-            <input id="property_name" name="property_name" type="search" required minlength="2" maxlength="160" value="{{ old('property_name', request('property_name')) }}" autocomplete="off">
-            @error('property_name')<span class="field-error">{{ $message }}</span>@enderror
+            <label for="host_email">Host email</label>
+            <input id="host_email" name="host_email" type="email" required maxlength="255" value="{{ old('host_email', request('host_email')) }}" placeholder="host@example.com" autocomplete="off" autocapitalize="none" spellcheck="false" @error('host_email') aria-invalid="true" @enderror>
+            @error('host_email')<span class="field-error">{{ $message }}</span>@enderror
         </div>
 
         <button class="primary-button message-search-button" type="submit">Search</button>

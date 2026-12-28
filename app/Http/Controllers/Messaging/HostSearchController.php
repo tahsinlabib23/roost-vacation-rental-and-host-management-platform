@@ -15,8 +15,7 @@ class HostSearchController extends Controller
         $validated = $request->validated();
         $results = $queries->searchHosts(
             $request->user(),
-            $validated['host_name'],
-            $validated['property_name'],
+            $validated['host_email'],
         );
 
         if ($request->expectsJson()) {

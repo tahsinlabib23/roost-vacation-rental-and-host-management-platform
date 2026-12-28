@@ -160,3 +160,34 @@
         grid-template-columns: minmax(0, 1fr);
     }
 }
+.property-host-contact {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin: 0 0 24px;
+    padding: 18px 22px;
+    border: 1px solid #d8cebe;
+    border-radius: 12px;
+    background: #fffaf2;
+}
+.property-host-contact > div {
+    min-width: 0;
+}
+.property-host-contact span {
+    display: block;
+    margin-bottom: 6px;
+    color: #726958;
+    font-size: 12px;
+}
+.property-host-contact strong {
+    display: block;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+.property-host-contact .button {
+    border-radius: 8px;
+    font-size: 13px;
+    min-height: 44px;
+}

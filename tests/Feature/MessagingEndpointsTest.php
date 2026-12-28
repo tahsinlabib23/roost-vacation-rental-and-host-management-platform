@@ -14,7 +14,7 @@ class MessagingEndpointsTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_search_requires_both_literal_name_matches_and_returns_only_public_fields(): void
+    public function test_search_matches_host_email_and_returns_only_public_contact_fields(): void
     {
         $guest = $this->createUser('Search Guest', 'guest');
         $alice = $this->createUser('Alice 100%_ Host', 'host');
@@ -22,14 +22,13 @@ class MessagingEndpointsTest extends TestCase
         $invalidOwner = $this->createUser('Alice 100%_ Host', 'guest');
 
         $expected = $this->createProperty($alice, 'Lake 100%_ House');
-        $this->createProperty($alice, 'City 100AA Loft');
+        $this->createProperty($bob, 'City 100AA Loft');
         $this->createProperty($bob, 'Lake 100%_ House');
         $this->createProperty($alice, 'Lake 100%_ Draft', 'draft');
         $this->createProperty($invalidOwner, 'Lake 100%_ House');
 
         $response = $this->actingAs($guest)->getJson(route('messages.search', [
-            'host_name' => 'Alice 100%_',
-            'property_name' => 'Lake 100%_',
+            'host_email' => $alice->email,
         ]));
 
         $response->assertOk()
@@ -38,9 +37,9 @@ class MessagingEndpointsTest extends TestCase
             ->assertJsonPath('data.0.property.id', $expected->id)
             ->assertJsonPath('data.0.property.title', 'Lake 100%_ House')
             ->assertJsonPath('data.0.host.name', 'Alice 100%_ Host')
-            ->assertJsonMissingPath('data.0.host.email')
+            ->assertJsonPath('data.0.host.email', $alice->email)
             ->assertJsonMissingPath('data.0.property.host_id');
-        $response->assertDontSee($alice->email);
+        $response->assertDontSee($bob->email);
 
     }
 
@@ -54,8 +53,7 @@ class MessagingEndpointsTest extends TestCase
         }
 
         $this->actingAs($guest)->getJson(route('messages.search', [
-            'host_name' => 'Pagination Host',
-            'property_name' => 'Pagination Place',
+            'host_email' => $host->email,
         ]))->assertOk()
             ->assertJsonCount(20, 'data')
             ->assertJsonPath('meta.total', 21)
@@ -63,8 +61,7 @@ class MessagingEndpointsTest extends TestCase
             ->assertJsonPath('meta.last_page', 2);
 
         $this->actingAs($host)->getJson(route('messages.search', [
-            'host_name' => 'Pagination Host',
-            'property_name' => 'Pagination Place',
+            'host_email' => $host->email,
         ]))->assertForbidden();
     }
 

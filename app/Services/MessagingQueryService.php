@@ -39,11 +39,8 @@ class MessagingQueryService
             ->through(fn (Conversation $conversation) => $this->conversationSummary($conversation, $user));
     }
 
-    public function searchHosts(User $guest, string $hostName, string $propertyName): LengthAwarePaginator
+    public function searchHosts(User $guest, string $hostEmail): LengthAwarePaginator
     {
-        $hostPattern = '%'.$this->escapeLikeLiteral($hostName).'%';
-        $propertyPattern = '%'.$this->escapeLikeLiteral($propertyName).'%';
-
         return Property::query()
             ->select(['id', 'host_id', 'title', 'location'])
             ->addSelect([
@@ -54,11 +51,10 @@ class MessagingQueryService
                     ->limit(1),
             ])
             ->where('status', 'published')
-            ->whereRaw("properties.title LIKE ? ESCAPE '!'", [$propertyPattern])
             ->whereHas('host', fn ($query) => $query
                 ->where('role', 'host')
-                ->whereRaw("users.name LIKE ? ESCAPE '!'", [$hostPattern]))
-            ->with('host:id,name')
+                ->where('email', mb_strtolower(trim($hostEmail))))
+            ->with('host:id,name,email')
             ->orderBy('title')
             ->orderBy('id')
             ->paginate(self::SEARCH_PAGE_SIZE)
@@ -72,6 +68,7 @@ class MessagingQueryService
                 'host' => [
                     'id' => $property->host->id,
                     'name' => $property->host->name,
+                    'email' => $property->host->email,
                 ],
                 'existing_conversation_url' => $property->existing_conversation_id
                     ? route('messages.show', $property->existing_conversation_id)
@@ -212,10 +209,5 @@ class MessagingQueryService
             'update_url' => $canManage ? route('messages.update', [$message->conversation_id, $message->id]) : null,
             'delete_url' => $canManage ? route('messages.delete', [$message->conversation_id, $message->id]) : null,
         ];
-    }
-
-    private function escapeLikeLiteral(string $value): string
-    {
-        return str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $value);
     }
 }

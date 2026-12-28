@@ -44,7 +44,7 @@ class MessagingDemoSeederTest extends TestCase
             Conversation::query()->count(),
             Message::query()->count(),
         ]);
-        $this->assertSame([4, 4, 1, 56], $countsAfterFirstRun);
+        $this->assertSame([4, 4, 1, 12], $countsAfterFirstRun);
 
         $guestTwo = User::query()->where('email', 'f6.guest2@example.test')->sole();
         $hostTwo = User::query()->where('email', 'f6.host2@example.test')->sole();
@@ -53,6 +53,28 @@ class MessagingDemoSeederTest extends TestCase
             ->where('host_id', $hostTwo->id)
             ->exists());
         $this->assertSame(1, Property::query()->where('status', 'draft')->count());
+    }
+
+    public function test_reseeding_preserves_existing_conversations_passwords_and_property_prices(): void
+    {
+        $this->seed(MessagingDemoSeeder::class);
+        $guest = User::where('email', 'f6.guest2@example.test')->sole();
+        $host = User::where('email', 'f6.host2@example.test')->sole();
+        $guest->update(['password' => 'Changed-password-123']);
+        $passwordHash = $guest->password;
+        $property = Property::where('host_id', $host->id)->where('status', 'published')->firstOrFail();
+        $property->update(['nightly_rate' => 8100]);
+        $message = app(\App\Services\MessagingService::class)->startConversation(
+            $guest, $property, 'Can we park a small car beside the gate?', (string) \Illuminate\Support\Str::uuid(),
+        );
+
+        $this->seed(MessagingDemoSeeder::class);
+
+        $this->assertSame($passwordHash, $guest->fresh()->password);
+        $this->assertEquals(8100, $property->fresh()->nightly_rate);
+        $this->assertDatabaseHas('messages', ['id' => $message->id, 'body' => 'Can we park a small car beside the gate?']);
+        $this->assertDatabaseHas('conversations', ['id' => $message->conversation_id]);
+        $this->assertDatabaseMissing('messages', ['body' => 'Demo host reply 2: Yes, I can help with the cottage and arrival details.']);
     }
 
     public function test_demo_seeder_refuses_nonlocal_environments(): void

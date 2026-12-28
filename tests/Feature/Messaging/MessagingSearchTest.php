@@ -2,96 +2,100 @@
 
 namespace Tests\Feature\Messaging;
 
+use App\Models\Conversation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class MessagingSearchTest extends TestCase
 {
     use BuildsMessagingFixtures, RefreshDatabase;
 
-    public function test_both_names_are_required_and_must_match_the_same_published_pair(): void
+    public function test_full_email_is_required_normalized_and_scoped_to_published_host_properties(): void
     {
-        $guest = $this->user('Search Acceptance Guest', 'guest');
+        $guest = $this->user('Email Search Guest', 'guest');
         $maya = $this->user('Maya Duplicate', 'host');
         $otherMaya = $this->user('Maya Duplicate', 'host');
         $expected = $this->property($maya, 'Garden House');
         $this->property($maya, 'City Loft');
-        $this->property($otherMaya, 'Garden House Draft', 'draft');
+        $this->property($maya, 'Unpublished House', 'draft');
+        $this->property($otherMaya, 'Garden House');
+        $this->property($guest, 'Invalid owner');
 
-        $this->actingAs($guest)->getJson(route('messages.search', [
-            'host_name' => '',
-            'property_name' => 'Garden',
-        ]))->assertUnprocessable()->assertJsonValidationErrors('host_name');
-
-        $this->actingAs($guest)->getJson(route('messages.search', [
-            'host_name' => 'Maya Duplicate',
-            'property_name' => 'Garden House',
-        ]))->assertOk()
-            ->assertJsonCount(1, 'data')
-            ->assertJsonPath('data.0.property.id', $expected->id);
-
-        $this->actingAs($guest)->getJson(route('messages.search', [
-            'host_name' => 'Maya Duplicate',
-            'property_name' => 'Missing Property',
-        ]))->assertOk()->assertJsonCount(0, 'data');
-    }
-
-    public function test_literal_wildcards_and_pagination_are_safe(): void
-    {
-        $guest = $this->user('Wildcard Acceptance Guest', 'guest');
-        $host = $this->user('Host 100%_', 'host');
-        $literal = $this->property($host, 'Place 100%_ 01');
-        $this->property($host, 'Place 100AA One');
-
-        foreach (range(2, 21) as $number) {
-            $this->property($host, "Place 100%_ {$number}");
+        foreach (['', 'Maya Duplicate', 'maya', 'host@'] as $email) {
+            $this->actingAs($guest)->getJson(route('messages.search', ['host_email' => $email]))
+                ->assertUnprocessable()->assertJsonValidationErrors('host_email');
         }
-
-        $response = $this->actingAs($guest)->getJson(route('messages.search', [
-            'host_name' => '100%_',
-            'property_name' => '100%_',
-        ]));
-
-        $response->assertOk()
-            ->assertJsonCount(20, 'data')
-            ->assertJsonPath('meta.total', 21)
-            ->assertJsonPath('meta.per_page', 20);
-        $this->assertContains($literal->id, collect($response->json('data'))->pluck('property.id')->all());
+        $response = $this->getJson(route('messages.search', ['host_email' => '  '.strtoupper($maya->email).'  ']))
+            ->assertOk()->assertJsonCount(2, 'data')
+            ->assertJsonPath('data.0.host.email', $maya->email)
+            ->assertDontSee('Unpublished House')->assertDontSee($otherMaya->email);
+        $this->assertContains($expected->id, collect($response->json('data'))->pluck('property.id')->all());
+        $this->getJson(route('messages.search', ['host_email' => $guest->email]))->assertOk()->assertJsonCount(0, 'data');
+        $this->getJson(route('messages.search', ['host_email' => 'absent@example.test']))->assertOk()->assertJsonCount(0, 'data');
+        $this->getJson(route('messages.search', ['host_email' => '%@example.test']))->assertOk()->assertJsonCount(0, 'data');
+        $this->getJson(route('messages.search', ['host_name' => $maya->name, 'property_name' => $expected->title]))
+            ->assertUnprocessable()->assertJsonValidationErrors('host_email');
     }
 
-    public function test_hosts_are_denied_search_even_by_direct_url(): void
+    public function test_email_lookup_uses_equality_and_pagination_keeps_the_email(): void
     {
-        $host = $this->user('Denied Search Host', 'host');
-
-        $this->actingAs($host)->getJson(route('messages.search', [
-            'host_name' => 'Host',
-            'property_name' => 'Place',
-        ]))->assertForbidden();
+        $guest = $this->user('Paging Guest', 'guest');
+        $host = $this->user('Paging Host', 'host');
+        $host->update(['email' => 'host_100@example.test']);
+        $other = $this->user('Other Host', 'host');
+        $other->update(['email' => 'hostA100@example.test']);
+        $this->property($other, 'Do not match wildcard');
+        foreach (range(1, 21) as $number) {
+            $this->property($host, sprintf('Place %02d', $number));
+        }
+        $response = $this->actingAs($guest)->getJson(route('messages.search', ['host_email' => $host->email]))
+            ->assertOk()->assertJsonCount(20, 'data')->assertJsonPath('meta.total', 21);
+        $this->assertStringContainsString('host_email=', $response->json('links.next'));
+        $this->getJson($response->json('links.next'))->assertOk()->assertJsonCount(1, 'data');
+        $this->getJson(route('messages.search', ['host_email' => 'host@example.test']))->assertOk()->assertJsonCount(0, 'data');
     }
 
-    public function test_searching_another_property_opens_the_existing_guest_host_conversation(): void
+    public function test_hosts_cannot_search_and_guests_no_longer_see_name_or_property_fields(): void
     {
-        $guest = $this->user('Returning Search Guest', 'guest');
-        $host = $this->user('Returning Search Host', 'host');
-        $firstProperty = $this->property($host, 'Original Search Place');
-        $otherProperty = $this->property($host, 'Different Search Place');
-        $conversation = $this->conversation($firstProperty, $guest, $host);
+        $host = $this->user('Denied Host', 'host');
+        $this->actingAs($host)->getJson(route('messages.search', ['host_email' => $host->email]))->assertForbidden();
+        $guest = $this->user('Form Guest', 'guest');
+        $this->actingAs($guest)->get(route('messages.index'))->assertOk()
+            ->assertSee('name="host_email"', false)->assertDontSee('name="host_name"', false)
+            ->assertDontSee('name="property_name"', false);
+    }
 
-        $parameters = [
-            'host_name' => 'Returning Search Host',
-            'property_name' => 'Different Search Place',
-        ];
+    public function test_all_properties_reuse_the_existing_host_conversation_and_sending_still_works(): void
+    {
+        $guest = $this->user('Returning Guest', 'guest');
+        $host = $this->user('Returning Host', 'host');
+        $first = $this->property($host, 'Original Place');
+        $other = $this->property($host, 'Different Place');
+        $conversation = $this->conversation($first, $guest, $host);
+        $parameters = ['host_email' => $host->email];
+        $this->actingAs($guest)->getJson(route('messages.search', $parameters))->assertOk()
+            ->assertJsonPath('data.0.existing_conversation_url', route('messages.show', $conversation))
+            ->assertJsonPath('data.1.existing_conversation_url', route('messages.show', $conversation));
+        $this->get(route('messages.search', $parameters))->assertOk()
+            ->assertSee('Continue conversation')->assertDontSee('Send first message');
+        $this->postJson(route('messages.conversations.store'), [
+            'property_id' => $other->id, 'body' => 'Does the ground-floor room have a desk?',
+            'client_message_id' => (string) Str::uuid(),
+        ])->assertCreated();
+        $this->assertSame(1, Conversation::count());
+        $this->actingAs($host)->get(route('messages.show', $conversation))->assertOk()
+            ->assertSee('Does the ground-floor room have a desk?');
+    }
 
-        $this->actingAs($guest)->getJson(route('messages.search', $parameters))
-            ->assertOk()
-            ->assertJsonPath('data.0.property.id', $otherProperty->id)
-            ->assertJsonPath('data.0.existing_conversation_url', route('messages.show', $conversation));
-
-        $this->actingAs($guest)->get(route('messages.search', $parameters))
-            ->assertOk()
-            ->assertSee('You already have a conversation with this host.')
-            ->assertSee('Continue conversation')
-            ->assertSee('href="'.route('messages.show', $conversation).'"', false)
-            ->assertDontSee('Send first message');
+    public function test_property_page_shows_correct_host_email_and_links_to_email_lookup(): void
+    {
+        $guest = $this->user('Property Guest', 'guest');
+        $host = $this->user('Property Host', 'host');
+        $property = $this->property($host, 'Contact Cottage');
+        $this->actingAs($guest)->get(route('properties.show', $property))->assertOk()
+            ->assertSee($host->email)->assertSee('Message host')
+            ->assertSee(route('messages.search', ['host_email' => $host->email]), false)
+            ->assertSee('name="coupon_code"', false)->assertSee('Read host reviews')->assertSee('Cancellation policy');
     }
 }
