@@ -57,6 +57,7 @@
     padding: 12px;
     font-size: 13px;
     white-space: normal;
+    justify-content: flex-start;
 }
 .dashboard-page .nav-link svg {
     width: 20px;
@@ -75,6 +76,7 @@
     margin-top: 18px;
     padding-top: 16px;
     border-top: 1px solid #647057;
+    align-self: stretch;
 }
 .dashboard-page .sidebar-user,
 .dashboard-page .sidebar-user-copy {
@@ -85,6 +87,12 @@
 }
 .dashboard-page .sidebar-bottom form span {
     display: inline;
+}
+.dashboard-page .sidebar .signout-button {
+    width: 100%;
+    justify-content: flex-start;
+    padding: 0 9px;
+    white-space: nowrap;
 }
 .mobile-navigation-bar,
 .navigation-close,
@@ -97,6 +105,8 @@
     }
     .dashboard-page .workspace {
         grid-template-columns: minmax(0, 1fr);
+        /* Let the drawer sit above its sibling overlay and mobile top bar. */
+        z-index: auto;
     }
     .dashboard-page .sidebar {
         width: 100%;
