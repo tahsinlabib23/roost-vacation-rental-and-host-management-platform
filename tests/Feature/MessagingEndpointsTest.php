@@ -34,8 +34,8 @@ class MessagingEndpointsTest extends TestCase
         $response->assertOk()
             ->assertHeader('Cache-Control', 'no-store, private')
             ->assertJsonCount(1, 'data')
-            ->assertJsonPath('data.0.property.id', $expected->id)
-            ->assertJsonPath('data.0.property.title', 'Lake 100%_ House')
+            ->assertJsonPath('data.0.property_id', $expected->id)
+            ->assertJsonMissingPath('data.0.property')
             ->assertJsonPath('data.0.host.name', 'Alice 100%_ Host')
             ->assertJsonPath('data.0.host.email', $alice->email)
             ->assertJsonMissingPath('data.0.property.host_id');
@@ -43,7 +43,7 @@ class MessagingEndpointsTest extends TestCase
 
     }
 
-    public function test_search_is_guest_only_and_is_limited_to_twenty_results_per_page(): void
+    public function test_search_is_guest_only_and_has_one_result_for_a_host_with_many_properties(): void
     {
         $guest = $this->createUser('Pagination Guest', 'guest');
         $host = $this->createUser('Pagination Host', 'host');
@@ -55,10 +55,10 @@ class MessagingEndpointsTest extends TestCase
         $this->actingAs($guest)->getJson(route('messages.search', [
             'host_email' => $host->email,
         ]))->assertOk()
-            ->assertJsonCount(20, 'data')
-            ->assertJsonPath('meta.total', 21)
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('meta.total', 1)
             ->assertJsonPath('meta.per_page', 20)
-            ->assertJsonPath('meta.last_page', 2);
+            ->assertJsonPath('meta.last_page', 1);
 
         $this->actingAs($host)->getJson(route('messages.search', [
             'host_email' => $host->email,

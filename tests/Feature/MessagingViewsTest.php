@@ -43,8 +43,9 @@ class MessagingViewsTest extends TestCase
             'host_email' => $host->email,
         ]))->assertOk()
             ->assertSee('Search results')
-            ->assertSee($property->title)
-            ->assertSee('Send first message');
+            ->assertSee($host->name)->assertSee($host->email)
+            ->assertDontSee($property->title)
+            ->assertSee('Start conversation');
 
         $this->assertDatabaseCount('conversations', 0);
     }

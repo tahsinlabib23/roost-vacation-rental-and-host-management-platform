@@ -41,37 +41,33 @@ class MessagingQueryService
 
     public function searchHosts(User $guest, string $hostEmail): LengthAwarePaginator
     {
-        return Property::query()
-            ->select(['id', 'host_id', 'title', 'location'])
+        return User::query()
+            ->select(['id', 'name', 'email'])
+            ->where('role', 'host')
+            ->where('email', mb_strtolower(trim($hostEmail)))
+            ->whereHas('properties', fn ($query) => $query->where('status', 'published'))
             ->addSelect([
+                // Retain the existing booking context internally; guests select a host, not a place.
+                'messaging_property_id' => Property::query()->select('id')
+                    ->whereColumn('host_id', 'users.id')->where('status', 'published')->orderBy('id')->limit(1),
                 'existing_conversation_id' => Conversation::query()
                     ->select('id')
-                    ->whereColumn('host_id', 'properties.host_id')
+                    ->whereColumn('host_id', 'users.id')
                     ->where('guest_id', $guest->id)
-                    ->limit(1),
+                    ->orderBy('id')->limit(1),
             ])
-            ->where('status', 'published')
-            ->whereHas('host', fn ($query) => $query
-                ->where('role', 'host')
-                ->where('email', mb_strtolower(trim($hostEmail))))
-            ->with('host:id,name,email')
-            ->orderBy('title')
             ->orderBy('id')
             ->paginate(self::SEARCH_PAGE_SIZE)
             ->withQueryString()
-            ->through(fn (Property $property) => [
-                'property' => [
-                    'id' => $property->id,
-                    'title' => $property->title,
-                    'location' => $property->location,
-                ],
+            ->through(fn (User $host) => [
+                'property_id' => (int) $host->messaging_property_id,
                 'host' => [
-                    'id' => $property->host->id,
-                    'name' => $property->host->name,
-                    'email' => $property->host->email,
+                    'id' => $host->id,
+                    'name' => $host->name,
+                    'email' => $host->email,
                 ],
-                'existing_conversation_url' => $property->existing_conversation_id
-                    ? route('messages.show', $property->existing_conversation_id)
+                'existing_conversation_url' => $host->existing_conversation_id
+                    ? route('messages.show', $host->existing_conversation_id)
                     : null,
             ]);
     }

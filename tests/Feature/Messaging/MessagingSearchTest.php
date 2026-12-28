@@ -27,10 +27,10 @@ class MessagingSearchTest extends TestCase
                 ->assertUnprocessable()->assertJsonValidationErrors('host_email');
         }
         $response = $this->getJson(route('messages.search', ['host_email' => '  '.strtoupper($maya->email).'  ']))
-            ->assertOk()->assertJsonCount(2, 'data')
+            ->assertOk()->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.host.email', $maya->email)
             ->assertDontSee('Unpublished House')->assertDontSee($otherMaya->email);
-        $this->assertContains($expected->id, collect($response->json('data'))->pluck('property.id')->all());
+        $response->assertJsonPath('data.0.property_id', $expected->id)->assertJsonMissingPath('data.0.property');
         $this->getJson(route('messages.search', ['host_email' => $guest->email]))->assertOk()->assertJsonCount(0, 'data');
         $this->getJson(route('messages.search', ['host_email' => 'absent@example.test']))->assertOk()->assertJsonCount(0, 'data');
         $this->getJson(route('messages.search', ['host_email' => '%@example.test']))->assertOk()->assertJsonCount(0, 'data');
@@ -38,7 +38,7 @@ class MessagingSearchTest extends TestCase
             ->assertUnprocessable()->assertJsonValidationErrors('host_email');
     }
 
-    public function test_email_lookup_uses_equality_and_pagination_keeps_the_email(): void
+    public function test_email_lookup_uses_equality_and_returns_one_host_regardless_of_property_count(): void
     {
         $guest = $this->user('Paging Guest', 'guest');
         $host = $this->user('Paging Host', 'host');
@@ -50,9 +50,8 @@ class MessagingSearchTest extends TestCase
             $this->property($host, sprintf('Place %02d', $number));
         }
         $response = $this->actingAs($guest)->getJson(route('messages.search', ['host_email' => $host->email]))
-            ->assertOk()->assertJsonCount(20, 'data')->assertJsonPath('meta.total', 21);
-        $this->assertStringContainsString('host_email=', $response->json('links.next'));
-        $this->getJson($response->json('links.next'))->assertOk()->assertJsonCount(1, 'data');
+            ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('meta.total', 1);
+        $this->assertNull($response->json('links.next'));
         $this->getJson(route('messages.search', ['host_email' => 'host@example.test']))->assertOk()->assertJsonCount(0, 'data');
     }
 
@@ -75,10 +74,11 @@ class MessagingSearchTest extends TestCase
         $conversation = $this->conversation($first, $guest, $host);
         $parameters = ['host_email' => $host->email];
         $this->actingAs($guest)->getJson(route('messages.search', $parameters))->assertOk()
-            ->assertJsonPath('data.0.existing_conversation_url', route('messages.show', $conversation))
-            ->assertJsonPath('data.1.existing_conversation_url', route('messages.show', $conversation));
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.existing_conversation_url', route('messages.show', $conversation));
         $this->get(route('messages.search', $parameters))->assertOk()
-            ->assertSee('Continue conversation')->assertDontSee('Send first message');
+            ->assertSee('Continue conversation')->assertDontSee('Start conversation')
+            ->assertDontSee('Original Place')->assertDontSee('Different Place');
         $this->postJson(route('messages.conversations.store'), [
             'property_id' => $other->id, 'body' => 'Does the ground-floor room have a desk?',
             'client_message_id' => (string) Str::uuid(),
@@ -86,6 +86,32 @@ class MessagingSearchTest extends TestCase
         $this->assertSame(1, Conversation::count());
         $this->actingAs($host)->get(route('messages.show', $conversation))->assertOk()
             ->assertSee('Does the ground-floor room have a desk?');
+    }
+
+    public function test_one_host_card_can_start_a_chat_without_selecting_a_property(): void
+    {
+        $guest = $this->user('First Contact Guest', 'guest');
+        $host = $this->user('First Contact Host', 'host');
+        $first = $this->property($host, 'Hidden context cottage');
+        $this->property($host, 'Another hidden context');
+        $parameters = ['host_email' => $host->email];
+        $result = $this->actingAs($guest)->getJson(route('messages.search', $parameters))
+            ->assertOk()->assertJsonCount(1, 'data');
+        $this->get(route('messages.search', $parameters))->assertOk()
+            ->assertSee($host->name)->assertSee($host->email)->assertSee('Start conversation')
+            ->assertDontSee($first->title)->assertDontSee('Another hidden context');
+        $this->assertSame(0, Conversation::count());
+        $this->postJson(route('messages.conversations.store'), [
+            'property_id' => $result->json('data.0.property_id'),
+            'body' => 'Could we leave our bags before check-in?',
+            'client_message_id' => (string) Str::uuid(),
+        ])->assertCreated();
+        $conversation = Conversation::sole();
+        $this->get(route('messages.search', $parameters))->assertOk()
+            ->assertSee('Continue conversation')->assertDontSee('Start conversation');
+        $this->assertSame($host->id, $conversation->host_id);
+        $this->actingAs($host)->get(route('messages.show', $conversation))->assertOk()
+            ->assertSee('Could we leave our bags before check-in?');
     }
 
     public function test_property_page_shows_correct_host_email_and_links_to_email_lookup(): void
