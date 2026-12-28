@@ -102,6 +102,52 @@
 .f15-back:hover {
     background: #f1ecdf;
 }
+.f15-header-actions .f15-places-back {
+    min-height: 46px;
+    padding: 7px 16px 7px 8px;
+    gap: 11px;
+    border-color: #c6cbb7;
+    border-radius: 10px;
+    background: #fffdf7;
+    box-shadow: 0 2px 5px rgb(53 66 45 / 4%);
+    font-size: 13px;
+    transition:
+        background-color 160ms ease,
+        border-color 160ms ease,
+        box-shadow 160ms ease;
+}
+.f15-back-arrow {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    background: #ecefdf;
+    color: #35422d;
+}
+.f15-back-arrow svg {
+    width: 17px;
+    height: 17px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.f15-header-actions .f15-places-back:hover {
+    background: #f2f4e9;
+    border-color: #8b9877;
+    box-shadow: 0 3px 8px rgb(53 66 45 / 8%);
+}
+.f15-header-actions .f15-places-back:active {
+    background: #e7ecd9;
+    box-shadow: none;
+}
+@media (prefers-reduced-motion: reduce) {
+    .f15-header-actions .f15-places-back {
+        transition: none;
+    }
+}
 .f15-page-header a:focus-visible,
 .f15-page-header button:focus-visible {
     outline: 2px solid #65704b;

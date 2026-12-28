@@ -16,7 +16,7 @@
     <div class="dashboard-content booking-page property-detail-page">
         <x-promotions.header :title="$property->title" :eyebrow="$property->location" :intro="'Hosted by '.$property->host->name.' · Up to '.$property->guest_capacity.' guests'" icon="home">
             <x-slot:meta>@if ($property->instant_book)<span class="status-pill">Instant Book</span>@endif</x-slot:meta>
-            @if ($canBook)<a class="f15-back" href="{{ route('properties.index') }}">← All places</a>@endif
+            @if ($canBook)<a class="f15-back f15-places-back" href="{{ route('properties.index') }}"><span class="f15-back-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m10 6-6 6 6 6M4 12h16"/></svg></span><span>All places</span></a>@endif
         </x-promotions.header>
 
         <div class="booking-layout">
