@@ -5,6 +5,7 @@
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/bookings.css') }}">
     <link rel="stylesheet" href="{{ asset('css/cancellations.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/property-detail.css') }}">
 @endpush
 
 @push('scripts')
@@ -12,7 +13,7 @@
 @endpush
 
 @section('content')
-    <div class="dashboard-content booking-page">
+    <div class="dashboard-content booking-page property-detail-page">
         @if ($canBook)<a class="booking-back" href="{{ route('properties.index') }}">← All places</a>@endif
         <header class="page-header">
             <div>
@@ -44,8 +45,8 @@
                 @endif
 
                 <section class="booking-card" id="property-cancellation-policy">
-                    <h2>Cancellation policy</h2>
-                    @include('cancellations.partials.policy')
+                    <p class="eyebrow">Know before you book</p><h2>Cancellation policy</h2>
+                    @include('cancellations.partials.policy', ['isListing' => true])
                 </section>
 
                 @if ($property->rooms->isNotEmpty())
