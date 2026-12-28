@@ -86,14 +86,34 @@
                     </a>
                 @endif
                 @if ($user->role === 'admin')
+                    <a class="nav-link{{ request()->routeIs('admin.oversight.*') ? ' is-active' : '' }}" href="{{ route('admin.oversight.index') }}" @if (request()->routeIs('admin.oversight.*')) aria-current="page" @endif>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M7 15V9M12 15V5M17 15v-3"/></svg>
+                        <span>Platform oversight</span>
+                    </a>
                     <a class="nav-link{{ request()->routeIs('admin.amenities.*') ? ' is-active' : '' }}" href="{{ route('admin.amenities.index') }}" @if (request()->routeIs('admin.amenities.*')) aria-current="page" @endif>
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v17M3.5 12h17M5.7 5.7l12.6 12.6M18.3 5.7 5.7 18.3"/></svg>
                         <span>Amenity catalog</span>
                     </a>
                 @endif
-                <a href="{{ url('/wishlist') }}" class="nav-link{{ request()->is('wishlist') ? ' is-active' : '' }}" @if(request()->is('wishlist')) aria-current="page" @endif>
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5.5c-2-2-5-1.5-8 1-3-2.5-6-3-8-1-3 3 0 7 8 14 8-7 11-11 8-14Z"/></svg>
-                    <span>My Wishlist</span>
+                <a class="nav-link{{ request()->routeIs('deposits.*') ? ' is-active' : '' }}" href="{{ route('deposits.index') }}" @if (request()->routeIs('deposits.*')) aria-current="page" @endif>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 5 6.5v5.5c0 4.5 3 7.8 7 9 4-1.2 7-4.5 7-9V6.5l-7-3Z"/><path d="M9.5 12.5 11.5 14.5 15 10.5"/></svg>
+                    <span>Security deposits</span>
+                </a>
+                @if ($canViewEarnings)
+                    <a class="nav-link{{ request()->routeIs('earnings.*') ? ' is-active' : '' }}" href="{{ route('earnings.index') }}" @if (request()->routeIs('earnings.*')) aria-current="page" @endif>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16v9H4z"/><circle cx="12" cy="12" r="2.2"/></svg>
+                        <span>Earnings &amp; payouts</span>
+                    </a>
+                @endif
+                @if ($isHost || $hasCoHostAccess)
+                    <a class="nav-link{{ request()->routeIs('cohosts.*') ? ' is-active' : '' }}" href="{{ route('cohosts.index') }}" @if (request()->routeIs('cohosts.*')) aria-current="page" @endif>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 19.5a5.5 5.5 0 0 1 11 0"/><circle cx="16.5" cy="9.5" r="2.5"/><path d="M15.5 19.5a4.5 4.5 0 0 1 5-4.4"/></svg>
+                        <span>Co-hosts</span>
+                    </a>
+                @endif
+                <a class="nav-link{{ request()->routeIs('wishlists.*') ? ' is-active' : '' }}" href="{{ route('wishlists.index') }}" @if (request()->routeIs('wishlists.*')) aria-current="page" @endif>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10Z"/></svg>
+                    <span>Wishlists</span>
                 </a>
             </nav>
 
@@ -102,7 +122,7 @@
             <div class="sidebar-bottom">
                 <div class="sidebar-user">
                     <span class="avatar">{{ mb_substr($user->name, 0, 1) }}</span>
-                    <span class="sidebar-user-copy"><strong>{{ $user->name }}</strong><small>{{ ucfirst($user->role) }} account</small></span>
+                    <span class="sidebar-user-copy"><strong>{{ $user->name }}</strong><small>{{ $accountRoleLabel }}</small></span>
                 </div>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf

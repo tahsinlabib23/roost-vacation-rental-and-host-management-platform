@@ -103,4 +103,24 @@ class Property extends Model
         return CarbonImmutable::parse($date)
             ->setTimeFromTimeString($this->checkInGuide?->check_out_time ?? config('booking.check_out_time'));
     }
+
+    public function coHosts(): HasMany
+    {
+        return $this->hasMany(PropertyCoHost::class);
+    }
+
+    public function activeCoHosts(): HasMany
+    {
+        return $this->hasMany(PropertyCoHost::class)->where('status', PropertyCoHost::STATUS_ACTIVE);
+    }
+
+    public function securityDeposits(): HasMany
+    {
+        return $this->hasMany(SecurityDeposit::class);
+    }
+
+    public function wishlistItems(): HasMany
+    {
+        return $this->hasMany(WishlistItem::class);
+    }
 }
