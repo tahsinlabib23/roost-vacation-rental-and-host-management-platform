@@ -27,7 +27,11 @@
                 @foreach ($documents as $document)
                     <figure class="identity-document-preview"><figcaption>{{ $document['label'] }}</figcaption>
                         @if ($document['available'])
-                            <a href="{{ route('verification.identity.document', [$submission, $document['side']]) }}" target="_blank" rel="noopener noreferrer"><img src="{{ route('verification.identity.document', [$submission, $document['side']]) }}" alt="{{ $document['label'] }} submitted for private identity review" width="480" height="260" loading="lazy" referrerpolicy="no-referrer"><span>Open full-size image <span class="sr-only">in a new tab</span></span></a>
+                            <div class="identity-document-viewport" tabindex="0" role="region" aria-label="{{ $document['label'] }} image preview. Scroll to inspect the whole image.">
+                                <img src="{{ route('verification.identity.document', [$submission, $document['side']]) }}" alt="{{ $document['label'] }} submitted for private identity review" loading="lazy" referrerpolicy="no-referrer">
+                            </div>
+                            <p class="identity-preview-help">Scroll within the preview for tall images.</p>
+                            <a href="{{ route('verification.identity.document', [$submission, $document['side']]) }}" target="_blank" rel="noopener noreferrer">Open full-size image <span class="sr-only">in a new tab</span></a>
                         @else
                             <p class="identity-document-missing">The required image is missing. Approval is unavailable. Reject with instructions to upload a complete document.</p>
                         @endif

@@ -361,13 +361,26 @@
     font-weight: 600;
     margin-bottom: 16px;
 }
-.identity-document-preview img {
-    display: block;
-    width: 100%;
-    height: 260px;
-    object-fit: contain;
+.identity-document-viewport {
+    max-height: 400px;
+    overflow: auto;
+    border: 1px solid var(--line);
+    border-radius: 8px;
     background: var(--paper);
     margin-bottom: 12px;
+}
+.identity-document-viewport:focus-visible {
+    outline: 2px solid var(--sea-deep);
+    outline-offset: 3px;
+}
+.identity-document-viewport img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+.identity-preview-help {
+    color: var(--ink-soft);
+    font-size: 12px;
 }
 .identity-document-missing {
     color: var(--danger);
