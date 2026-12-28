@@ -4,6 +4,7 @@
 
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/bookings.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/published-reviews.css') }}">
 @endpush
 
 @section('content')
@@ -34,6 +35,7 @@
                         <div class="property-details">
                             <h3>{{ $property->title }}</h3>
                             <p>{{ $property->location }}</p>
+                            <a class="listing-review-score" href="{{ route('published-reviews.property', $property) }}"><span aria-hidden="true">★</span> {{ $property->review_count ? number_format($property->review_average, 1).' / 5' : 'No reviews yet' }} @if ($property->review_count)<span>({{ $property->review_count }} {{ str('review')->plural($property->review_count) }})</span>@endif</a>
                             <div class="property-meta"><strong>৳{{ number_format((float) $property->nightly_rate) }}</strong><span>per night</span><span class="guest-capacity">{{ $property->guest_capacity }} guests</span></div>
                             <a class="booking-link" href="{{ route('properties.show', $property) }}" aria-label="View {{ $property->title }}">View place <span aria-hidden="true">→</span></a>
                         </div>

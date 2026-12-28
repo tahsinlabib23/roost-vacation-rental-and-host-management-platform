@@ -132,6 +132,10 @@ Route::middleware(['auth', EnsureVerifiedAccount::class])->group(function () {
     Route::get('/bookings/{booking}', [BookingController::class, 'show'])
         ->whereNumber('booking')->middleware(PrivateMessagingResponse::class)->name('bookings.show');
     Route::get('/properties', [GuestPropertyController::class, 'index'])->name('properties.index');
+    Route::get('/properties/{property}/reviews', [\App\Http\Controllers\PublishedReviewController::class, 'property'])
+        ->whereNumber('property')->name('published-reviews.property');
+    Route::get('/hosts/{host}/reviews', [\App\Http\Controllers\PublishedReviewController::class, 'host'])
+        ->whereNumber('host')->name('published-reviews.host');
     Route::get('/properties/{property}', [GuestPropertyController::class, 'show'])
         ->whereNumber('property')->name('properties.show');
     Route::get('/properties/{property}/booking-quote', [BookingController::class, 'quote'])

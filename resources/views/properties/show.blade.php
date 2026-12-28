@@ -6,6 +6,7 @@
     <link rel="stylesheet" href="{{ asset('css/bookings.css') }}">
     <link rel="stylesheet" href="{{ asset('css/cancellations.css') }}">
     <link rel="stylesheet" href="{{ asset('css/property-detail.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/published-reviews.css') }}">
 @endpush
 
 @push('scripts')
@@ -32,6 +33,12 @@
                     </div>
                 @endif
 
+                @if ($property->status === 'published')
+                    <div class="listing-review-panels" aria-label="Guest ratings">
+                        @include('reviews.partials.target-score', ['label' => 'Property rating', 'score' => $propertyScore, 'target' => $property->title, 'url' => route('published-reviews.property', $property), 'linkLabel' => 'Read property reviews'])
+                        @include('reviews.partials.target-score', ['label' => 'Host rating', 'score' => $hostScore, 'target' => $property->host->name, 'url' => route('published-reviews.host', $property->host), 'linkLabel' => 'Read host reviews'])
+                    </div>
+                @endif
                 @if ($property->description)
                     <section class="booking-card">
                         <h2>About this place</h2>
