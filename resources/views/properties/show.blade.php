@@ -84,6 +84,9 @@
 
             <aside class="booking-card booking-panel" aria-labelledby="booking-heading">
                 <p class="booking-rate"><strong>৳{{ number_format((float) $property->nightly_rate) }}</strong> per night</p>
+                @if (($property->minimum_nights ?? 1) > 1)
+                    <p class="booking-note">Minimum stay: <strong>{{ $property->minimum_nights }} nights</strong></p>
+                @endif
                 @if ($canBook)
                     @include('bookings.partials.form')
                 @else

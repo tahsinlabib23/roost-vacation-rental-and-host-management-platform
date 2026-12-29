@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ModerationActionRequest;
+use App\Models\Dispute;
 use App\Models\ModerationAction;
 use App\Models\PayoutBatch;
 use App\Models\Property;
@@ -48,6 +49,13 @@ class OversightDashboardController extends Controller
             ->latest()
             ->get();
 
+        $openDisputes = Dispute::query()
+            ->with(['booking', 'property', 'openedBy', 'againstUser'])
+            ->open()
+            ->latest()
+            ->limit(10)
+            ->get();
+
         $moderationLog = ModerationAction::query()
             ->with('admin')
             ->latest('created_at')
@@ -66,6 +74,7 @@ class OversightDashboardController extends Controller
             'users' => $users,
             'pendingPayouts' => $pendingPayouts,
             'disputedDeposits' => $disputedDeposits,
+            'openDisputes' => $openDisputes,
             'moderationLog' => $moderationLog,
             'coHosts' => $coHosts,
         ]);

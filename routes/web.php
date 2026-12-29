@@ -23,6 +23,7 @@ use App\Http\Controllers\Admin\IdentityReviewController;
 use App\Http\Controllers\Admin\OversightDashboardController;
 use App\Http\Controllers\BookingController as LegacyBookingController;
 use App\Http\Controllers\CoHostController;
+use App\Http\Controllers\DisputeController;
 use App\Http\Controllers\HostEarningsController;
 use App\Http\Controllers\Messaging\ConversationController;
 use App\Http\Controllers\Messaging\HostSearchController;
@@ -213,6 +214,10 @@ Route::middleware(['auth', 'prevent-back-history', EnsureVerifiedAccount::class]
     Route::patch('/properties/{property}/calendar', [PropertyCalendarController::class, 'update'])
         ->whereNumber('property')
         ->name('properties.calendar.update');
+    Route::patch('/properties/{property}/calendar/minimum-stay', [PropertyCalendarController::class, 'updateMinimumStay'])
+        ->whereNumber('property')
+        ->middleware(RequireCsrfToken::class)
+        ->name('properties.calendar.minimum-stay');
     Route::get('/properties/{property}/calendar/quote', [PropertyCalendarController::class, 'quote'])
         ->whereNumber('property')
         ->name('properties.calendar.quote');
@@ -291,6 +296,25 @@ Route::middleware(['auth', 'prevent-back-history', EnsureVerifiedAccount::class]
             Route::post('/{deposit}/dispute', 'dispute')->whereNumber('deposit')->name('dispute');
             Route::post('/{deposit}/resolve', 'resolve')->whereNumber('deposit')->name('resolve');
             Route::delete('/{deposit}', 'destroy')->whereNumber('deposit')->name('destroy');
+        });
+
+    // F14: dispute resolution and mediation portal
+    Route::prefix('disputes')
+        ->name('disputes.')
+        ->controller(DisputeController::class)
+        ->group(function () {
+            Route::get('/', 'index')->middleware(PrivateMessagingResponse::class)->name('index');
+            Route::get('/{dispute}', 'show')->whereNumber('dispute')->middleware(PrivateMessagingResponse::class)->name('show');
+            Route::get('/{dispute}/messages/{message}/evidence', 'downloadEvidence')
+                ->whereNumber(['dispute', 'message'])->middleware(PrivateMessagingResponse::class)->name('evidence');
+            Route::middleware(RequireCsrfToken::class)->group(function () {
+                Route::post('/', 'store')->middleware('throttle:15,1')->name('store');
+                Route::post('/{dispute}/messages', 'storeMessage')->whereNumber('dispute')->middleware('throttle:30,1')->name('messages.store');
+                Route::post('/{dispute}/escalate', 'escalate')->whereNumber('dispute')->name('escalate');
+                Route::post('/{dispute}/assign', 'assign')->whereNumber('dispute')->name('assign');
+                Route::post('/{dispute}/resolve', 'resolve')->whereNumber('dispute')->name('resolve');
+                Route::post('/{dispute}/reopen', 'reopen')->whereNumber('dispute')->name('reopen');
+            });
         });
 
     Route::prefix('earnings')

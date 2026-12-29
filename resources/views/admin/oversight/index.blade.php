@@ -45,8 +45,8 @@
             </article>
             <article class="stat-card stat-amber">
                 <span class="stat-label">Open escalations</span>
-                <strong class="stat-value">{{ $metrics['disputed_deposits_count'] }} disputes</strong>
-                <span class="stat-note">Pending payouts: ৳{{ number_format($metrics['pending_payouts_total'], 2) }}</span>
+                <strong class="stat-value">{{ ($metrics['disputed_deposits_count'] ?? 0) + ($metrics['open_disputes_count'] ?? 0) }} open</strong>
+                <span class="stat-note">{{ $metrics['disputed_deposits_count'] }} deposit · {{ $metrics['open_disputes_count'] ?? 0 }} disputes ({{ $metrics['under_mediation_disputes_count'] ?? 0 }} in mediation)</span>
             </article>
         </section>
 
@@ -107,6 +107,41 @@
                 @endif
             </section>
         </div>
+
+        <section class="feature-panel">
+            <div class="feature-panel-header">
+                <h3>Active dispute mediation cases ({{ ($openDisputes ?? collect())->count() }})</h3>
+                <a class="property-edit-link" href="{{ route('disputes.index') }}">Open portal &rarr;</a>
+            </div>
+            @if (($openDisputes ?? collect())->isEmpty())
+                <p>No active dispute cases awaiting review.</p>
+            @else
+                <div class="table-scroll">
+                    <table class="reservation-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Case</th>
+                                <th scope="col">Place &amp; Parties</th>
+                                <th scope="col">Category</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($openDisputes as $dispute)
+                                <tr>
+                                    <td><strong>{{ $dispute->reference_code }}</strong><br><small>{{ \Illuminate\Support\Str::limit($dispute->subject, 45) }}</small></td>
+                                    <td>{{ $dispute->property?->title }}<br><small>{{ $dispute->openedBy?->name }} vs {{ $dispute->againstUser?->name }}</small></td>
+                                    <td>{{ $dispute->categoryLabel() }}</td>
+                                    <td><span class="status-pill">{{ $dispute->statusLabel() }}</span></td>
+                                    <td><a class="property-edit-link" href="{{ route('disputes.show', $dispute) }}">Mediate &rarr;</a></td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
+        </section>
 
         <section class="feature-panel">
             <h3>Pending payout disbursements</h3>

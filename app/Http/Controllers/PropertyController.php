@@ -72,6 +72,7 @@ class PropertyController extends Controller
             'roomTypes' => config('property_setup.room_types'),
             'bedTypes' => config('property_setup.bed_types'),
             'maxPhotos' => config('property_setup.max_photos'),
+            'geoPresets' => config('geo.presets', []),
             'cancellationPolicies' => collect(config('cancellation.policies'))
                 ->map(fn ($terms) => app(CancellationPolicyDetails::class)->describe($terms)),
         ];
@@ -110,11 +111,18 @@ class PropertyController extends Controller
                     'title',
                     'description',
                     'location',
+                    'latitude',
+                    'longitude',
                     'nightly_rate',
                     'guest_capacity',
+                    'minimum_nights',
                     'instant_book',
                     'cancellation_policy',
                 ]));
+
+                if ($property->minimum_nights === null || $property->minimum_nights < 1) {
+                    $property->minimum_nights = 1;
+                }
 
                 if ($intent === 'publish') {
                     $property->status = 'published';

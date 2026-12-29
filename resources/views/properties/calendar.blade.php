@@ -36,12 +36,22 @@
             </div>
         @endif
 
-        <section class="calendar-base-rate" aria-label="Base nightly price">
+        <section class="calendar-base-rate" aria-label="Base nightly price and minimum stay">
             <div>
                 <span class="eyebrow">Default nightly rate</span>
                 <strong>৳{{ number_format($baseNightlyRate, 2) }}</strong>
             </div>
-            <p>Custom rates on the calendar override this price for selected dates.</p>
+            <div>
+                <span class="eyebrow">Default minimum stay</span>
+                <strong>{{ $baseMinimumNights }} {{ $baseMinimumNights === 1 ? 'night' : 'nights' }}</strong>
+            </div>
+            <form method="POST" action="{{ route('properties.calendar.minimum-stay', $property) }}" class="calendar-inline-min-stay">
+                @csrf
+                @method('PATCH')
+                <label class="sr-only" for="base-minimum-nights">Default minimum stay nights</label>
+                <input id="base-minimum-nights" type="number" name="minimum_nights" min="1" max="{{ config('booking.max_nights', 60) }}" value="{{ old('minimum_nights', $baseMinimumNights) }}" required>
+                <button class="button button-secondary" type="submit">Update min stay</button>
+            </form>
         </section>
 
         <section class="calendar-panel" aria-labelledby="calendar-month-title">
@@ -74,6 +84,9 @@
                             @endif
                         </div>
                         <strong class="calendar-day-rate">৳{{ number_format($day['nightly_rate'], 0) }}</strong>
+                        @if ($day['has_min_nights_override'] || $day['minimum_nights'] > 1)
+                            <span class="calendar-min-stay{{ $day['has_min_nights_override'] ? ' is-custom' : '' }}" title="Minimum stay rule">Min {{ $day['minimum_nights'] }}n</span>
+                        @endif
                         <span class="calendar-day-status">{{ $day['status_label'] }}</span>
                         @if ($day['block_reason'] && $day['status'] === 'blocked')
                             <small class="calendar-block-reason">{{ $day['block_reason'] }}</small>
@@ -132,6 +145,17 @@
                     <label class="calendar-check-field">
                         <input type="checkbox" name="clear_nightly_rate" value="1" @checked(old('clear_nightly_rate'))>
                         <span>Remove any custom rate for these dates</span>
+                    </label>
+
+                    <label class="calendar-field">
+                        <span>Custom minimum stay <small>(optional, nights)</small></span>
+                        <input type="number" name="minimum_nights" min="1" max="{{ config('booking.max_nights', 60) }}" step="1" value="{{ old('minimum_nights') }}" placeholder="{{ $baseMinimumNights }}">
+                        @error('minimum_nights')<small class="calendar-field-error">{{ $message }}</small>@enderror
+                    </label>
+
+                    <label class="calendar-check-field">
+                        <input type="checkbox" name="clear_minimum_nights" value="1" @checked(old('clear_minimum_nights'))>
+                        <span>Remove any custom minimum stay for these dates</span>
                     </label>
 
                     <label class="calendar-field">

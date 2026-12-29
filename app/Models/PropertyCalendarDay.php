@@ -15,6 +15,7 @@ class PropertyCalendarDay extends Model
         'calendar_date',
         'is_available',
         'nightly_rate',
+        'minimum_nights',
         'block_reason',
     ];
 
@@ -24,6 +25,7 @@ class PropertyCalendarDay extends Model
             'calendar_date' => 'immutable_date',
             'is_available' => 'boolean',
             'nightly_rate' => 'decimal:2',
+            'minimum_nights' => 'integer',
         ];
     }
 

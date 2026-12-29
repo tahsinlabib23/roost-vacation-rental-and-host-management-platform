@@ -10,6 +10,13 @@ return [
             'serve' => false,
             'throw' => true,
         ],
+        'dispute_evidence' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/dispute-evidence'),
+            'visibility' => 'private',
+            'serve' => false,
+            'throw' => true,
+        ],
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),

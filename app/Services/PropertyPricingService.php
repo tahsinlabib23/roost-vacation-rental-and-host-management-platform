@@ -28,6 +28,7 @@ class PropertyPricingService
 
         $bookings = $this->blockingBookings($property, $gridStart, $gridEndExclusive);
         $today = CarbonImmutable::today();
+        $baseMinNights = max(1, (int) ($property->minimum_nights ?? 1));
         $days = [];
 
         for ($offset = 0; $offset < 42; $offset++) {
@@ -51,6 +52,7 @@ class PropertyPricingService
             }
 
             $hasOverride = $calendarDay?->nightly_rate !== null;
+            $hasMinNightsOverride = $calendarDay?->minimum_nights !== null;
             $days[] = [
                 'date' => $date,
                 'date_key' => $key,
@@ -60,6 +62,8 @@ class PropertyPricingService
                 'status_label' => $statusLabel,
                 'nightly_rate' => (float) ($hasOverride ? $calendarDay->nightly_rate : $property->nightly_rate),
                 'has_rate_override' => $hasOverride,
+                'minimum_nights' => (int) ($hasMinNightsOverride ? $calendarDay->minimum_nights : $baseMinNights),
+                'has_min_nights_override' => $hasMinNightsOverride,
                 'block_reason' => $calendarDay?->block_reason,
             ];
         }
@@ -83,6 +87,8 @@ class PropertyPricingService
         $breakdown = [];
         $unavailableDates = [];
         $subtotal = 0.0;
+        $baseMinNights = max(1, (int) ($property->minimum_nights ?? 1));
+        $requiredMinimumNights = $baseMinNights;
 
         for ($date = $checkIn; $date->lt($checkOut); $date = $date->addDay()) {
             $key = $date->toDateString();
@@ -91,6 +97,8 @@ class PropertyPricingService
             $isAvailable = (!$calendarDay || $calendarDay->is_available) && !$booking;
             $hasOverride = $calendarDay?->nightly_rate !== null;
             $nightlyRate = (float) ($hasOverride ? $calendarDay->nightly_rate : $property->nightly_rate);
+            $nightMinNights = (int) ($calendarDay?->minimum_nights ?? $baseMinNights);
+            $requiredMinimumNights = max($requiredMinimumNights, $nightMinNights);
 
             $subtotal += $nightlyRate;
             if (!$isAvailable) {
@@ -101,6 +109,7 @@ class PropertyPricingService
                 'date' => $key,
                 'nightly_rate' => round($nightlyRate, 2),
                 'rate_source' => $hasOverride ? 'Custom nightly rate' : 'Base nightly rate',
+                'minimum_nights' => $nightMinNights,
                 'available' => $isAvailable,
                 'unavailable_reason' => $booking
                     ? ($booking->status === 'pending' ? 'A booking request is awaiting a decision.' : 'This night is reserved.')
@@ -108,11 +117,20 @@ class PropertyPricingService
             ];
         }
 
+        $nights = count($breakdown);
+        $meetsMinimumStay = $nights >= $requiredMinimumNights;
+        $minimumStayMessage = $meetsMinimumStay
+            ? null
+            : "Minimum stay for these dates is {$requiredMinimumNights} ".($requiredMinimumNights === 1 ? 'night' : 'nights').'.';
+
         return [
-            'available' => $unavailableDates === [],
+            'available' => $unavailableDates === [] && $meetsMinimumStay,
             'check_in' => $checkIn->toDateString(),
             'check_out' => $checkOut->toDateString(),
-            'nights' => count($breakdown),
+            'nights' => $nights,
+            'minimum_nights' => $requiredMinimumNights,
+            'meets_minimum_stay' => $meetsMinimumStay,
+            'minimum_stay_message' => $minimumStayMessage,
             'nightly_subtotal' => round($subtotal, 2),
             'unavailable_dates' => $unavailableDates,
             'breakdown' => $breakdown,

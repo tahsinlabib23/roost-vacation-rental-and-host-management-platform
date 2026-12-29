@@ -20,16 +20,30 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const availability = document.createElement('p');
         availability.className = quote.available ? 'quote-availability is-open' : 'quote-availability is-closed';
-        availability.textContent = quote.available
-            ? quote.nights + (quote.nights === 1 ? ' night available' : ' nights available')
-            : 'Some nights are unavailable';
+        if (quote.available) {
+            availability.textContent = quote.nights + (quote.nights === 1 ? ' night available' : ' nights available');
+        } else if (quote.unavailable_dates && quote.unavailable_dates.length > 0) {
+            availability.textContent = 'Some nights are unavailable';
+        } else if (!quote.meets_minimum_stay && quote.minimum_stay_message) {
+            availability.textContent = quote.minimum_stay_message;
+        } else {
+            availability.textContent = 'These dates cannot be booked';
+        }
         output.append(availability);
 
         if (!quote.available) {
-            const unavailable = document.createElement('p');
-            unavailable.className = 'quote-unavailable-dates';
-            unavailable.textContent = 'Unavailable: ' + quote.unavailable_dates.map(formatDate).join(', ');
-            output.append(unavailable);
+            if (quote.unavailable_dates && quote.unavailable_dates.length > 0) {
+                const unavailable = document.createElement('p');
+                unavailable.className = 'quote-unavailable-dates';
+                unavailable.textContent = 'Unavailable: ' + quote.unavailable_dates.map(formatDate).join(', ');
+                output.append(unavailable);
+            }
+            if (!quote.meets_minimum_stay && quote.minimum_stay_message && quote.unavailable_dates && quote.unavailable_dates.length > 0) {
+                const minStayNote = document.createElement('p');
+                minStayNote.className = 'quote-unavailable-dates';
+                minStayNote.textContent = quote.minimum_stay_message;
+                output.append(minStayNote);
+            }
         } else {
             const total = document.createElement('div');
             total.className = 'quote-total';

@@ -2,6 +2,7 @@
 
 namespace App\View\Composers;
 
+use App\Models\Dispute;
 use App\Models\Property;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
@@ -57,6 +58,14 @@ class AppLayoutComposer
             // Only guests receive stay reminders.
             'unreadNotificationCount' => $user?->role === 'guest'
                 ? $user->unreadNotifications()->count()
+                : 0,
+            'openDisputesCount' => $user
+                ? ($isAdmin
+                    ? Dispute::query()->open()->count()
+                    : Dispute::query()->open()->where(function ($query) use ($user): void {
+                        $query->where('opened_by_id', $user->id)
+                            ->orWhere('against_user_id', $user->id);
+                    })->count())
                 : 0,
         ]);
     }

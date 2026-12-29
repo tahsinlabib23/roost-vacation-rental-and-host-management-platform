@@ -156,6 +156,17 @@ document.addEventListener('DOMContentLoaded', () => {
     form.addEventListener('input', updateReview);
     form.addEventListener('change', updateReview);
 
+    const geoPreset = form.querySelector('[data-geo-preset]');
+    const latitudeInput = form.querySelector('#listing-latitude');
+    const longitudeInput = form.querySelector('#listing-longitude');
+
+    geoPreset?.addEventListener('change', () => {
+        const option = geoPreset.selectedOptions[0];
+        if (!option || !option.dataset.lat || !option.dataset.lng) return;
+        if (latitudeInput) latitudeInput.value = option.dataset.lat;
+        if (longitudeInput) longitudeInput.value = option.dataset.lng;
+    });
+
     const updatePhotoCount = () => {
         const existingPhotos = [...form.querySelectorAll('.listing-existing-photo')]
             .filter((photo) => !photo.querySelector('input[type="checkbox"]')?.checked).length;

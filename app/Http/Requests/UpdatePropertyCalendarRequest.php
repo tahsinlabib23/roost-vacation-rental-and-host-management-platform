@@ -22,6 +22,8 @@ class UpdatePropertyCalendarRequest extends FormRequest
             'availability' => ['nullable', Rule::in(['available', 'blocked'])],
             'nightly_rate' => ['nullable', 'numeric', 'min:0.01', 'max:99999999.99'],
             'clear_nightly_rate' => ['sometimes', 'boolean'],
+            'minimum_nights' => ['nullable', 'integer', 'min:1', 'max:'.config('booking.max_nights', 60)],
+            'clear_minimum_nights' => ['sometimes', 'boolean'],
             'block_reason' => ['nullable', 'string', 'max:180'],
         ];
     }
@@ -33,8 +35,10 @@ class UpdatePropertyCalendarRequest extends FormRequest
                 !$this->filled('availability')
                 && !$this->filled('nightly_rate')
                 && !$this->boolean('clear_nightly_rate')
+                && !$this->filled('minimum_nights')
+                && !$this->boolean('clear_minimum_nights')
             ) {
-                $validator->errors()->add('availability', 'Choose an availability change or a nightly price action.');
+                $validator->errors()->add('availability', 'Choose an availability change, nightly price, or minimum stay action.');
             }
 
             if ($validator->errors()->has('start_date') || $validator->errors()->has('end_date')) {

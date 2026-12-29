@@ -39,7 +39,13 @@ document.addEventListener('DOMContentLoaded', () => {
         price.hidden = false;
 
         if (!quote.available) {
-            showMessage(`Not available on: ${quote.unavailable_dates.join(', ')}.`, true);
+            if (quote.unavailable_dates && quote.unavailable_dates.length > 0) {
+                showMessage(`Not available on: ${quote.unavailable_dates.join(', ')}.`, true);
+            } else if (quote.meets_minimum_stay === false && quote.minimum_stay_message) {
+                showMessage(quote.minimum_stay_message, true);
+            } else {
+                showMessage('These dates are not available.', true);
+            }
         } else if (enteredCode && !quote.promotion_name) {
             showMessage(quote.explanation, true);
         } else if (enteredCode && quote.promotion_code !== enteredCode) {

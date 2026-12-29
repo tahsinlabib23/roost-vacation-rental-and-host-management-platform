@@ -78,6 +78,40 @@
     font-size: 13px;
 }
 
+.calendar-inline-min-stay {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.calendar-inline-min-stay input {
+    width: 78px;
+    min-height: 40px;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px 6px 9px 7px;
+    background: #fbf7ee;
+    color: var(--ink);
+    font: inherit;
+    font-size: 13px;
+}
+
+.calendar-min-stay {
+    display: inline-flex;
+    width: fit-content;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(53, 66, 45, 0.08);
+    color: var(--sea-deep);
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.calendar-min-stay.is-custom {
+    background: rgba(173, 125, 98, 0.18);
+    color: #694737;
+}
+
 .calendar-panel {
     min-width: 0;
     padding: clamp(17px, 2.4vw, 28px);

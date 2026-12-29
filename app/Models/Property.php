@@ -20,18 +20,24 @@ class Property extends Model
         'title',
         'description',
         'location',
+        'latitude',
+        'longitude',
         'nightly_rate',
         'status',
         'cover_image_url',
         'guest_capacity',
+        'minimum_nights',
         'instant_book',
         'cancellation_policy',
     ];
     protected function casts(): array
     {
         return [
+            'latitude' => 'float',
+            'longitude' => 'float',
             'nightly_rate' => 'decimal:2',
             'guest_capacity' => 'integer',
+            'minimum_nights' => 'integer',
             'instant_book' => 'boolean',
         ];
     }
@@ -123,5 +129,10 @@ class Property extends Model
     public function wishlistItems(): HasMany
     {
         return $this->hasMany(WishlistItem::class);
+    }
+
+    public function disputes(): HasMany
+    {
+        return $this->hasMany(Dispute::class);
     }
 }

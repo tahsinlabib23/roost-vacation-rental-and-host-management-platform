@@ -66,6 +66,14 @@
                     @include('bookings.partials.price')
                 </section>
 
+                @if (in_array($booking->status, ['confirmed', 'completed', 'cancelled'], true))
+                    <section class="booking-card">
+                        <h2>Issues &amp; mediation</h2>
+                        <p class="booking-note">File a damage claim, house rules report, or escalate a booking dispute to Roost mediation.</p>
+                        <a class="button button-secondary" href="{{ route('disputes.index', ['booking_id' => $booking->id]) }}">Open dispute &rarr;</a>
+                    </section>
+                @endif
+
                 @include('reservations.partials.timeline')
             </div>
 

@@ -3,28 +3,42 @@
 namespace App\Http\Controllers\Bookings;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\SearchPropertiesRequest;
+use App\Models\AmenityCategory;
 use App\Models\Booking;
 use App\Models\Property;
 use App\Services\CancellationPolicyDetails;
+use App\Services\PropertySearchService;
 use App\Services\PublishedReviewReader;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 /**
- * Minimal guest browsing so F4 has somewhere to book from. F3 search can replace index().
+ * Guest property browsing, advanced search & geographical filtering (F3), and property details (F4).
  */
 class GuestPropertyController extends Controller
 {
-    public function index(): View
+    public function index(SearchPropertiesRequest $request, PropertySearchService $search): View
     {
         Gate::authorize('browse', Property::class);
 
+        $result = $search->search($request->validated());
+
         return view('properties.browse', [
-            'properties' => Property::query()->where('status', 'published')
-                ->withAvg(['reviews as review_average' => fn ($query) => $query->where('reviewer_role', 'guest')], 'property_rating')
-                ->withCount(['reviews as review_count' => fn ($query) => $query->where('reviewer_role', 'guest')])
-                ->orderBy('title')->orderBy('id')->paginate(24),
+            'properties' => $result['properties'],
+            'filters' => $result['filters'],
+            'geoActive' => $result['geo_active'],
+            'activeFilterCount' => $result['active_filter_count'],
+            'amenityCategories' => AmenityCategory::query()
+                ->active()
+                ->whereHas('activeAmenities')
+                ->with('activeAmenities')
+                ->orderBy('sort_order')
+                ->orderBy('name')
+                ->get(),
+            'geoPresets' => config('geo.presets', []),
+            'radiusOptions' => config('geo.radius_options', [5, 10, 25, 50, 100, 250]),
         ]);
     }
 

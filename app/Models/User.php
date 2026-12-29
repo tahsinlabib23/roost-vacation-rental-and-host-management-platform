@@ -157,6 +157,16 @@ class User extends Authenticatable
         return $this->hasMany(SecurityDeposit::class, 'guest_id');
     }
 
+    public function openedDisputes(): HasMany
+    {
+        return $this->hasMany(Dispute::class, 'opened_by_id');
+    }
+
+    public function disputesAgainst(): HasMany
+    {
+        return $this->hasMany(Dispute::class, 'against_user_id');
+    }
+
     public function hasPropertyPermission(Property $property, string $permission): bool
     {
         if ((int) $property->host_id === (int) $this->id) {

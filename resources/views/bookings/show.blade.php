@@ -85,5 +85,12 @@
                 @include('check-in.partials.guest-details')
             </section>
         @endcan
+
+        @if (in_array($booking->status, ['confirmed', 'completed', 'cancelled'], true))
+            <section class="section-block stay-review-prompt">
+                <div><p class="eyebrow">Need help with this stay?</p><h2>Report an issue or dispute</h2><p class="booking-note">Open a formal complaint, billing dispute, or request administrator mediation.</p></div>
+                <a class="button button-secondary" href="{{ route('disputes.index', ['booking_id' => $booking->id]) }}">Open dispute &rarr;</a>
+            </section>
+        @endif
     </div>
 @endsection

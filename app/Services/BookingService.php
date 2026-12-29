@@ -72,6 +72,10 @@ class BookingService
             ['stay' => $stay, 'discount' => $discount] = $this->price($guest, $property, $data);
 
             if (! $stay['available']) {
+                if (! ($stay['meets_minimum_stay'] ?? true) && ($stay['unavailable_dates'] ?? []) === []) {
+                    $this->fail('check_out', $stay['minimum_stay_message']);
+                }
+
                 $this->fail('check_in', 'Some of these nights are no longer available. Please choose other dates.');
             }
 

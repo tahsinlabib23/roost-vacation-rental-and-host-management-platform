@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Booking;
+use App\Models\Dispute;
 use App\Models\HostLedgerEntry;
 use App\Models\PayoutBatch;
 use App\Models\Property;
@@ -33,6 +34,11 @@ class AdminAnalyticsService
 
         $disputedDepositsCount = SecurityDeposit::query()
             ->where('status', SecurityDeposit::STATUS_DISPUTED)
+            ->count();
+
+        $openDisputesCount = Dispute::query()->open()->count();
+        $underMediationDisputesCount = Dispute::query()
+            ->where('status', Dispute::STATUS_UNDER_MEDIATION)
             ->count();
 
         $pendingPayoutsTotal = round((float) PayoutBatch::query()
@@ -82,6 +88,8 @@ class AdminAnalyticsService
             'gross_booking_volume' => $grossBookingVolume,
             'platform_fee_revenue' => $platformFeeRevenue,
             'disputed_deposits_count' => $disputedDepositsCount,
+            'open_disputes_count' => $openDisputesCount,
+            'under_mediation_disputes_count' => $underMediationDisputesCount,
             'pending_payouts_total' => $pendingPayoutsTotal,
             'active_co_hosts_count' => $activeCoHostsCount,
             'wishlist_collections_count' => $wishlistCollectionsCount,

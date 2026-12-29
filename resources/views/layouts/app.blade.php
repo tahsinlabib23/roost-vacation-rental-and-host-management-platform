@@ -125,6 +125,11 @@
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 5 6.5v5.5c0 4.5 3 7.8 7 9 4-1.2 7-4.5 7-9V6.5l-7-3Z"/><path d="M9.5 12.5 11.5 14.5 15 10.5"/></svg>
                     <span>Security deposits</span>
                 </a>
+                <a class="nav-link{{ request()->routeIs('disputes.*') ? ' is-active' : '' }}" href="{{ route('disputes.index') }}" @if (request()->routeIs('disputes.*')) aria-current="page" @endif>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M5 8h14M6 8l-2 6h4l-2-6ZM18 8l-2 6h4l-2-6ZM8 21h8"/></svg>
+                    <span>Disputes &amp; mediation</span>
+                    @if (($openDisputesCount ?? 0) > 0)<span class="nav-count">{{ $openDisputesCount }}</span>@endif
+                </a>
                 @if ($canViewEarnings)
                     <a class="nav-link{{ request()->routeIs('earnings.*') ? ' is-active' : '' }}" href="{{ route('earnings.index') }}" @if (request()->routeIs('earnings.*')) aria-current="page" @endif>
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16v9H4z"/><circle cx="12" cy="12" r="2.2"/></svg>

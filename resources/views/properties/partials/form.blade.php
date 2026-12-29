@@ -91,6 +91,32 @@
                 @error('location')<span class="listing-field-error">{{ $message }}</span>@enderror
             </div>
 
+            <div class="listing-field listing-field-wide">
+                <label for="listing-geo-preset">Map neighborhood preset <span class="listing-optional">Optional — enables distance search</span></label>
+                <select id="listing-geo-preset" class="listing-select" data-geo-preset>
+                    <option value="">Choose a preset area to fill coordinates…</option>
+                    @foreach (($geoPresets ?? []) as $presetKey => $preset)
+                        <option value="{{ $presetKey }}" data-lat="{{ $preset['lat'] }}" data-lng="{{ $preset['lng'] }}">{{ $preset['label'] }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div class="listing-field">
+                <label for="listing-latitude">Latitude <span class="listing-optional">Optional</span></label>
+                <input id="listing-latitude" class="listing-input" name="latitude" type="number" step="0.000001" min="-90" max="90"
+                       value="{{ old('latitude', $property->latitude) }}" placeholder="e.g. 23.792500"
+                       @error('latitude') aria-invalid="true" @enderror>
+                @error('latitude')<span class="listing-field-error">{{ $message }}</span>@enderror
+            </div>
+
+            <div class="listing-field">
+                <label for="listing-longitude">Longitude <span class="listing-optional">Optional</span></label>
+                <input id="listing-longitude" class="listing-input" name="longitude" type="number" step="0.000001" min="-180" max="180"
+                       value="{{ old('longitude', $property->longitude) }}" placeholder="e.g. 90.407800"
+                       @error('longitude') aria-invalid="true" @enderror>
+                @error('longitude')<span class="listing-field-error">{{ $message }}</span>@enderror
+            </div>
+
             <div class="listing-field">
                 <label for="listing-rate">Nightly rate <span aria-hidden="true">*</span></label>
                 <div class="listing-input-with-prefix"><span>৳</span><input id="listing-rate" class="listing-input" name="nightly_rate" type="number" min="0.01" max="99999999.99" step="0.01" required value="{{ old('nightly_rate', $property->nightly_rate) }}" placeholder="4500" data-review-rate></div>
@@ -101,6 +127,12 @@
                 <label for="listing-capacity">Guest capacity <span aria-hidden="true">*</span></label>
                 <input id="listing-capacity" class="listing-input" name="guest_capacity" type="number" min="1" max="1000" step="1" required value="{{ old('guest_capacity', $property->guest_capacity ?: 2) }}" data-review-capacity>
                 @error('guest_capacity')<span class="listing-field-error">{{ $message }}</span>@enderror
+            </div>
+
+            <div class="listing-field">
+                <label for="listing-minimum-nights">Minimum stay (nights) <span class="listing-optional">Default 1</span></label>
+                <input id="listing-minimum-nights" class="listing-input" name="minimum_nights" type="number" min="1" max="{{ config('booking.max_nights', 60) }}" step="1" value="{{ old('minimum_nights', $property->minimum_nights ?: 1) }}" @error('minimum_nights') aria-invalid="true" @enderror>
+                @error('minimum_nights')<span class="listing-field-error">{{ $message }}</span>@enderror
             </div>
 
             <div class="listing-field listing-field-wide">

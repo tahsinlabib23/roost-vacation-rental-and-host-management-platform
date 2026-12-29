@@ -234,4 +234,9 @@ class Booking extends Model
     {
         return $this->hasMany(HostLedgerEntry::class);
     }
+
+    public function disputes(): HasMany
+    {
+        return $this->hasMany(Dispute::class);
+    }
 }
