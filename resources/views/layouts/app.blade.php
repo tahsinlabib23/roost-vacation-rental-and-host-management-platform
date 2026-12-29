@@ -16,6 +16,10 @@
     <script src="{{ asset('js/app.js') }}" defer></script>
     <script src="{{ asset('js/workspace-navigation.js') }}" defer></script>
     @stack('scripts')
+    <script>
+        // Some browsers (Safari, Brave) restore a page from memory on Back without asking the server.
+        window.addEventListener('pageshow', (event) => { if (event.persisted) window.location.reload(); });
+    </script>
 </head>
 <body class="dashboard-page">
     <a class="skip-link" href="#main-content">Skip to content</a>

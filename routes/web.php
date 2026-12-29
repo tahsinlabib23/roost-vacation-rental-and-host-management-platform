@@ -73,7 +73,7 @@ Route::middleware(['guest', PrivateMessagingResponse::class])->group(function ()
         ->name('register.store');
 });
 
-Route::middleware(['auth', EnsureVerifiedAccount::class])->group(function () {
+Route::middleware(['auth', 'prevent-back-history', EnsureVerifiedAccount::class])->group(function () {
     Route::get('/account', [AccountAccessController::class, 'account'])->name('account.show');
     Route::get('/help', [AccountAccessController::class, 'help'])->name('help.index');
     Route::get('/wishlist', [WishlistController::class, 'index'])->name('wishlist.index');
