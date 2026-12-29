@@ -131,6 +131,23 @@ class Booking extends Model
         return $this->hasMany(StayReminder::class);
     }
 
+    /** Search only within the caller's booking query, preserving ownership filters. */
+    public function scopeSearchStay(Builder $query, string $search): Builder
+    {
+        if ($search === '') {
+            return $query;
+        }
+
+        // Treat user-entered SQL wildcard characters as literal text.
+        $pattern = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $search).'%';
+
+        return $query->whereHas('property', fn (Builder $property) => $property
+            ->where(fn (Builder $match) => $match
+                ->whereRaw("title LIKE ? ESCAPE '!'", [$pattern])
+                ->orWhereHas('host', fn (Builder $host) => $host
+                    ->whereRaw("email LIKE ? ESCAPE '!'", [$pattern]))));
+    }
+
     /** Requests and stays the guest still has ahead of them, or is in now. */
     public function scopeCurrent(Builder $query): Builder
     {

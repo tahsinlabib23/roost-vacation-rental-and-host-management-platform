@@ -1,0 +1,266 @@
+.stays-page {
+    max-width: 1280px;
+    margin-inline: auto;
+}
+
+.stays-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    margin-bottom: 28px;
+}
+
+.stays-header h1 {
+    margin: 8px 0 12px;
+    font-size: clamp(32px, 4vw, 48px);
+}
+
+.stays-header p,
+.stays-panel-header p {
+    margin: 0;
+    color: var(--ink);
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+.stays-tabs {
+    display: flex;
+    gap: 8px;
+    padding: 7px;
+    margin-bottom: 24px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--paper);
+}
+
+.stays-tab {
+    display: flex;
+    flex: 1;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    border-radius: 11px;
+    color: var(--ink);
+    font-size: 16px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.stays-tab.is-active {
+    color: var(--paper);
+    background: var(--sea-deep);
+}
+
+.stays-tab span {
+    padding: 3px 10px;
+    border: 1px solid currentColor;
+    border-radius: 30px;
+    font-size: 13px;
+}
+
+.stays-panel {
+    padding: 28px;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: var(--paper);
+}
+
+.stays-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+}
+
+.stays-panel-header h2 {
+    margin: 0 0 8px;
+    font-size: clamp(22px, 2.5vw, 28px);
+}
+
+.stays-count {
+    flex-shrink: 0;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.stays-search {
+    display: flex;
+    align-items: end;
+    gap: 12px;
+    padding-block: 24px;
+}
+
+.stays-search > div {
+    flex: 1;
+    min-width: 0;
+}
+
+.stays-search label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.stays-search input {
+    width: 100%;
+    min-height: 50px;
+    padding: 12px 16px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+    font-size: 16px;
+}
+
+.stays-scroll {
+    height: clamp(340px, 60dvh, 720px);
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+    scrollbar-color: var(--sea-deep) transparent;
+    padding: 3px 12px 3px 3px;
+}
+
+.stay-card {
+    padding: 24px;
+    margin-bottom: 16px;
+    border: 1px solid var(--line);
+    border-radius: 15px;
+    background: linear-gradient(135deg, var(--paper), #f4f3e9);
+}
+
+.stay-card-top,
+.stay-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.stay-card-top {
+    align-items: start;
+}
+
+.stay-reference {
+    margin: 0 0 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--sea-deep);
+}
+
+.stay-card h3 {
+    margin: 0 0 8px;
+    font-size: 24px;
+    line-height: 1.3;
+}
+
+.stay-card h3 a {
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.stay-location {
+    margin: 0;
+    font-size: 15px;
+}
+
+.stay-details {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+    padding-block: 22px;
+    margin-block: 20px;
+    border-block: 1px solid var(--line);
+}
+
+.stay-details dt {
+    margin-bottom: 7px;
+    font-size: 14px;
+}
+
+.stay-details dd {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.stay-host {
+    display: grid;
+    gap: 5px;
+    min-width: 0;
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+
+.stays-empty {
+    padding: 70px 20px;
+    text-align: center;
+}
+
+.stays-empty > span {
+    color: var(--sea-deep);
+    font-size: 48px;
+}
+
+.stays-empty h3 {
+    font-size: 24px;
+}
+
+.stays-empty p {
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+.stays-page a:focus-visible,
+.stays-page input:focus-visible,
+.stays-scroll:focus-visible {
+    outline: 3px solid var(--sea-deep);
+    outline-offset: 3px;
+}
+
+@media (max-width: 700px) {
+    .stays-header,
+    .stays-panel-header,
+    .stay-card-top,
+    .stay-card-footer {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .stays-panel {
+        padding: 16px;
+    }
+
+    .stays-tabs {
+        flex-direction: column;
+    }
+
+    .stays-tab {
+        justify-content: space-between;
+    }
+
+    .stays-search {
+        flex-wrap: wrap;
+    }
+
+    .stays-search > div {
+        flex-basis: 100%;
+    }
+
+    .stay-details {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .stay-card {
+        padding: 18px;
+    }
+
+    .stay-card .status-pill {
+        align-self: flex-start;
+    }
+}

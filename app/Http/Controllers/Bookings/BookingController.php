@@ -21,11 +21,26 @@ class BookingController extends Controller
     {
         Gate::authorize('viewAny', Booking::class);
 
+        $filters = $request->validate([
+            'section' => ['nullable', 'in:current,past'],
+            'q' => ['nullable', 'string', 'max:150'],
+        ]);
+        $section = $filters['section'] ?? 'current';
+        $search = trim($filters['q'] ?? '');
+        $owned = $request->user()->bookings();
+        $bookings = (clone $owned)->{$section}()->searchStay($search)
+            ->with('property.host');
+
         return view('bookings.index', [
-            'current' => $request->user()->bookings()->current()
-                ->with('property')->orderBy('check_in')->orderBy('id')->get(),
-            'past' => $request->user()->bookings()->past()
-                ->with('property')->latest('check_in')->latest('id')->paginate(10),
+            'section' => $section,
+            'search' => $search,
+            'counts' => [
+                'current' => (clone $owned)->current()->count(),
+                'past' => (clone $owned)->past()->count(),
+            ],
+            'bookings' => $section === 'current'
+                ? $bookings->orderBy('check_in')->orderBy('id')->get()
+                : $bookings->latest('check_in')->latest('id')->get(),
         ]);
     }
 
