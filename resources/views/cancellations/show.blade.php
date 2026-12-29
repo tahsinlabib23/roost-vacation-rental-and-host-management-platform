@@ -34,7 +34,7 @@
             </section>
             <section class="booking-card cancellation-card cancellation-quote-card">
                 @if ($cancellationQuote)
-                    <div class="cancellation-quote-heading"><div><p class="eyebrow">Calculated for this booking</p><h2>{{ $booking->status === 'pending' ? 'Withdrawal summary' : 'Your refund estimate' }}</h2></div><span class="cancellation-estimate-badge">Estimate</span></div>
+                    <div class="cancellation-quote-heading"><div><p class="eyebrow">Calculated for this booking</p><h2>{{ $booking->status === 'pending' ? 'Withdrawal summary' : 'Your refund estimate' }}</h2></div></div>
                     @if ($booking->status === 'pending')
                         <p>Your request has not been confirmed. Withdrawing it has no cancellation charge.</p>
                     @endif

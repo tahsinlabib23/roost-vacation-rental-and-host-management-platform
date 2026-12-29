@@ -24,7 +24,8 @@
     margin: 0 0 8px;
 }
 .cancellation-page .cancellation-layout {
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
 }
 .cancellation-progress {
     display: flex;
@@ -66,13 +67,7 @@
     justify-content: space-between;
     gap: 12px;
 }
-.cancellation-estimate-badge {
-    padding: 6px 9px;
-    border: 1px solid #d8cebe;
-    border-radius: 6px;
-    color: #625b4e;
-    font-size: 10px;
-}
+
 .cancellation-page
     .cancellation-quote-card
     .cancellation-amounts
@@ -305,5 +300,45 @@
     .cancellation-page .cancellation-card,
     .cancellation-page .cancellation-stay {
         padding: 20px;
+    }
+}
+
+/* Equal-width preview cards with aligned explanatory footers. */
+.cancellation-page .cancellation-layout > .cancellation-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+.cancellation-page .cancellation-layout .cancellation-policy {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+.cancellation-page .cancellation-layout .cancellation-section-heading,
+.cancellation-page .cancellation-layout .cancellation-quote-heading {
+    min-height: 64px;
+    margin-bottom: 20px;
+}
+.cancellation-page .cancellation-layout .cancellation-policy-note,
+.cancellation-page .cancellation-layout .cancellation-payment-note {
+    display: flex;
+    align-items: center;
+    min-height: 112px;
+    margin-top: auto;
+    margin-bottom: 0;
+    padding: 16px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: #494f45;
+    box-sizing: border-box;
+}
+@media (max-width: 900px) {
+    .cancellation-page .cancellation-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .cancellation-page .cancellation-layout .cancellation-policy-note,
+    .cancellation-page .cancellation-layout .cancellation-payment-note {
+        min-height: 0;
+        margin-top: 16px;
     }
 }
