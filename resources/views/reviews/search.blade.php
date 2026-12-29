@@ -18,7 +18,7 @@
     @if ($search === '')
         <div class="published-review-empty"><strong>Discover experiences from completed stays</strong><p>Enter a property name or an exact host or guest email above to see their rating and published comments.</p><div class="reader-search-guide"><span><strong>Places</strong>Search by property name</span><span><strong>Hosts</strong>Use the host’s full email</span><span><strong>Guests</strong>Use the guest’s full email</span></div></div>
     @else
-        <div class="published-review-list-heading"><div><h2>Search results</h2><p class="reader-query">For “{{ $search }}”</p></div><span>{{ $results->total() }} {{ str('match')->plural($results->total()) }}</span></div>
+        <div class="published-review-list-heading"><h2>Search results</h2><span>{{ $results->total() }} {{ str('match')->plural($results->total()) }}</span></div>
         <div class="review-explorer-results">
         @forelse ($results as $result)
             <a class="listing-review-panel" href="{{ $result['url'] }}"><span class="cancellation-badge review-explorer-kind">{{ ucfirst($result['kind']) }}</span><h3>{{ $result['name'] }}</h3><p>{{ $result['description'] }}</p><span class="listing-review-panel-score"><strong>{{ $result['count'] ? number_format($result['average'], 1) : '—' }} <small>/ 5</small></strong><span aria-hidden="true">★</span></span><small>{{ $result['count'] ? $result['count'].' '.str('review')->plural($result['count']).' received' : 'No reviews yet' }}</small><span class="listing-review-panel-link">View reviews <span aria-hidden="true">→</span></span></a>
